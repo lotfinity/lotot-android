@@ -409,6 +409,8 @@ export const EN = {
   "ai.connection.unknown": "Not checked",
   "ai.connection.unconfigured": "Not configured",
   "ai.check_connection": "Check AI connection",
+  "ai.setup_needed": "AI is not configured on this device. Configure an AI provider before using chat or AI diagnosis.",
+  "ai.connection_help": "The AI provider is unreachable. Check your connection, then tap the AI status above to retry.",
   "ai.unavailable_detail": "LoToTi AI is temporarily unavailable. Check the connection and try again.",
   'ai.kicker': 'DIAGNOSTIC COPILOT',
   'ai.title': 'LoToTi AI',

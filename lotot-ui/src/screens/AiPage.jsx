@@ -23,6 +23,13 @@ export function AiPage({ ctx }) {
                 </button>
               </header>
 
+              {!aiState.configured && (
+                <p className="ai-connection-help" role="status"><Icon name="health_warning"/>{t('ai.setup_needed')}</p>
+              )}
+              {aiState.configured && ['unavailable', 'offline'].includes(aiConnection) && (
+                <p className="ai-connection-help" role="status"><Icon name="health_warning"/>{t('ai.connection_help')}</p>
+              )}
+
               <section className={`ai-session-card is-${aiSession}`} aria-label={t('ai.session.section')}>
                 <span className="ai-session-icon">{aiSession !== 'offline' && (vehicle?.manufacturer || (aiSession === 'demo' && demoScenario.startsWith('replay_')))
                     ? <VehicleBrandMark manufacturer={vehicle?.manufacturer || RECORDED_VEHICLES.find((item) => item.id === demoScenario)?.brand} fallback="obd_connected"/>
@@ -60,7 +67,7 @@ export function AiPage({ ctx }) {
               </section>
 
               <div className={`ai-chat-thread ${aiHasConversation ? 'has-conversation' : 'is-empty'}`} ref={aiThreadRef} aria-label={t('ai.conversation')}>
-                {!aiHasConversation && (
+                {!aiHasConversation && aiState.configured && (
                   <section className="ai-empty-state">
                     <div className="ai-empty-emblem"><Icon name="nav_ai"/></div>
                     <h2>{t('ai.empty.title')}</h2>
@@ -87,7 +94,7 @@ export function AiPage({ ctx }) {
                 )}
               </div>
 
-              <section className="ai-actions" aria-label={t('ai.suggestions')}>
+              {aiState.configured && <section className="ai-actions" aria-label={t('ai.suggestions')}>
                 <div className="ai-actions-caption"><Icon name="sparkles"/><span>{aiSession === 'offline' ? t('ai.suggestions.general') : t('ai.suggestions.contextual')}</span></div>
                 <div className="ai-quick-prompts">
                   {aiQuickPrompts.map((item) => (
@@ -97,7 +104,7 @@ export function AiPage({ ctx }) {
                     </button>
                   ))}
                 </div>
-              </section>
+              </section>}
 
               <form className="ai-composer" onSubmit={(event) => { event.preventDefault(); askLoToTiAi(); }}>
                 <textarea dir="auto" value={aiQuestion} onChange={(event) => setAiQuestion(event.target.value)}

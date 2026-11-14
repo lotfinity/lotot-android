@@ -8,7 +8,7 @@ import { signalKey } from '../utils/signalUtils.js';
 import { t } from '../i18n.js';
 
 export function HealthPage({ ctx }) {
-  const { alertSignals, diagnosticDtcs, diagnosticMil, diagnosticReportedCount, diagnosticScannedCount, diagnostics, faultScanBusy, favorites, healthCounts, healthTone, history, language, now, scanPresentation, scannerEnabled, status, toggleFavorite, vehicle } = ctx;
+  const { alertSignals, diagnosticDtcs, diagnosticMil, diagnosticReportedCount, diagnosticScannedCount, diagnostics, faultScanBusy, favorites, healthCounts, healthTone, history, language, now, scanPresentation, scannerEnabled, signals, status, toggleFavorite, vehicle } = ctx;
   return (
 <section className="app-page app-page-health">
             <PageHeader kicker={t('page.health.kicker')} title={t('page.health.title')}/>
@@ -23,7 +23,7 @@ export function HealthPage({ ctx }) {
                   <SignalCard key={signalKey(signal)} signal={signal} favorite={favorites.includes(signalKey(signal))} onToggleFavorite={toggleFavorite} history={history} now={now}/>
                 ))}
                 {!alertSignals.length && (
-                  <div className="empty-signals health-clear-state"><Icon name="health_stable"/><strong>{t('health.no_alerts')}</strong><p>{t('health.no_alerts_detail')}</p></div>
+                  <div className="empty-signals health-clear-state"><Icon name={signals.length && ['live','demo'].includes(status) ? 'health_stable' : 'obd_disconnected'}/><strong>{signals.length && ['live','demo'].includes(status) ? t('health.no_alerts') : t('health.waiting')}</strong><p>{signals.length && ['live','demo'].includes(status) ? t('health.no_alerts_detail') : t('health.connect')}</p></div>
                 )}
               </div>
             </section>

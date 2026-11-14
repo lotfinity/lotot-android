@@ -122,8 +122,8 @@ export function readNativeAppearanceSettings() {
 export function readNativeOnboardingState() {
   try {
     const raw = window.LotoTNative?.getOnboardingState?.();
-    const parsed = raw ? JSON.parse(raw) : {};
-    if (parsed && typeof parsed === 'object') return parsed;
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object' && typeof parsed.complete === 'boolean') return parsed;
   } catch (_) {
     // Browser previews fall back to local state.
   }

@@ -396,6 +396,8 @@ export const AR_DZ = Object.freeze({
   "ai.connection.unknown": "مازال ما تحقّقش",
   "ai.connection.unconfigured": "ماهوش مهيّأ",
   "ai.check_connection": "تأكّد من اتصال AI",
+  "ai.setup_needed": "الـ AI مازال ما تْضبّطش في هاذ الجهاز. ضبّط مزوّد الذكاء الاصطناعي باش تستعمل الشات والتشخيص.",
+  "ai.connection_help": "مزوّد الـ AI ما راهوش يردّ. تأكّد من الاتصال واضغط على حالة AI اللي فوق باش تعاود المحاولة.",
   "ai.unavailable_detail": "LoToTi AI ما راهوش متاح مؤقتًا. تأكّد من الاتصال وعاود جرّب.",
   "ai.kicker": "مساعد فحص السيارة",
   "ai.title": "LoToTi AI",

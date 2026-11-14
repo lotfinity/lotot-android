@@ -243,6 +243,8 @@ export const FR = {
   "ai.connection.unknown": "Non vérifiée",
   "ai.connection.unconfigured": "Non configurée",
   "ai.check_connection": "Vérifier la connexion IA",
+  "ai.setup_needed": "L’IA n’est pas configurée sur cet appareil. Configurez un fournisseur IA pour accéder au chat et au diagnostic.",
+  "ai.connection_help": "Le fournisseur IA est inaccessible. Vérifiez la connexion, puis touchez l’état IA ci-dessus pour réessayer.",
   "ai.unavailable_detail": "LoToTi AI est temporairement indisponible. Vérifiez la connexion et réessayez.",
   'ai.kicker': 'COPILOTE DIAGNOSTIC',
   'ai.title': 'LoToTi AI',

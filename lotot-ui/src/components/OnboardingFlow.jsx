@@ -65,6 +65,19 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
     else if (method === 'network') window.LotoTNative?.connectNetwork?.(networkHost.trim(), Number(networkPort) || 23);
   };
 
+  const exploreDemo = () => {
+    if (typeof window.LotoTNative?.startDemo !== 'function') return;
+    // A quick demo never enables optional GPS, phone sensors or cloud sharing.
+    window.LotoTNative?.configureBuiltins?.(JSON.stringify({
+      gps_enabled: false, sensors_enabled: false,
+      mqtt: { enabled: false, include_gps: false, include_sensors: false },
+    }));
+    setMethod('demo');
+    setAttemptedMethod('demo');
+    setStep('verify');
+    window.LotoTNative.startDemo();
+  };
+
   const backToConnections = () => {
     setStep('connect');
     setAttemptedMethod(null);
@@ -93,7 +106,10 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
             <article><span><Icon name="vehicle"/></span><strong>{t('onboarding.promise_vehicle')}</strong><small>{t('onboarding.promise_vehicle_detail')}</small></article>
             <article><span><Icon name="nav_live"/></span><strong>{t('onboarding.promise_demo')}</strong><small>{t('onboarding.promise_demo_detail')}</small></article>
           </div>
-          <button className="onboarding-primary" type="button" onClick={() => setStep('features')}>{t('onboarding.start')}<Icon name="chevron"/></button>
+          <div className="onboarding-entry-actions">
+            <button className="onboarding-primary" type="button" onClick={() => setStep('features')}>{t('onboarding.start')}<Icon name="chevron"/></button>
+            <button className="onboarding-demo-shortcut" type="button" onClick={exploreDemo} disabled={typeof window.LotoTNative?.startDemo !== 'function'}>{t('onboarding.try_demo')}<Icon name="play"/></button>
+          </div>
           <small className="onboarding-legal">{t('onboarding.change_later')}</small>
         </section>
       )}
