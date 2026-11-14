@@ -1,0 +1,447 @@
+code,
+.technical-token { direction: ltr; text-align: left; }
+
+/* AI mixed Arabic/French/diagnostic output. */
+
+html[dir="rtl"] .ai-markdown { direction: rtl; text-align: start; }
+
+.ai-markdown code { direction: ltr; unicode-bidi: isolate; display: inline-block; text-align: left; }
+
+.ai-markdown pre, .ai-markdown pre code { direction: ltr; text-align: left; unicode-bidi: isolate; }
+
+.ai-markdown ul, .ai-markdown ol { padding-inline-start: 20px; }
+
+/* Chat bubble tail corners mirror semantically, not the message content itself. */
+
+html[dir="rtl"] .ai-message-bubble { border-radius: 17px 17px 5px 17px; }
+
+html[dir="rtl"] .ai-message.is-user .ai-message-bubble { border-radius: 17px 17px 17px 5px; }
+
+/* Inputs containing machine identifiers should not reorder punctuation. */
+
+.mqtt-form input,
+.network-onboarding-form input,
+.device-copy small,
+.fault-code-card code,
+.demo-scenario-grid code { unicode-bidi: isolate; }
+
+/* Only icons explicitly marked as semantic navigation affordances mirror in RTL. */
+
+html[dir="rtl"] svg[data-mirror-in-rtl="true"] { transform: scaleX(-1); }
+
+/* Unified app-language selector */
+
+.language-choice-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+
+.appearance-choice-grid.language-choice-grid button { min-height: 58px; flex-direction: column; gap: 3px; }
+
+.language-choice-grid button strong { color: var(--text); font-size: 10px; line-height: 1.25; }
+
+.language-choice-grid button small { color: var(--muted); font-size: 6.5px; font-weight: 750; }
+
+.language-choice-grid button.is-selected strong, .language-choice-grid button.is-selected small { color: var(--accent); }
+
+html[dir="rtl"] .language-choice-grid button strong { text-align: center; }
+
+.ai-provider-pill { cursor: pointer; font-family: inherit; }
+
+.ai-provider-pill:disabled { cursor: default; opacity: 1; }
+
+.ai-provider-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Bidirectional text follows the selected language; data coordinates do not. */
+
+.sparkline, .speed-ring, .metric-ring, .temperature-track, .voltage-track,
+.range-track, .signal-progress, .drive-bars i { direction: ltr; }
+
+.ai-page-identity > div, .ai-message-bubble, .fault-code-card { min-width: 0; }
+
+.fault-code-card strong { overflow-wrap: anywhere; text-align: start; }
+
+.definition-fallback { color: var(--muted); font-size: .65rem; }
+
+html[dir="rtl"] .ai-composer textarea { text-align: start; }
+
+/* Fit the chat to the real WebView viewport, including keyboard resize. */
+
+.app-shell.has-ai-page {
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.has-ai-page > .topbar { flex: 0 0 auto; }
+
+.has-ai-page > .page-stack { flex: 1 1 auto; min-height: 0; }
+
+.has-ai-page .app-page-ai { height: 100%; padding-bottom: 0; }
+
+.ai-page-shell > * { min-width: 0; }
+
+.ai-page-header { flex: 0 0 auto; flex-wrap: wrap; gap: 8px 12px; }
+
+.ai-page-identity { flex: 1 1 210px; gap: 10px; }
+
+.ai-page-identity p { line-height: 1.45; overflow-wrap: anywhere; }
+
+.ai-page-identity small { line-height: 1.4; letter-spacing: .08em; }
+
+.ai-provider-pill { flex: 0 1 auto; max-width: 100%; line-height: 1.4; }
+
+.ai-context-strip { flex: 0 0 auto; flex-wrap: wrap; overflow: visible; gap: 6px; }
+
+.ai-context-strip span { flex: 0 1 auto; min-width: 0; max-width: 100%; line-height: 1.45; overflow-wrap: anywhere; }
+
+.ai-context-strip svg { flex: 0 0 auto; }
+
+.ai-chat-thread { min-height: 0; }
+
+.ai-message { min-width: 0; }
+
+.ai-message-bubble { max-width: 100%; }
+
+.ai-markdown { line-height: 1.65; }
+
+.ai-markdown p, .ai-markdown li, .ai-markdown h3, .ai-markdown h4, .ai-markdown h5 { unicode-bidi: plaintext; text-align: start; }
+
+.ai-markdown pre { max-width: 100%; overflow-x: auto; }
+
+.ai-quick-prompts { gap: 6px; }
+
+.ai-quick-prompts button { line-height: 1.4; }
+
+.ai-composer { min-width: 0; align-items: center; }
+
+.ai-composer textarea {
+  min-width: 0;
+  min-height: calc(2.8em + 18px);
+  max-height: 8em;
+  padding: 9px;
+  line-height: 1.4;
+  overflow-y: auto;
+}
+
+.ai-composer button { width: 44px; height: 44px; }
+
+.ai-page-footer { line-height: 1.4; }
+
+html[dir="rtl"] .ai-page-identity small { letter-spacing: normal; }
+
+@media (max-height: 540px) {
+  .has-ai-page .ai-page-identity p, .has-ai-page .ai-page-identity small,
+  .has-ai-page .ai-context-strip, .has-ai-page .ai-quick-prompts,
+  .has-ai-page .ai-page-footer { display: none; }
+  .has-ai-page .ai-page-orb { width: 34px; height: 34px; }
+  .has-ai-page .ai-page-shell { gap: 6px; }
+}
+
+/* Workshop field-test polish: readable Arabic/LTR telemetry and uncluttered health. */
+
+.brand { width: 58px; height: 58px; flex: 0 0 auto; }
+
+.brand-app-icon { width: 54px; height: 54px; display: block; object-fit: contain; border-radius: 16px; filter: drop-shadow(0 0 8px rgba(202,255,0,.12)); }
+
+.topbar { min-height: 62px; }
+
+/* Each metric needs the entire horizontal row for its measurement. */
+
+.critical-overview { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+
+.overview-metric, .app-page-overview .overview-metric {
+  height: auto; min-height: 109px; padding: 12px; display: flex;
+  flex-direction: column; align-items: stretch; gap: 4px; overflow: visible;
+}
+
+.overview-metric-top { display: flex; justify-content: space-between; align-items: center; gap: 7px; min-height: 26px; }
+
+.overview-metric-top small, .app-page-overview .overview-metric-top small {
+  font-size: 11px; font-weight: 800; letter-spacing: normal; color: var(--muted);
+  overflow-wrap: anywhere; white-space: normal; line-height: 1.35;
+}
+
+.overview-metric-icon, .app-page-overview .overview-metric-icon {
+  display: grid; flex: 0 0 29px; width: 29px; height: 29px;
+  place-items: center; color: var(--accent); border-radius: 9px; background: rgba(202,255,0,.075);
+}
+
+.overview-metric-icon svg, .app-page-overview .overview-metric-icon svg { width: 17px; height: 17px; }
+
+.overview-metric-reading, .app-page-overview .overview-metric-reading {
+  display: flex; align-items: baseline; justify-content: flex-start; gap: 5px; margin: auto 0 0;
+  white-space: nowrap; overflow: visible; text-overflow: clip; min-width: 0;
+  font-size: clamp(18px, 5vw, 25px); line-height: 1.15; font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+}
+
+.overview-metric-reading > span { flex: 0 1 auto; min-width: 0; }
+
+.overview-metric-reading em, .app-page-overview .overview-metric-reading em {
+  flex: 0 0 auto; color: var(--muted); font-size: 10px; font-weight: 600;
+  font-style: normal; letter-spacing: 0;
+}
+
+.overview-metric-detail, .app-page-overview .overview-metric-detail {
+  display: block; margin: 5px 0 0; min-height: 14px; font-size: 10px;
+  line-height: 1.35; color: var(--muted); text-overflow: clip;
+  overflow-wrap: anywhere; white-space: normal; text-align: start;
+}
+
+.overview-metric-detail bdi { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.overview-metric.is-unavailable .overview-metric-reading { color: var(--muted); }
+
+/* Give the health card hierarchy instead of stretching a tiny paragraph into a large void. */
+
+.health-overview, .app-page-overview .health-overview { padding: 15px; }
+
+.health-overview > strong, .app-page-overview .health-overview > strong {
+  margin-top: 12px; font-size: clamp(15px, 4vw, 20px); line-height: 1.2;
+}
+
+.health-overview > p, .app-page-overview .health-overview > p {
+  flex: 0 1 auto; margin: 9px 0; line-height: 1.5;
+  font-size: 11px; -webkit-line-clamp: 5; overflow-wrap: anywhere;
+}
+
+.health-counts, .app-page-overview .health-counts { gap: 7px; margin-top: auto; }
+
+.health-counts span, .app-page-overview .health-counts span { padding: 10px 5px; }
+
+.health-counts b, .app-page-overview .health-counts b { font-size: 23px; }
+
+.health-counts small, .app-page-overview .health-counts small { font-size: 10px; margin-top: 4px; font-weight: 650; }
+
+.health-overview > footer, .app-page-overview .health-overview > footer {
+  margin-top: 9px; font-size: 10px; line-height: 1.3;
+}
+
+.health-page-summary .health-overview { min-height: 218px; height: auto; }
+
+.health-page-message strong { font-size: 13px; }
+
+.health-page-message p { font-size: 11px; line-height: 1.55; }
+
+/* DTC status: don't hide values behind ellipsis or tiny RTL labels. */
+
+.fault-scan-summary > div { padding: 12px; }
+
+.fault-scan-summary small, .fault-scan-summary strong {
+  overflow: visible; text-overflow: clip; white-space: normal;
+  overflow-wrap: anywhere; line-height: 1.35; letter-spacing: 0;
+}
+
+.fault-scan-summary small { font-size: 11px; }
+
+.fault-scan-summary strong { font-size: 16px; margin-top: 7px; }
+
+.fault-scan-empty strong { font-size: 13px; }
+
+.fault-scan-empty p { font-size: 11px; }
+
+@media (min-width: 700px) {
+  .critical-overview { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .app-page-overview .critical-overview { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
+@media (min-height: 760px) {
+  .app-page-overview { grid-template-rows: auto minmax(250px, 1.2fr) minmax(345px, 1fr) auto; }
+  .app-page-overview .critical-overview {
+    height: auto; grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: repeat(3,minmax(106px,auto)); gap: 10px;
+  }
+  .app-page-overview .overview-metric { height: auto; padding: 12px; }
+}
+
+@media (max-width: 430px) {
+  .fault-scan-summary { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  .fault-scan-summary > div { padding: 12px; }
+  .fault-scan-summary > div:last-child { grid-column: 1 / -1; }
+  .fault-scan-summary strong { font-size: 14px; }
+  .app-page-overview .overview-dashboard { grid-template-columns: minmax(0,1.18fr) minmax(0,.95fr); }
+  .app-page-overview .health-overview { padding: 12px; }
+  .app-page-overview .drive-overview { padding: 12px; }
+  .app-page-overview .health-overview > header > span { width: 36px; height: 36px; }
+  .app-page-overview .health-overview > strong { margin-top: 10px; font-size: 15px; }
+  .app-page-overview .health-overview > p { font-size: 10px; }
+  .app-page-overview .health-counts small { font-size: 9px; }
+  .app-page-overview .health-counts b { font-size: 20px; }
+  .app-page-overview .speed-value strong { font-size: clamp(40px, 10vw, 52px); }
+  .app-page-overview .rpm-value strong { font-size: 21px; }
+}
+
+/* The overview should grow naturally with its contents, not stretch the health card to fill the viewport. */
+
+@media (min-height: 760px) {
+  .app-page-overview { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+  .app-page-overview .overview-dashboard { height: auto; }
+  .app-page-overview .drive-overview,
+  .app-page-overview .health-overview { height: 258px; min-height: 258px; }
+  .app-page-overview .critical-overview { height: auto; grid-template-rows: repeat(3,auto); }
+}
+
+@media (max-width: 430px) {
+  .app-page-overview .health-overview > header > span { width: 36px; height: 36px; }
+  .app-page-overview .health-counts span { padding: 8px 3px; }
+}
+
+/* Distinct, clearly labeled DieselOBD replay library (not generic synthetic scenario). */
+
+.demo-mode-tabs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:14px;padding:5px;background:var(--chip);border:1px solid var(--line);border-radius:14px; }
+
+.demo-mode-tabs button { min-width:0;padding:10px 5px;border:1px solid transparent;border-radius:10px;color:var(--muted);background:transparent;font-size:12px;line-height:1.3;font-weight:800; }
+
+.demo-mode-tabs button.is-active { color:var(--accent);background:rgba(202,255,0,.1);border-color:rgba(202,255,0,.24); }
+
+.demo-dataset-note { margin:10px 2px;color:var(--muted);line-height:1.55;font-size:11px; }
+
+.demo-dataset-note a { color:var(--accent);text-decoration:underline;text-underline-offset:3px; }
+
+.demo-vehicle-grid { display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px; }
+
+.demo-vehicle-option { display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 11px;text-align:start;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--text); }
+
+.demo-vehicle-option.is-active { border-color:rgba(202,255,0,.5);background:rgba(202,255,0,.075); }
+
+.demo-vehicle-option > span { display:grid;flex:0 0 34px;width:34px;height:34px;place-items:center;color:var(--accent);border-radius:10px;background:rgba(202,255,0,.075); }
+
+.demo-vehicle-option > div { min-width:0;flex:1; }
+
+.demo-vehicle-option strong { display:block;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.4; }
+
+.demo-vehicle-option small { display:block;margin-top:5px;white-space:normal;overflow-wrap:anywhere;color:var(--muted);font-size:10px;line-height:1.4;text-align:start; }
+
+.demo-vehicle-option > svg { width:17px;height:17px;color:var(--accent); }
+
+/* LoToTi AI 2.0 — session-aware native mobile chat. Layout applies after legacy rules. */
+
+.has-ai-page .ai-page-shell { gap: 12px; }
+
+.has-ai-page .ai-page-header { align-items:center; flex-wrap:nowrap; gap:8px; padding:1px 0; }
+
+.has-ai-page .ai-page-identity { flex:1 1 auto; min-width:0; gap:10px; }
+
+.has-ai-page .ai-page-orb { height:42px; width:42px; flex-basis:42px; border-radius:14px; }
+
+.has-ai-page .ai-page-orb svg { height:22px; width:22px; }
+
+.has-ai-page .ai-page-identity small { font-size:10px; font-weight:850; letter-spacing:0; }
+
+.has-ai-page .ai-page-identity h1 { margin:2px 0 0; font-size:21px; line-height:1.1; white-space:nowrap; }
+
+.has-ai-page .ai-page-identity h1 span { color:var(--accent); }
+
+.has-ai-page .ai-provider-pill { flex:0 0 auto; max-width:48%; font-size:11px; padding:9px 11px; border-radius:12px; gap:6px; white-space:normal; }
+
+.has-ai-page .ai-provider-pill > svg { width:13px; height:13px; flex:0 0 auto; opacity:.75; }
+
+.has-ai-page .ai-provider-pill.is-available { border-color:rgba(202,255,0,.26); }
+
+.has-ai-page .ai-provider-pill.is-offline, .has-ai-page .ai-provider-pill.is-unavailable { border-color:rgba(246,176,89,.2); }
+
+.has-ai-page .ai-provider-pill span { overflow:visible; text-overflow:clip; }
+
+.has-ai-page .ai-session-card {
+  display:flex; align-items:center; gap:11px; flex:0 0 auto; min-width:0;
+  border:1px solid rgba(202,255,0,.15); border-radius:18px;
+  padding:12px; background:linear-gradient(135deg,rgba(202,255,0,.065),rgba(202,255,0,.012) 65%);
+}
+
+.has-ai-page .ai-session-card.is-offline { border-color:var(--border); background:var(--panel); }
+
+.has-ai-page .ai-session-icon { display:grid; flex:0 0 36px; width:36px; height:36px; place-items:center; color:var(--accent); border-radius:12px; background:rgba(202,255,0,.08); }
+
+.has-ai-page .ai-session-icon svg { width:20px; height:20px; }
+
+.has-ai-page .ai-session-copy { flex:1 1 auto; min-width:0; }
+
+.has-ai-page .ai-session-copy strong { display:block; font-size:12px; line-height:1.4; }
+
+.has-ai-page .ai-session-copy p { margin:3px 0 0; color:var(--muted); font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
+
+.has-ai-page .ai-session-copy small { display:block; margin-top:5px; color:var(--muted); font-size:10px; line-height:1.4; }
+
+.has-ai-page .ai-session-connect { display:flex; align-items:center; flex:0 0 auto; gap:4px; max-width:90px; padding:8px 9px; border-radius:11px; border:1px solid rgba(202,255,0,.27); background:rgba(202,255,0,.12); color:var(--accent); font:inherit; font-size:11px; font-weight:850; line-height:1.35; }
+
+.has-ai-page .ai-session-connect svg { width:13px; height:13px; flex:0 0 auto; }
+
+.has-ai-page .ai-chat-thread { flex:1 1 auto; min-height:0; padding:4px 1px 10px; gap:13px; }
+
+.has-ai-page .ai-chat-thread.is-empty { justify-content:center; align-items:stretch; }
+
+.has-ai-page .ai-empty-state { display:flex; flex-direction:column; align-items:center; gap:11px; text-align:center; padding:20px 15px 26px; margin:0 auto; max-width:390px; }
+
+.has-ai-page .ai-empty-emblem { display:grid; place-items:center; height:66px; width:66px; border-radius:22px; color:var(--accent); background:radial-gradient(circle,rgba(202,255,0,.17),rgba(202,255,0,.03) 70%); box-shadow:0 0 0 1px rgba(202,255,0,.14),0 0 42px rgba(202,255,0,.06); }
+
+.has-ai-page .ai-empty-emblem svg { width:34px; height:34px; }
+
+.has-ai-page .ai-empty-state h2 { font-size:21px; line-height:1.3; margin:7px 0 0; color:var(--text); font-weight:850; }
+
+.has-ai-page .ai-empty-state p { font-size:13px; line-height:1.7; margin:0; color:var(--muted); max-width:35ch; text-wrap:pretty; }
+
+.has-ai-page .ai-empty-state small { color:var(--muted); font-size:11px; line-height:1.4; }
+
+.has-ai-page .ai-message { max-width:96%; }
+
+.has-ai-page .ai-message-bubble { border-radius:17px; }
+
+.has-ai-page .ai-message.is-assistant .ai-message-bubble { border-start-start-radius:6px; }
+
+.has-ai-page .ai-message.is-user .ai-message-bubble { border-start-end-radius:6px; }
+
+.has-ai-page .ai-actions { flex:0 0 auto; display:flex; flex-direction:column; gap:9px; min-width:0; padding:0 2px; }
+
+.has-ai-page .ai-actions-caption { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:11px; font-weight:750; }
+
+.has-ai-page .ai-actions-caption svg { width:15px; height:15px; color:var(--accent); }
+
+.has-ai-page .ai-quick-prompts { display:flex; flex-wrap:wrap; gap:8px; padding:0; overflow:visible; }
+
+.has-ai-page .ai-quick-prompts button { flex:0 1 auto; white-space:normal; text-align:center; line-height:1.35; min-height:36px; padding:9px 12px; border:1px solid rgba(255,255,255,.12); border-radius:13px; background:var(--panel); color:var(--text); font-size:11px; font-weight:750; }
+
+.has-ai-page .ai-quick-prompts button:disabled { opacity:.5; }
+
+.has-ai-page .ai-quick-prompts button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+.has-ai-page .ai-composer { flex:0 0 auto; grid-template-columns:minmax(0,1fr) 42px; gap:6px; padding:7px 8px; border-radius:17px; }
+
+.has-ai-page .ai-composer textarea { min-height:44px; height:44px; max-height:112px; padding:11px 8px; font-size:13px; line-height:1.5; }
+
+.has-ai-page .ai-composer button { height:42px; width:42px; border-radius:13px; }
+
+.has-ai-page .ai-composer button svg { transform:none; stroke-width:2.7; height:20px; width:20px; }
+
+.has-ai-page .ai-page-footer { min-height:12px; font-size:10px; opacity:.85; }
+
+@media (max-width:400px) {
+  .has-ai-page .ai-session-card { padding:10px; gap:8px; }
+  .has-ai-page .ai-session-icon { width:31px; height:31px; flex-basis:31px; }
+  .has-ai-page .ai-session-copy p { font-size:10px; }
+  .has-ai-page .ai-session-connect { padding:7px; }
+  .has-ai-page .ai-empty-state { padding-inline:8px; }
+  .has-ai-page .ai-empty-state h2 { font-size:19px; }
+}
+
+@media (max-height:620px) {
+  .has-ai-page .ai-empty-state { padding:4px 8px; gap:5px; }
+  .has-ai-page .ai-empty-emblem { display:none; }
+  .has-ai-page .ai-empty-state h2 { font-size:16px; margin:0; }
+  .has-ai-page .ai-empty-state p { font-size:11px; line-height:1.3; }
+  .has-ai-page .ai-session-card { padding:7px; }
+  .has-ai-page .ai-page-shell:focus-within .ai-actions { display:none; }
+  .has-ai-page .ai-page-shell:focus-within .ai-page-footer { display:none; }
+}
+
+/* Compact workshop health: one concise status strip, no repeated giant warning panels. */
+
+.app-page-health > .page-header { padding-bottom:3px; margin-bottom:5px; }
+
+.app-page-health > .page-header h1 { font-size:clamp(22px,5.5vw,30px); }
+
+.health-status-strip {
+  display:flex; align-items:center; min-width:0; gap:11px;
+  padding:12px 13px; border:1px solid rgba(202,255,0,.23);
+  border-radius:17px; background:linear-gradient(105deg,rgba(202,255,0,.05),rgba(255,255,255,.012));
+}
