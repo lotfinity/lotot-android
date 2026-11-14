@@ -1,4 +1,6 @@
 import { aiConnectionState } from './aiConnection.js';
+import { diagnosticSnapshot, startInvestigation, appendSample, completeSample, copilotPrompt, copilotEvidence, SAMPLE_MS, shouldFinishSample } from './diagnosticCopilot.js';
+import { isKnownSoftwareEmulator } from './simulatorProvenance.js';
 import { aiQuickActions, vehicleSignals } from './aiChatPresentation.js';
 import { collapseDuplicateMilAlert } from './healthAlerts.js';
 import { healthAlertCounts, googleFaultSearchUrl } from './healthScreen.js';
@@ -414,8 +416,8 @@ function assessSignal(signal) {
   const value = Number(signal.value);
   const absolute = Math.abs(value);
   const issue = (level, message) => ({ level, message, signal });
-  if (mnemonic === 'number_fault_codes' && value > 0) return issue('danger', t('alert.fault_count', { count: formatValue(value, 0) }));
-  if (mnemonic === 'status_mil' && value > 0) return issue('danger', t('alert.mil'));
+  if (mnemonic === 'number_fault_codes' && value > 0) return issue('warning', t('alert.fault_count', { count: formatValue(value, 0) }));
+  if (mnemonic === 'status_mil' && value > 0) return issue('warning', t('alert.mil'));
   if (['engine_coolant_temperature', 'coolant_temp'].includes(mnemonic)) {
     if (value > 115) return issue('danger', t('alert.coolant_critical', { value: formatValue(value, 0) }));
     if (value > 105) return issue('warning', t('alert.coolant_high', { value: formatValue(value, 0) }));
@@ -1266,6 +1268,7 @@ function App() {
   const [aiState, setAiState] = useState(() => ({ ...aiBridge.lastState, ...readNativeAiStatus() }));
   const [aiStreamingText, setAiStreamingText] = useState('');
   const [aiMessages, setAiMessages] = useState([]);
+  const [copilotSession, setCopilotSession] = useState(null);
   const aiThreadRef = React.useRef(null);
   const [category, setCategory] = useState('all');
   const [lastCapturedAt, setLastCapturedAt] = useState(Number(retainedPayload.captured_at) || 0);
@@ -1436,6 +1439,7 @@ function App() {
       } else if (next.status === 'streaming' && next.delta) {
         setAiStreamingText((current) => current + String(next.delta));
       } else if (next.status === 'ready' && next.text) {
+        setCopilotSession((current) => current?.status === 'interpreting' ? { ...current, status:'completed', interpretation:String(next.text).slice(0,5000) } : current);
         setAiStreamingText('');
         setAiMessages((current) => {
           const last = current[current.length - 1];
@@ -1443,6 +1447,7 @@ function App() {
           return [...current, { role: 'assistant', text: next.text, meta: 'LoToTi AI' }];
         });
       } else if (next.status === 'error' && next.error) {
+        setCopilotSession((current) => current?.status === 'interpreting' ? { ...current, status:'ready_to_interpret' } : current);
         setAiStreamingText('');
         setAiMessages((current) => {
           const last = current[current.length - 1];
@@ -1558,6 +1563,7 @@ function App() {
 
   const connected = bluetooth.connectedDevice;
   const lastDevice = bluetooth.lastDevice;
+  const softwareEmulator = isKnownSoftwareEmulator(status, connected);
   const toggleFavorite = (key) => setFavorites((current) => current.includes(key) ? current.filter((entry) => entry !== key) : [...current, key]);
   const lastAge = lastCapturedAt ? Math.max(0, now - lastCapturedAt) : null;
   const fluxLabel = !['live', 'demo'].includes(status)
@@ -1601,7 +1607,7 @@ function App() {
           ? { title: t('diagnostic.lost'), body: t('diagnostic.lost_detail', { name: lastDevice?.name || t('connection.adapter') }) }
           : { title: t('diagnostic.ready'), body: t('diagnostic.ready_detail') };
 
-  const askLoToTiAi = (presetQuestion = null) => {
+  const askLoToTiAi = (presetQuestion = null, diagnosticEvidence = null) => {
     const question = String(presetQuestion || aiQuestion || '').trim();
     if (!question || !nativeAvailable || !aiState.configured || ['thinking', 'trying', 'streaming'].includes(aiState.status)) return;
 
@@ -1644,6 +1650,7 @@ function App() {
     const context = [
       `App language: ${language}`,
       `Session state: ${status}`,
+      softwareEmulator ? 'VERIFIED TEST SOURCE: This is a locally configured SOFTWARE ELM327 EMULATOR. Every ECU reading, reported VIN and scanned DTC is synthetic test fixture evidence, NOT a physical vehicle. Explicitly label simulated evidence and do not claim any part on a real car has failed.' : null,
       `OBD/ECU data available: ${ecuDataAvailable ? 'yes' : 'no'}`,
       `Data source counts: OBD=${obdSignals.length}, phone_motion=${motionSignals.length}, GPS=${gpsSignals.length}`,
       !ecuDataAvailable ? 'Evidence boundary: There is no live ECU/OBD evidence in this request. Do not infer engine, transmission, emissions, suspension, or DTC health from auxiliary phone sensors.' : null,
@@ -1658,6 +1665,7 @@ function App() {
       liveAlerts.length ? `UI-derived alerts (not scan-confirmed): ${liveAlerts.map((alert) => alert.message).slice(0, 10).join(' | ')}` : 'UI-derived alerts: none',
       interestingSignals.length ? `Current signals:\n- ${interestingSignals.join('\n- ')}` : 'Current signals: unavailable',
       recentConversation ? `Recent conversation:\n${recentConversation}` : null,
+      diagnosticEvidence ? `READ-ONLY DIAGNOSTIC TEST RESULT (JSON; independently sampled, not an AI claim):\n${JSON.stringify(diagnosticEvidence)}` : null,
     ].filter(Boolean).join('\n');
 
     setAiMessages((current) => [...current, { role: 'user', text: question, meta: status === 'demo' ? t('status.demo') : t('ai.you') }]);
@@ -1668,6 +1676,41 @@ function App() {
       question, context, language, manufacturer: vehicle?.dtc_manufacturer || vehicle?.manufacturer || ''
     }));
   };
+
+  // Read-only copilot loop: choose an observed PID, wait for user approval,
+  // collect only *new* native telemetry events, then request AI interpretation.
+  const startCopilot = () => {
+    const snapshot = diagnosticSnapshot({status,signals,diagnostics,vehicle,now:Date.now(),emulator:softwareEmulator});
+    setCopilotSession(startInvestigation(snapshot));
+  };
+  const beginCopilotSample = () => {
+    if (copilotSession?.status !== 'awaiting_approval' || !['live','demo'].includes(status)) return;
+    setCopilotSession((current) => ({...current,status:'sampling',started_at:Date.now(),samples:[],result:null}));
+  };
+  const interpretCopilot = () => {
+    const prompt = copilotPrompt(copilotSession);
+    if (!prompt || !aiState.configured || aiBusy || !nativeAvailable) return;
+    askLoToTiAi(prompt,copilotEvidence(copilotSession));
+    setCopilotSession((current) => current?.status === 'ready_to_interpret' ? {...current,status:'interpreting'} : current);
+  };
+
+  useEffect(() => {
+    if (copilotSession?.status !== 'sampling') return;
+    if (!['live','demo'].includes(status) || (status === 'demo' ? 'recorded_or_synthetic_demo' : softwareEmulator ? 'software_emulator' : 'live_obd') !== copilotSession.source) {
+      setCopilotSession((current) => current?.status === 'sampling' ? {...current,status:'disconnected'} : current);
+      return;
+    }
+    setCopilotSession((current) => {
+      const updated = appendSample(current,signals,Date.now());
+      return shouldFinishSample(updated,Date.now()) ? completeSample(updated,Date.now()) : updated;
+    });
+  },[signals,status,softwareEmulator,copilotSession?.status,copilotSession?.id]);
+
+  useEffect(() => {
+    if (copilotSession?.status !== 'sampling') return undefined;
+    const timer=window.setTimeout(() => setCopilotSession((current) => completeSample(current,Date.now())),Math.max(0,copilotSession.started_at+SAMPLE_MS-Date.now()));
+    return () => window.clearTimeout(timer);
+  },[copilotSession?.status,copilotSession?.started_at,copilotSession?.id]);
 
   const selectDemoScenario = (scenarioId) => {
     if (![...DEMO_SCENARIOS, ...RECORDED_VEHICLES].some((item) => item.id === scenarioId)) return;
@@ -1767,7 +1810,7 @@ function App() {
         </div>
         <button className={`status-pill nav-interactive ${state.live ? 'is-live' : ''} ${state.lost ? 'is-lost' : ''}`} type="button" onClick={status === 'demo' ? () => setActiveTab('more') : openConnection} aria-label={`${state.label} · ${status === 'demo' ? t('demo.manage_replay') : t('connection.choose')}`}><i/><span>{activeTab === 'ai' ? t('ai.session.header_' + (aiSession === 'demo' && demoScenario.startsWith('replay_') ? 'replay' : aiSession)) : state.label}</span><Icon name="chevron"/></button>
         <div className="topbar-actions">
-          <button className="topbar-icon-button topbar-settings" type="button" onClick={() => window.LotoTNative?.openNativeTools?.()} disabled={!nativeAvailable} aria-label={t('action.advanced_settings')} title={t('action.advanced_settings')}><Icon name="tool"/></button>
+          <button className="topbar-icon-button topbar-settings" type="button" onClick={() => setAppearanceOpen(true)} aria-label={t('appearance.title')} title={t('appearance.title')}><Icon name="sliders"/></button>
           <button className="topbar-icon-button theme-toggle" type="button" onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? t('theme.light') : t('theme.dark')} title={theme === 'dark' ? t('theme.light') : t('theme.dark')}><Icon name={theme === 'dark' ? 'sun' : 'moon'}/></button>
         </div>
       </header>
@@ -1874,6 +1917,30 @@ function App() {
                 {aiSession === 'offline' && <button type="button" className="ai-session-connect" onClick={openConnection} disabled={!nativeAvailable}>{t('ai.connect_obd')}<Icon name="chevron"/></button>}
               </section>
 
+              <section className={`copilot-panel ${copilotSession ? 'is-expanded' : ''}`} aria-label={t('copilot.title')}>
+                <div className="copilot-panel-head">
+                  <span className="copilot-panel-symbol"><Icon name="diagnostic_scan"/></span>
+                  <div><strong>{t('copilot.title')}</strong><small>{t('copilot.subtitle')}</small></div>
+                  {!copilotSession && <button type="button" onClick={startCopilot} disabled={aiSession==='offline' || !aiVehicleSignals.length}>{t('copilot.start')}</button>}
+                  {copilotSession && <button type="button" className="copilot-reset" onClick={() => setCopilotSession(null)}>{t('copilot.close')}</button>}
+                </div>
+                {copilotSession && <div className="copilot-panel-body">
+                  <div className="copilot-evidence-chips">
+                    <span>{['recorded_or_synthetic_demo','software_emulator'].includes(copilotSession.source) ? t('copilot.demo') : t('copilot.live')}</span>
+                    <span>{copilotSession.code ? <bdi dir="ltr">{copilotSession.code}</bdi> : t('copilot.no_codes')}</span>
+                    <span>{copilotSession.scan_state==='ready' ? t('copilot.scanned') : t('copilot.scan_missing')}</span>
+                  </div>
+                  {copilotSession.measurement ? <p>{t('copilot.selected')}: <bdi dir="ltr">{copilotSession.measurement.label} ({copilotSession.measurement.mnemonic})</bdi></p> : <p>{t('copilot.missing')}</p>}
+                  {copilotSession.status === 'awaiting_approval' && <div className="copilot-actions"><button type="button" onClick={beginCopilotSample}>{t('copilot.collect',{seconds:SAMPLE_MS/1000})}</button><small>{t('copilot.readonly')}</small></div>}
+                  {copilotSession.status === 'sampling' && <div className="copilot-actions"><span role="status">{t('copilot.sampling',{count:copilotSession.samples.length})}</span><button type="button" onClick={() => setCopilotSession((current)=>({...current,status:'cancelled'}))}>{t('copilot.cancel')}</button></div>}
+                  {copilotSession.result && <div className="copilot-results"><strong>{copilotSession.result.outcome==='sample_collected' ? t('copilot.collected',{count:copilotSession.result.count}) : t('copilot.insufficient')}</strong>{copilotSession.result.outcome==='sample_collected' && <small dir="ltr">min {copilotSession.result.min?.toFixed(2)} · max {copilotSession.result.max?.toFixed(2)} · avg {copilotSession.result.average?.toFixed(2)} {copilotSession.result.unit}</small>}</div>}
+                  {copilotSession.status==='ready_to_interpret' && <button type="button" className="copilot-interpret" onClick={interpretCopilot} disabled={!nativeAvailable || !aiState.configured || aiBusy}>{t('copilot.interpret')}</button>}
+                  {copilotSession.status==='interpreting' && <small role="status">{t('copilot.interpreting')}</small>}
+                  {copilotSession.status==='completed' && <small>{t('copilot.completed')}</small>}
+                  {['incomplete','disconnected','cancelled'].includes(copilotSession.status) && <small>{t('copilot.retry')}</small>}
+                </div>}
+              </section>
+
               <div className={`ai-chat-thread ${aiHasConversation ? 'has-conversation' : 'is-empty'}`} ref={aiThreadRef} aria-label={t('ai.conversation')}>
                 {!aiHasConversation && (
                   <section className="ai-empty-state">
@@ -1930,6 +1997,22 @@ function App() {
           <section className="app-page app-page-health">
             <PageHeader kicker={t('page.health.kicker')} title={t('page.health.title')}/>
 
+            <section className="data-panel health-alert-panel">
+              <header className="data-panel-header">
+                <div><span>{t('page.health.active_kicker')}</span><h2>{t('page.health.active_title')}</h2></div>
+                <strong>{alertSignals.length}</strong>
+              </header>
+              <div className="signal-grid health-alert-grid">
+                {alertSignals.map((signal) => (
+                  <SignalCard key={signalKey(signal)} signal={signal} favorite={favorites.includes(signalKey(signal))} onToggleFavorite={toggleFavorite} history={history} now={now}/>
+                ))}
+                {!alertSignals.length && (
+                  <div className="empty-signals health-clear-state"><Icon name="health_stable"/><strong>{t('health.no_alerts')}</strong><p>{t('health.no_alerts_detail')}</p></div>
+                )}
+              </div>
+            </section>
+
+
             <section className={`health-status-strip is-${healthTone}`} aria-label={t('health.compact_title')}>
               <div className={`health-status-orb is-${healthTone}`} aria-hidden="true"><Icon name={healthCounts.critical ? 'health_critical' : healthCounts.warnings ? 'health_warning' : 'health_stable'}/></div>
               <div className="health-status-body">
@@ -1941,6 +2024,8 @@ function App() {
                 <span className="is-warning"><b>{healthCounts.warnings}</b><small>{t('health.follow')}</small></span>
               </div>
             </section>
+
+            <p className="health-severity-legend">{t('health.severity_legend')}</p>
 
             <section className={`fault-scan-panel ${diagnosticMil ? 'has-mil' : ''}`}>
               <header className="fault-scan-header">
@@ -1989,22 +2074,8 @@ function App() {
               )}
             </section>
 
-            <CriticalMetrics readings={readings} valueOf={valueOf}/>
 
-            <section className="data-panel health-alert-panel">
-              <header className="data-panel-header">
-                <div><span>{t('page.health.active_kicker')}</span><h2>{t('page.health.active_title')}</h2></div>
-                <strong>{alertSignals.length}</strong>
-              </header>
-              <div className="signal-grid health-alert-grid">
-                {alertSignals.map((signal) => (
-                  <SignalCard key={signalKey(signal)} signal={signal} favorite={favorites.includes(signalKey(signal))} onToggleFavorite={toggleFavorite} history={history} now={now}/>
-                ))}
-                {!alertSignals.length && (
-                  <div className="empty-signals health-clear-state"><Icon name="health_stable"/><strong>{t('health.no_alerts')}</strong><p>{t('health.no_alerts_detail')}</p></div>
-                )}
-              </div>
-            </section>
+
           </section>
         )}
 

@@ -864,6 +864,8 @@ html[data-theme="light"] .range-track { background: rgba(25,32,20,.09); }
 .health-page-message.has-alerts { border-color: rgba(255,174,68,.25); }
 .health-page-message.has-alerts .health-icon { color: #ffb149; background: rgba(255,174,68,.09); }
 .health-alert-panel { margin-top: 10px; }
+.app-page-health > .health-alert-panel { margin-top: 4px; }
+.health-severity-legend { margin: 7px 4px 11px; color: var(--muted); font-size: 11px; line-height: 1.55; }
 .health-clear-state { min-height: 190px; }
 .compact-health[role="button"] { cursor: pointer; grid-template-columns: 34px minmax(0,1fr) 14px; }
 .compact-health[role="button"] > svg { width: 14px; color: var(--muted); }
@@ -2211,3 +2213,27 @@ html[data-theme="light"] .vehicle-brand-logo,html[data-theme="light"] .google-se
   .app-page-overview .nav-route.nav-intro .navigation-cue-arrow svg,
   .app-page-overview .nav-route.nav-intro .health-overview-open svg {animation:none!important;}
 }
+
+/* Guided read-only copilot, compact enough to coexist with the existing chat. */
+.has-ai-page .copilot-panel { flex:0 0 auto; border:1px solid rgba(202,255,0,.26); border-radius:16px; background:linear-gradient(120deg,rgba(202,255,0,.075),rgba(18,24,21,.94)); overflow:hidden; }
+.has-ai-page .copilot-panel-head {display:flex;align-items:center;gap:9px;padding:9px 10px;}
+.has-ai-page .copilot-panel-symbol {display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;color:var(--accent);background:rgba(202,255,0,.10)}
+.has-ai-page .copilot-panel-symbol svg {width:19px;height:19px}
+.has-ai-page .copilot-panel-head > div {flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.has-ai-page .copilot-panel-head strong {font-size:12px;line-height:1.25}
+.has-ai-page .copilot-panel-head small {font-size:9px;color:var(--muted);line-height:1.3}
+.has-ai-page .copilot-panel button {font:inherit;font-size:10px;font-weight:850;min-height:34px;padding:7px 10px;border:1px solid rgba(202,255,0,.5);background:rgba(202,255,0,.13);color:var(--accent);border-radius:10px;touch-action:manipulation;}
+.has-ai-page .copilot-panel button:disabled {opacity:.4;cursor:not-allowed}
+.has-ai-page .copilot-panel button:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+.has-ai-page .copilot-panel .copilot-reset {border-color:var(--border);background:var(--chip);color:var(--muted)}
+.has-ai-page .copilot-panel-body {max-height:min(27vh,240px);overflow-y:auto;border-top:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:8px;}
+.has-ai-page .copilot-panel-body p {margin:0;color:var(--text);font-size:11px;line-height:1.5;}
+.has-ai-page .copilot-panel-body small {font-size:10px;color:var(--muted);line-height:1.4;}
+.has-ai-page .copilot-evidence-chips {display:flex;flex-wrap:wrap;gap:5px;}
+.has-ai-page .copilot-evidence-chips span {padding:5px 7px;border-radius:8px;background:rgba(202,255,0,.09);border:1px solid rgba(202,255,0,.16);color:var(--accent);font-size:9px;font-weight:800;}
+.has-ai-page .copilot-actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.has-ai-page .copilot-actions span {font-size:11px;color:var(--accent)}
+.has-ai-page .copilot-results {display:flex;flex-direction:column;gap:5px;font-size:11px;}
+.has-ai-page .copilot-panel .copilot-interpret {background:var(--accent);color:#151b11;border-color:var(--accent);align-self:stretch;}
+html[data-theme='light'] .has-ai-page .copilot-panel {background:linear-gradient(120deg,#f5fce8,#ffffff);}
+@media(prefers-reduced-motion:reduce) {.has-ai-page .copilot-panel * {scroll-behavior:auto!important;}}
