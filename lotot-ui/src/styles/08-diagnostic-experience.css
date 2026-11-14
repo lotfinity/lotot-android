@@ -1,0 +1,57 @@
+/* Action-first overview: health and next steps ahead of engineering telemetry. */
+.app-page-overview { display: flex; flex-direction: column; gap: 11px; min-height: 0; }
+.app-page-overview .overview-dashboard { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 10px; height: auto; }
+.app-page-overview .health-overview, .app-page-overview .drive-overview { min-height: 200px; }
+.diagnostic-journey { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; border: 1px solid rgba(202,255,0,.24); background: linear-gradient(125deg,rgba(202,255,0,.075),rgba(15,18,20,.96)); }
+.journey-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--accent); font-size: 11px; font-weight: 800; }
+.journey-topline span:last-child { color: var(--muted); font-weight: 650; }
+.journey-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.journey-stages span { height: 4px; border-radius: 99px; background: rgba(255,255,255,.12); }
+.journey-stages span.is-current { background: var(--accent); box-shadow: 0 0 12px rgba(202,255,0,.18); }
+.journey-stages span.is-done { background: rgba(202,255,0,.4); }
+.journey-body { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.journey-copy { min-width: 0; flex: 1; }
+.journey-copy small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+.journey-copy strong { display: block; color: var(--text); font-size: 17px; line-height: 1.25; }
+.journey-copy p { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 4px 0 0; }
+.journey-body button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; min-height: 46px; padding: 8px 12px; border-radius: 13px; border: 1px solid rgba(202,255,0,.4); background: rgba(202,255,0,.13); color: var(--accent); font: inherit; font-size: 12px; font-weight: 850; }
+.journey-body button svg { height: 15px; width: 15px; }
+.journey-body button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Conversation history is private to the local WebView and user-controlled. */
+.ai-history-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text); }
+.ai-history-toggle { min-width: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+.ai-history-toggle input { width: 17px; height: 17px; accent-color: var(--accent); flex: 0 0 auto; }
+.ai-history-tools > button, .ai-history-confirm button { min-height: 38px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; }
+.ai-history-tools button:disabled { opacity: .4; }
+.ai-history-hint, .ai-history-past { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.ai-history-past { color: var(--warning); }
+.ai-history-confirm { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 9px; border-radius: 12px; border: 1px solid var(--line); }
+.ai-history-confirm > span { font-size: 12px; flex: 1 1 120px; }
+.ai-history-confirm button:last-child { color: var(--danger); border-color: rgba(255,61,120,.28); }
+.ai-history-confirm button:focus-visible, .ai-history-tools button:focus-visible, .ai-history-toggle input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .app-page-overview .overview-dashboard { grid-template-columns: minmax(0,1fr); }
+  .app-page-overview .health-overview, .app-page-overview .drive-overview { min-height: 185px; height: auto; }
+  .app-page-overview .health-overview { padding: 15px; }
+  .app-page-overview .health-overview > strong { margin-top: 8px; }
+  .app-page-overview .drive-overview { min-height: 235px; }
+  .journey-copy strong { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .journey-body { align-items: stretch; flex-direction: column; gap: 9px; }
+  .journey-body button { align-self: stretch; }
+  .ai-history-tools { flex-wrap: wrap; }
+}
+html[data-theme="light"] .diagnostic-journey { background: linear-gradient(130deg,#f2fce4,#fff); }
+
+/* Once a conversation starts, keep the exchange readable on compact phones. */
+.has-ai-page .ai-chat-thread.has-conversation { min-height: 135px; scroll-padding-bottom: 8px; }
+.has-ai-page .ai-history-hint { flex: 0 0 auto; }
+@media(max-height: 820px) {
+  .has-ai-page .ai-page-shell { gap: 8px; }
+  .has-ai-page .ai-chat-thread.has-conversation { min-height: 100px; }
+  .has-ai-page .ai-session-card { padding: 9px; }
+  .has-ai-page .ai-history-hint { font-size: 11px; line-height: 1.3; }
+}

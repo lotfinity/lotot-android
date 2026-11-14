@@ -7,6 +7,8 @@ The WebView UI uses React/Vite. **Do not expand `src/main.jsx` again**: it only 
 | Page layout or actions | `src/screens/{Overview,Live,Ai,Health,More}Page.jsx` |
 | App navigation, dialogs and onboarding switch | `src/App.jsx` |
 | Telemetry state, native event listeners, AI orchestration | `src/hooks/useAppController.js` |
+| Opt-in local AI conversation retention + tests | `src/aiConversation.js`, `src/aiConversation.test.js` |
+| Next-step diagnostic planner and UI | `src/diagnosticJourney.js`, `src/components/DiagnosticJourney.jsx` |
 | First-run setup | `src/components/OnboardingFlow.jsx` |
 | Connection / services / appearance dialogs | `src/components/{Connection,Services,Appearance}Sheet.jsx` |
 | Reusable gauges, health/drive cards, navigation | `src/components/{Telemetry,Overview}Widgets.jsx`, `Navigation.jsx` |

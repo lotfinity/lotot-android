@@ -1,3 +1,4 @@
+import { DiagnosticJourney } from '../components/DiagnosticJourney.jsx';
 import { CriticalMetrics } from '../components/TelemetryWidgets.jsx';
 import { DriveOverview } from '../components/OverviewWidgets.jsx';
 import { HealthOverview } from '../components/OverviewWidgets.jsx';
@@ -8,7 +9,7 @@ import { VehicleBrandMark } from '../components/Navigation.jsx';
 import { t } from '../i18n.js';
 
 export function OverviewPage({ ctx }) {
-  const { connected, connectionAction, demoScenario, diagnosticReportedCount, healthIcon, historyOf, lastCapturedAt, lastDevice, liveAlerts, nativeAvailable, navigationGuide, now, overviewOpening, readings, setActiveTab, signals, state, status, valueOf } = ctx;
+  const { connected, connectionAction, demoScenario, journey, runJourneyAction, diagnosticReportedCount, healthIcon, historyOf, lastCapturedAt, lastDevice, liveAlerts, nativeAvailable, navigationGuide, now, overviewOpening, readings, setActiveTab, signals, state, status, valueOf } = ctx;
   return (
 <section className="app-page app-page-overview">
             <section className={`connection-summary ${state.live ? 'is-live' : ''} ${state.lost ? 'is-lost' : ''}`} aria-label={t('nav.action.section')}>
@@ -30,18 +31,13 @@ export function OverviewPage({ ctx }) {
               </div>
             </section>
 
+            <DiagnosticJourney journey={journey} isDemo={status === 'demo'} onAction={runJourneyAction}/>
+
             <section className="overview-dashboard">
-              <DriveOverview readings={readings} valueOf={valueOf} historyOf={historyOf}/>
               <HealthOverview alerts={liveAlerts} signals={signals} lastCapturedAt={lastCapturedAt} now={now}
                 onOpen={() => setActiveTab('health')} discovery={navigationGuide} opening={overviewOpening}/>
+              <DriveOverview readings={readings} valueOf={valueOf} historyOf={historyOf}/>
             </section>
-
-            <button type="button" className={`health-card compact-health nav-interactive nav-route${navigationGuide ? ' is-discoverable' : ''} ${liveAlerts.length ? 'has-alerts' : ''}${overviewOpening ? ' nav-intro nav-intro-4' : ''}`} onClick={() => setActiveTab('health')}
-              aria-label={t('nav.action.view_faults')}>
-              <span className="health-icon"><Icon name={healthIcon}/></span>
-              <span className="health-link-copy"><strong>{liveAlerts.length ? t('health.review_alerts') : t('nav.action.view_faults')}</strong><small>{diagnosticReportedCount !== null ? t('nav.action.fault_count', { count: diagnosticReportedCount }) : t('health.review_alerts_detail')}</small></span>
-              <NavigationCue label={t('nav.action.open')}/>
-            </button>
 
             <CriticalMetrics readings={readings} valueOf={valueOf}/>
           </section>

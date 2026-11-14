@@ -13,6 +13,9 @@ import { SAMPLE_MS } from '../diagnosticCopilot.js';
 import { ageLabel } from '../utils/signalUtils.js';
 import { aiBridge } from '../native/nativeBridge.js';
 import { aiConnectionState } from '../aiConnection.js';
+import { shouldSaveChat, loadSavedChat, persistChat, clearSavedChat } from '../aiConversation.js';
+import { diagnosticJourney } from '../diagnosticJourney.js';
+
 import { aiQuickActions } from '../aiChatPresentation.js';
 import { appendSample } from '../diagnosticCopilot.js';
 import { assessSignal } from '../utils/signalUtils.js';
@@ -49,6 +52,8 @@ import { useEffect } from 'react';
 import { useMemo } from 'react';
 import { useState } from 'react';
 import { vehicleSignals } from '../aiChatPresentation.js';
+
+function safeStorage() { try { return window.localStorage; } catch { return null; } }
 
 export function useAppController() {
   const retainedPayload = telemetryBridge.lastPayload || {};
@@ -90,8 +95,20 @@ export function useAppController() {
   const [aiQuestion, setAiQuestion] = useState('');
   const [aiState, setAiState] = useState(() => ({ ...aiBridge.lastState, ...readNativeAiStatus() }));
   const [aiStreamingText, setAiStreamingText] = useState('');
-  const [aiMessages, setAiMessages] = useState([]);
+  const [saveAiHistory, setSaveAiHistory] = useState(() => shouldSaveChat(safeStorage()));
+  const [aiMessages, setAiMessages] = useState(() => loadSavedChat(safeStorage()).map((message) => ({ ...message, restored: true })));
+
   const [copilotSession, setCopilotSession] = useState(null);
+  useEffect(() => { persistChat(safeStorage(), aiMessages, saveAiHistory); }, [aiMessages, saveAiHistory]);
+  const toggleAiHistory = (enabled) => {
+    setSaveAiHistory(Boolean(enabled));
+    if (!enabled) persistChat(safeStorage(), [], false);
+  };
+  const clearAiHistory = () => {
+    setAiMessages([]);
+    clearSavedChat(safeStorage());
+  };
+
   const aiThreadRef = React.useRef(null);
   const [category, setCategory] = useState('all');
   const [lastCapturedAt, setLastCapturedAt] = useState(Number(retainedPayload.captured_at) || 0);
@@ -267,7 +284,7 @@ export function useAppController() {
         setAiMessages((current) => {
           const last = current[current.length - 1];
           if (last?.role === 'assistant' && last.text === next.text) return current;
-          return [...current, { role: 'assistant', text: next.text, meta: 'LoToTi AI' }];
+          return [...current, { role: 'assistant', text: next.text, meta: 'LoToTi AI', createdAt: Date.now() }];
         });
       } else if (next.status === 'error' && next.error) {
         setCopilotSession((current) => current?.status === 'interpreting' ? { ...current, status:'ready_to_interpret' } : current);
@@ -275,7 +292,7 @@ export function useAppController() {
         setAiMessages((current) => {
           const last = current[current.length - 1];
           if (last?.role === 'error' && last.text === t('ai.unavailable_detail')) return current;
-          return [...current, { role: 'error', text: t('ai.unavailable_detail'), meta: t('generic.error') }];
+          return [...current, { role: 'error', text: t('ai.unavailable_detail'), meta: t('generic.error'), createdAt: Date.now() }];
         });
       }
     };
@@ -468,10 +485,11 @@ export function useAppController() {
     const recentConversation = aiMessages
       .filter((message) => ['user', 'assistant'].includes(message.role))
       .slice(-6)
-      .map((message) => `${message.role.toUpperCase()}: ${message.text}`)
+      .map((message) => `${message.restored ? '[PAST SAVED CHAT - NOT CURRENT ECU EVIDENCE] ' : ''}${message.role.toUpperCase()}: ${message.text}`)
       .join('\n');
     const context = [
       `App language: ${language}`,
+      'Past saved messages are historical conversation only. Never treat them as readings or facts about the currently connected vehicle.',
       `Session state: ${status}`,
       softwareEmulator ? 'VERIFIED TEST SOURCE: This is a locally configured SOFTWARE ELM327 EMULATOR. Every ECU reading, reported VIN and scanned DTC is synthetic test fixture evidence, NOT a physical vehicle. Explicitly label simulated evidence and do not claim any part on a real car has failed.' : null,
       `OBD/ECU data available: ${ecuDataAvailable ? 'yes' : 'no'}`,
@@ -491,7 +509,7 @@ export function useAppController() {
       diagnosticEvidence ? `READ-ONLY DIAGNOSTIC TEST RESULT (JSON; independently sampled, not an AI claim):\n${JSON.stringify(diagnosticEvidence)}` : null,
     ].filter(Boolean).join('\n');
 
-    setAiMessages((current) => [...current, { role: 'user', text: question, meta: status === 'demo' ? t('status.demo') : t('ai.you') }]);
+    setAiMessages((current) => [...current, { role: 'user', text: question, meta: status === 'demo' ? t('status.demo') : t('ai.you'), createdAt: Date.now() }]);
     setAiQuestion('');
     setAiStreamingText('');
     setAiState((current) => ({ ...current, status: 'thinking', error: null, text: null }));
@@ -617,8 +635,20 @@ export function useAppController() {
     : aiSession === 'live' ? t('ai.session.live') : t('ai.session.none');
   const aiContextAvailable = aiSession !== 'offline' && aiVehicleSignals.length > 0;
   const aiHasConversation = aiMessages.length > 0 || aiBusy;
+  const journey = diagnosticJourney({ status, signalCount: aiVehicleSignals.length, scanState: diagnostics?.scan_status, aiConfigured: Boolean(aiState.configured), aiAvailable: aiConnection === 'available' });
+  const runJourneyAction = () => {
+    switch (journey.action) {
+      case 'connect': return openConnection();
+      case 'readings': return setActiveTab('live');
+      case 'scan': if (scannerEnabled && !faultScanBusy) return window.LotoTNative?.scanFaults?.(); return;
+      case 'ai': return setActiveTab('ai');
+      case 'review': return setActiveTab('health');
+      default: return;
+    }
+  };
 
 
 
-    return { activeTab, aiBusy, aiConnection, aiConnectionLabel, aiContextAvailable, aiHasConversation, aiMessages, aiQuestion, aiQuickPrompts, aiSession, aiSessionLabel, aiState, aiStreamingText, aiThreadRef, aiVehicleSignals, aiVehicleTitle, alertSignals, appearanceOpen, askLoToTiAi, beginCopilotSample, bluetooth, category, categoryCounts, changeLanguagePreference, connectDevice, connected, connectionAction, connectionOpen, copilotSession, demoCatalogTab, demoScenario, diagnosticDtcs, diagnosticMil, diagnosticReportedCount, diagnosticScannedCount, diagnostics, faultScanBusy, favorites, filteredSignals, finishOnboarding, fontFamily, fontScale, gatewayDetail, healthCounts, healthIcon, healthTone, history, historyOf, iconFamily, initialOnboarding, interpretCopilot, language, languagePreference, lastCapturedAt, lastDevice, liveAlerts, medium, nativeAvailable, navigationGuide, now, onboardingComplete, onboardingOpen, onboardingRequired, openConnection, overviewOpening, query, readings, reopenOnboarding, scanPresentation, scannerEnabled, selectDemoScenario, services, servicesOpen, setActiveTab, setAiQuestion, setAppearanceOpen, setCategory, setConnectionOpen, setCopilotSession, setDemoCatalogTab, setFontFamily, setFontScale, setIconFamily, setMedium, setOnboardingOpen, setQuery, setServicesOpen, setTheme, signals, startCopilot, startSelectedDemo, state, status, theme, toggleFavorite, valueOf, vehicle };
+
+    return { activeTab, aiBusy, aiHistorySaved: saveAiHistory, toggleAiHistory, clearAiHistory, journey, runJourneyAction, aiConnection, aiConnectionLabel, aiContextAvailable, aiHasConversation, aiMessages, aiQuestion, aiQuickPrompts, aiSession, aiSessionLabel, aiState, aiStreamingText, aiThreadRef, aiVehicleSignals, aiVehicleTitle, alertSignals, appearanceOpen, askLoToTiAi, beginCopilotSample, bluetooth, category, categoryCounts, changeLanguagePreference, connectDevice, connected, connectionAction, connectionOpen, copilotSession, demoCatalogTab, demoScenario, diagnosticDtcs, diagnosticMil, diagnosticReportedCount, diagnosticScannedCount, diagnostics, faultScanBusy, favorites, filteredSignals, finishOnboarding, fontFamily, fontScale, gatewayDetail, healthCounts, healthIcon, healthTone, history, historyOf, iconFamily, initialOnboarding, interpretCopilot, language, languagePreference, lastCapturedAt, lastDevice, liveAlerts, medium, nativeAvailable, navigationGuide, now, onboardingComplete, onboardingOpen, onboardingRequired, openConnection, overviewOpening, query, readings, reopenOnboarding, scanPresentation, scannerEnabled, selectDemoScenario, services, servicesOpen, setActiveTab, setAiQuestion, setAppearanceOpen, setCategory, setConnectionOpen, setCopilotSession, setDemoCatalogTab, setFontFamily, setFontScale, setIconFamily, setMedium, setOnboardingOpen, setQuery, setServicesOpen, setTheme, signals, startCopilot, startSelectedDemo, state, status, theme, toggleFavorite, valueOf, vehicle };
 }

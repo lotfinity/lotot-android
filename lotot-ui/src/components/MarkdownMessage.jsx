@@ -1,3 +1,4 @@
+import React from 'react';
 import { renderBidiText } from '../i18n/BidiText.jsx';
 
 export function renderInlineMarkdown(text, keyPrefix = 'inline') {

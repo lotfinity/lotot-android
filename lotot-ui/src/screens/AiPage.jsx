@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Icon from '../icons/Icon.jsx';
 import { MarkdownMessage } from '../components/MarkdownMessage.jsx';
 import { RECORDED_VEHICLES } from '../config/appConfig.js';
@@ -6,7 +7,8 @@ import { VehicleBrandMark } from '../components/Navigation.jsx';
 import { t } from '../i18n.js';
 
 export function AiPage({ ctx }) {
-  const { aiBusy, aiConnection, aiConnectionLabel, aiContextAvailable, aiHasConversation, aiMessages, aiQuestion, aiQuickPrompts, aiSession, aiSessionLabel, aiState, aiStreamingText, aiThreadRef, aiVehicleSignals, aiVehicleTitle, askLoToTiAi, beginCopilotSample, copilotSession, demoScenario, diagnosticReportedCount, diagnosticScannedCount, interpretCopilot, nativeAvailable, openConnection, setAiQuestion, setCopilotSession, startCopilot, vehicle } = ctx;
+  const { aiBusy, aiConnection, aiConnectionLabel, aiContextAvailable, aiHasConversation, aiHistorySaved, toggleAiHistory, clearAiHistory, aiMessages, aiQuestion, aiQuickPrompts, aiSession, aiSessionLabel, aiState, aiStreamingText, aiThreadRef, aiVehicleSignals, aiVehicleTitle, askLoToTiAi, beginCopilotSample, copilotSession, demoScenario, diagnosticReportedCount, diagnosticScannedCount, interpretCopilot, nativeAvailable, openConnection, setAiQuestion, setCopilotSession, startCopilot, vehicle } = ctx;
+  const [confirmClear, setConfirmClear] = useState(false);
   return (
 <section className="app-page app-page-ai">
             <section className="ai-page-shell">
@@ -66,6 +68,21 @@ export function AiPage({ ctx }) {
                 </div>}
               </section>
 
+              <div className="ai-history-tools" aria-label={t('chat.privacy.heading')}>
+                <label className="ai-history-toggle">
+                  <input type="checkbox" checked={aiHistorySaved} onChange={(e) => { toggleAiHistory(e.target.checked); setConfirmClear(false); }}/>
+                  <span>{t('chat.save.label')}</span>
+                </label>
+                <button type="button" onClick={() => setConfirmClear(true)} disabled={!aiMessages.length || aiBusy}>{t('chat.clear')}</button>
+              </div>
+              <small className="ai-history-hint">{aiHistorySaved ? t('chat.save.on_detail') : t('chat.save.off_detail')}</small>
+              {aiMessages.some((message) => message.restored) && <small className="ai-history-past">{t('chat.past_context')}</small>}
+              {confirmClear && <div className="ai-history-confirm" role="group" aria-label={t('chat.confirm')}>
+                <span>{t('chat.confirm')}</span>
+                <button type="button" onClick={() => setConfirmClear(false)}>{t('chat.cancel')}</button>
+                <button type="button" disabled={aiBusy} onClick={() => { if (aiBusy) return; clearAiHistory(); setConfirmClear(false); }}>{t('chat.delete')}</button>
+              </div>}
+
               <div className={`ai-chat-thread ${aiHasConversation ? 'has-conversation' : 'is-empty'}`} ref={aiThreadRef} aria-label={t('ai.conversation')}>
                 {!aiHasConversation && aiState.configured && (
                   <section className="ai-empty-state">
@@ -94,7 +111,7 @@ export function AiPage({ ctx }) {
                 )}
               </div>
 
-              {aiState.configured && <section className="ai-actions" aria-label={t('ai.suggestions')}>
+              {aiState.configured && !aiHasConversation && <section className="ai-actions" aria-label={t('ai.suggestions')}>
                 <div className="ai-actions-caption"><Icon name="sparkles"/><span>{aiSession === 'offline' ? t('ai.suggestions.general') : t('ai.suggestions.contextual')}</span></div>
                 <div className="ai-quick-prompts">
                   {aiQuickPrompts.map((item) => (
