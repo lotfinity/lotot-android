@@ -15,7 +15,7 @@ apply plugin: 'com.android.application'
 
 android {
     namespace = 'com.fr3ts0n.ecu.gui.androbd'
-    compileSdk 37
+    compileSdk (project.hasProperty("fieldCompileSdk") ? project.property("fieldCompileSdk").toInteger() : 37)
 
     buildFeatures {
         resValues = true
@@ -64,6 +64,13 @@ android {
     buildTypes {
         debug {
             manifestPlaceholders = [usesCleartextTraffic: "true"]
+        }
+        fieldTest {
+            initWith debug
+            applicationIdSuffix '.field'
+            versionNameSuffix '-field-pid'
+            resValue "string", "app_name", "LotoT Field Test"
+            matchingFallbacks = ['debug']
         }
         verification {
             initWith debug
