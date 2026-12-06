@@ -59,7 +59,7 @@ android {
         abortOnError true
     }
 
-    testBuildType 'verification'
+    testBuildType (project.hasProperty('fieldInstrumentation') ? 'fieldTest' : 'verification')
 
     buildTypes {
         debug {
