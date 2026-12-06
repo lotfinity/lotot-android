@@ -35,8 +35,8 @@ android {
         resourceConfigurations += ['en', 'fr', 'ar-rDZ']
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 115
-        versionName '0.9.5-ui'
+        versionCode 116
+        versionName '0.9.6-ui'
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders = [usesCleartextTraffic: "false"]
