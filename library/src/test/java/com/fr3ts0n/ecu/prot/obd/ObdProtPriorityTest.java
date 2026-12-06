@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 class ObdProtPriorityTest
 {
     @Test
-    void speedPreemptsLargeNormalRotationWhenDue()
+    void realtimeBreaksTiesWithoutStarvingOlderNormalPid()
     {
         long now = 10_000L;
         ObdPid normal = new ObdPid(0x05);
@@ -34,11 +34,33 @@ class ObdProtPriorityTest
         ObdPid third = ObdProt.selectNextPid(pids, now + 2L, true);
         assertSame(normal, third);
 
-        // Even though the normal PID rotation is older, speed takes the next slot
-        // as soon as its 100 ms deadline is reached.
+        // Older normal deadline wins even when speed is due.
         ObdPid fourth = ObdProt.selectNextPid(pids,
                 now + ObdProt.SPEED_POLL_INTERVAL_MS, true);
-        assertSame(speed, fourth);
+        assertSame(normal, fourth);
+    }
+
+    @Test
+    void slowAdapterDoesNotStarveAnyPid()
+    {
+        Vector<ObdPid> pids = new Vector<>();
+        pids.add(new ObdPid(ObdProt.PID_VEHICLE_SPEED));
+        pids.add(new ObdPid(ObdProt.PID_ENGINE_RPM));
+        pids.add(new ObdPid(0x05));
+        pids.add(new ObdPid(0x04));
+        pids.add(new ObdPid(0x42));
+        java.util.Map<Integer, Integer> counts = new java.util.HashMap<>();
+        long now = 10000;
+        for (int i = 0; i < 100; i++)
+        {
+            ObdPid selected = ObdProt.selectNextPid(pids, now, true);
+            counts.merge(selected.intValue(), 1, Integer::sum);
+            ObdProt.updatePidDeadlineAfterResponse(selected, now + 250, 0, true);
+            now += 250;
+        }
+        for (ObdPid pid : pids)
+            org.junit.jupiter.api.Assertions.assertTrue(counts.getOrDefault(pid.intValue(), 0) >= 10,
+                    "Starved PID " + pid);
     }
 
     @Test

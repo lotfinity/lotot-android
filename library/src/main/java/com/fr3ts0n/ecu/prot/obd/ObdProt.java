@@ -543,49 +543,24 @@ public class ObdProt extends ProtoHeader
     }
 
     /**
-     * Select a PID while allowing speed/RPM to pre-empt a very large normal PID
-     * rotation once their low-latency deadline has elapsed.
+     * Select the oldest deadline, using realtime priority only to break ties.
+     * This preserves progress even when a response exceeds the speed interval.
      */
     static ObdPid selectNextPid(Vector<ObdPid> pids, long now, boolean prioritizeRealtime)
     {
         if (pids == null || pids.isEmpty()) return null;
 
+        // Earliest deadline wins; realtime priority only breaks equal deadlines.
+        // Absolute realtime preference starves all other PIDs on slow adapters.
         ObdPid selected = null;
-        if (prioritizeRealtime)
+        for (ObdPid candidate : pids)
         {
-            for (ObdPid candidate : pids)
-            {
-                if (!isRealtimePid(candidate.intValue()) || candidate.getNextRequest() > now)
-                    continue;
-                if (selected == null
-                        || realtimePriority(candidate.intValue()) < realtimePriority(selected.intValue())
-                        || (realtimePriority(candidate.intValue()) == realtimePriority(selected.intValue())
-                            && candidate.getNextRequest() < selected.getNextRequest()))
-                {
-                    selected = candidate;
-                }
-            }
-        }
-
-        // Between realtime deadlines, continue rotating through every other PID.
-        if (selected == null)
-        {
-            for (ObdPid candidate : pids)
-            {
-                if (prioritizeRealtime && isRealtimePid(candidate.intValue())) continue;
-                if (selected == null || candidate.getNextRequest() < selected.getNextRequest())
-                    selected = candidate;
-            }
-        }
-
-        // A fixed-PID view can contain only realtime PIDs. Poll the earliest one.
-        if (selected == null)
-        {
-            for (ObdPid candidate : pids)
-            {
-                if (selected == null || candidate.getNextRequest() < selected.getNextRequest())
-                    selected = candidate;
-            }
+            if (selected == null
+                    || candidate.getNextRequest() < selected.getNextRequest()
+                    || (prioritizeRealtime
+                        && candidate.getNextRequest() == selected.getNextRequest()
+                        && realtimePriority(candidate.intValue()) < realtimePriority(selected.intValue())))
+                selected = candidate;
         }
 
         if (selected != null)

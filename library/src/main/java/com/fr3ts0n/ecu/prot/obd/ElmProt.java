@@ -542,11 +542,18 @@ public class ElmProt
 		if (cmd != null) { cmdQueue.add(cmd); }
 	}
 	
+	private volatile long fieldTraceTxNanos;
+	private volatile String fieldTraceCommand = "";
+
 	@Override
 	public void sendTelegram(char[] buffer)
 	{
 		log.fine(this.toString() + " TX:'" + String.valueOf(buffer) + "'");
 		lastCommand = buffer;
+		String fieldCommand = new String(buffer).replaceAll("\\s+", "");
+		fieldTraceCommand = fieldCommand.matches("(?i)01[0-9a-f]{2}([0-9a-f]{1,2})?") ? fieldCommand : "";
+		fieldTraceTxNanos = System.nanoTime();
+		if (!fieldTraceCommand.isEmpty()) log.info("FIELD_OBD TX " + fieldTraceCommand);
 		super.sendTelegram(buffer);
 	}
 	
@@ -655,6 +662,12 @@ public class ElmProt
 	{
 		int result = 0;
 		String bufferStr = new String(buffer);
+		String traced = fieldTraceCommand;
+		if (!traced.isEmpty())
+		    log.info("FIELD_OBD RX cmd=" + traced + " elapsed_ms="
+		        + (System.nanoTime() - fieldTraceTxNanos) / 1000000L
+		        + " data=" + bufferStr.replace("\r", "\\r").replace("\n", "\\n"));
+
 		
 		log.fine(this.toString() + " RX:'" + bufferStr + "'");
 		
