@@ -67,7 +67,7 @@ export const demoScenarioName = (id) => {
 };
 
 export const FONT_FAMILIES = [
-  { id: 'system', labelKey: 'appearance.font_system', stack: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' },
+  { id: 'system', labelKey: 'appearance.font_system', stack: '"Cantarell", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' },
   { id: 'clean', labelKey: 'appearance.font_clean', stack: 'sans-serif' },
   { id: 'compact', labelKey: 'appearance.font_compact', stack: '"sans-serif-condensed", sans-serif' },
   { id: 'technical', labelKey: 'appearance.font_technical', stack: 'ui-monospace, "Roboto Mono", monospace' },
@@ -95,7 +95,7 @@ export const languageOption = (id) => LANGUAGE_OPTIONS.find((item) => item.id ==
 
 export const DEFAULT_FONT_FAMILY = 'system';
 
-export const DEFAULT_FONT_SCALE = 115;
+export const DEFAULT_FONT_SCALE = 100;
 
 export const clampFontScale = (value) => Math.min(140, Math.max(90, Math.round(Number(value) / 5) * 5 || DEFAULT_FONT_SCALE));
 

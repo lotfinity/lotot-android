@@ -1,0 +1,63 @@
+.driving-overlay{position:fixed;inset:0;z-index:1000;background:var(--bg);color:var(--text);overflow:hidden;display:grid;place-items:center;animation:driving-enter .35s ease-out}
+.driving-frame{box-sizing:border-box;width:100%;height:100%;display:flex;flex-direction:column;gap:6px;padding:9px 12px;overflow:hidden;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 6%,var(--bg)),var(--bg) 75%);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:22px}
+@media(orientation:portrait){.driving-overlay[data-native-orientation=false] .driving-frame{width:100dvh;height:100dvw;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}}
+.driving-top{display:flex;align-items:center;gap:9px;min-height:35px;flex:none;font-size:11px}
+.driving-top>strong{font-size:18px;font-weight:750;color:var(--accent)}
+.driving-top>small{color:var(--accent);font-size:10px}
+.driving-top button{margin-inline-start:auto}
+.driving-overlay button{border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:5px 8px;font-size:12px}
+.driving-overlay button svg{width:20px;height:20px;flex:none}
+.driving-main{display:grid;grid-template-columns:42px minmax(115px,1fr) minmax(150px,1.6fr) minmax(105px,.9fr);gap:8px;min-height:0;flex:1}
+.driving-rail{display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.driving-rail button{padding:0;min-height:35px;flex:1}
+.driving-rail button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.driving-card-column{display:flex;flex-direction:column;min-height:0;min-width:0;gap:4px}
+.driving-card-column>small{font-size:10px;color:var(--muted)}
+.driving-cards{overflow:auto;display:grid;gap:5px;min-height:0;overscroll-behavior:contain}
+.driving-cards .signal-card{min-width:0;min-height:0;padding:6px 8px;gap:3px;border-radius:9px;background:var(--surface)}
+.driving-cards .signal-card header h3{font-size:11px;line-height:1.2;margin:0}
+.driving-cards .signal-card header span,.driving-cards .favorite-button,.driving-cards .signal-card footer,.driving-cards .signal-assessment{display:none}
+.driving-cards .signal-value strong{font-size:19px}
+.driving-cards .signal-value span{font-size:10px}
+.driving-cards .signal-card .range-chart,.driving-cards .signal-card .sparkline,.driving-cards .signal-card .temperature-band,.driving-cards .signal-card .voltage-band{max-height:25px;overflow:hidden}
+.driving-center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0}
+.driving-center>small{font-size:11px;color:var(--muted)}
+.driving-gauge{position:relative;width:min(100%,310px);aspect-ratio:300/265;max-height:100%;color:var(--text)}
+.driving-gauge svg{width:100%;height:100%;display:block}
+.driving-gauge-value{position:absolute;top:35%;left:0;right:0;display:flex;flex-direction:column;align-items:center;line-height:1.05}
+.driving-gauge-value strong{font-size:clamp(34px,8vmin,64px);font-variant-numeric:tabular-nums}
+.driving-gauge-value small,.driving-gauge-value span{font-size:12px;color:var(--muted);margin-top:4px}
+.driving-side{display:flex;flex-direction:column;gap:5px;overflow:auto;min-width:0}
+.driving-trip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px;display:grid;gap:4px;font-size:12px}
+.driving-trip div{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.driving-trip small{font-size:10px;color:var(--muted)}
+.driving-side button{justify-content:flex-start;flex:none;text-align:start}
+.driving-preferences{display:grid;gap:5px;padding:8px}
+.driving-preferences label{display:flex;align-items:center;gap:8px;min-height:38px}
+.parked-context{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-block:6px}
+.parked-context>div,.parked-context>button{min-width:0;min-height:47px;border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:7px;display:grid;gap:3px;color:var(--text);text-align:start;overflow-wrap:anywhere}
+.parked-context small{font-size:.68rem;color:var(--muted)}
+.parked-context strong{font-size:.85rem}
+@keyframes driving-enter{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.driving-overlay{animation:none}}
+.driving-status-row{display:flex;align-items:center;gap:6px;justify-content:space-between;color:var(--muted);min-height:30px}
+.driving-status-row small{font-size:.74rem}
+.driving-status-row button{width:auto;min-height:40px;font-size:.75rem}
+/* Override portrait card sizing, not the shared Live component. */
+.driving-cards{grid-auto-rows:minmax(68px,auto);align-content:start}
+.driving-cards .signal-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;align-items:center;gap:2px 6px;min-height:68px}
+.driving-cards .signal-card>header{grid-column:1/-1;min-height:0;display:block}
+.driving-cards .signal-value-row{min-height:0;margin-top:0;gap:3px;grid-column:1}
+.driving-cards .signal-value-row .trend{font-size:10px}
+.driving-cards .signal-card>svg{grid-column:2;width:48px;height:18px}
+.driving-cards .signal-card>div:not(.signal-value-row){grid-column:2;max-width:55px;min-width:0;max-height:20px;overflow:hidden}
+.driving-cards .signal-card .signal-value strong{font-size:18px;letter-spacing:-.02em}
+.driving-cards .signal-card .signal-value span{font-size:10px}
+.driving-gauge svg text{stroke:none!important;fill:currentColor;font-family:inherit;font-weight:500;font-size:10px}
+.driving-gauge svg path,.driving-gauge svg line{fill:none}
+
+
+/* While moving, retain only glanceable information; no scrolling or deep navigation. */
+.driving-overlay[data-motion-locked=true] .driving-main{grid-template-columns:minmax(115px,1fr) minmax(150px,1.6fr) minmax(105px,.9fr)}
+.driving-overlay[data-motion-locked=true] .driving-cards,.driving-overlay[data-motion-locked=true] .driving-side{overflow:hidden;touch-action:none}
+.driving-motion-notice{margin-inline-start:auto;max-width:37%;text-align:end;line-height:1.25}

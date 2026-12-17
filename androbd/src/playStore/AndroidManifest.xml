@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <application android:allowBackup="false" tools:replace="android:allowBackup">
+        <activity android:name=".OtaActivity" tools:node="remove" />
+        <activity android:name=".MainActivity" android:exported="false" tools:replace="android:exported">
+            <intent-filter tools:node="removeAll" />
+        </activity>
+        <activity android:name=".BtDeviceListActivity" android:exported="false" tools:replace="android:exported" />
+        <activity android:name=".BleDeviceListActivity" android:exported="false" tools:replace="android:exported" />
+    </application>
+</manifest>

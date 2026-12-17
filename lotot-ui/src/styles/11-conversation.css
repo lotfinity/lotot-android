@@ -1,0 +1,76 @@
+.has-ai-page .ai-page-shell .ai-page-header {display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.has-ai-page .ai-page-header .ai-page-identity {flex:0 1 auto;min-width:0}
+.has-ai-page .ai-page-header .ai-page-identity h1 {font-size:16px;white-space:nowrap;font-weight:var(--remote-heading-weight,800)}
+/* Vehicle status has its own flow row: no collision with AI/provider controls. */
+.has-ai-page .ai-page-shell .compact-ecu {appearance:none;position:static;display:flex;align-items:center;flex:0 0 auto;flex-wrap:wrap;align-self:stretch;min-width:0;width:100%;box-sizing:border-box;gap:4px 8px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--remote-card-radius,10px);background:var(--surface-2);color:var(--text);text-align:start;font:inherit;font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.has-ai-page .compact-ecu b {flex:1 1 110px;min-width:0}
+.has-ai-page .compact-ecu.live b {color:var(--accent)}
+.has-ai-page .compact-ecu small {flex:0 1 auto;max-width:100%;color:var(--muted);font-size:11px;white-space:normal;overflow-wrap:anywhere}
+.has-ai-page .compact-ecu svg {width:15px;height:15px;flex:0 0 15px;color:var(--muted)}
+.has-ai-page .compact-ecu:disabled {opacity:1}
+.has-ai-page .compact-ecu:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.has-ai-page .ai-page-shell .ai-page-header .ai-page-identity {flex:1 1 auto;min-width:0}
+.has-ai-page .ai-page-shell .ai-page-header .ai-provider-pill {flex:0 1 auto;min-width:0}
+.has-ai-page .ai-page-header .ai-provider-pill span {min-width:0;overflow-wrap:anywhere}
+.has-ai-page .ai-page-shell .ai-tools-drawer {max-height:53%;padding:8px;gap:9px}
+.ai-tools-drawer>* {flex-shrink:0}
+.thread-picker>div,.message-actions,.chat-links,.next-actions,.scan-summary,.measure-summary {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.thread-picker>div {flex-wrap:nowrap;margin-top:4px}
+.thread-picker>div button:first-child {flex:1;text-align:start}
+.thread-picker small {color:var(--muted)}
+.ai-page-shell :is(.thread-picker,.next-actions,.message-actions) button,.chat-links a,.jump-anchor button {font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:7px 11px;min-height:38px;color:var(--text);overflow-wrap:anywhere}
+.ai-page-shell .message-actions {gap:0;margin-top:1px}
+.ai-page-shell .message-actions button {color:var(--muted);background:transparent;min-height:32px;padding:4px 9px;border:0;font-size:12px}
+.is-user .message-actions {justify-content:flex-end}
+.chat-links a,.ai-page-shell .next-actions button,.jump-anchor button {color:var(--accent);text-decoration:none;border-color:color-mix(in srgb,var(--accent) 27%,transparent)}
+.chat-links a small,.measure-summary small {display:block;color:var(--muted);margin:4px 0;font-size:12px}
+.chat-links,.result-cards>div,.tool-evidence {margin-top:9px}
+.scan-summary span,.measure-summary span {font-size:13px;border-radius:9px;padding:7px 9px;background:var(--surface-2);border:1px solid var(--line)}
+.scan-summary bdi {font-weight:750}
+.scan-summary span[data-status=confirmed] bdi {color:var(--danger)}
+.scan-summary span[data-status=pending] bdi {color:var(--warning)}
+.measure-summary span {flex:1 1 115px}
+.measure-summary b {font-size:16px}
+.has-ai-page .ai-chat-thread .tool-heading {font-size:13px;min-height:40px;color:var(--muted)}
+.has-ai-page .ai-chat-thread .tool-steps {font-size:14px}
+.has-ai-page .ai-chat-thread .ai-markdown {font-size:15px;line-height:1.48}
+.has-ai-page .ai-chat-thread .ai-message {padding:0;margin:0;gap:6px}
+.has-ai-page .ai-chat-thread .ai-message-avatar {align-self:flex-start}
+.has-ai-page .ai-chat-thread .ai-message-bubble {min-width:0;max-width:100%;padding:7px 10px}
+.ai-chat-thread .lototi-a2ui a2ui-basic-column {display:flex!important;flex-flow:row wrap!important;align-items:center;gap:6px!important}
+.lototi-a2ui a2ui-basic-column>a2ui-basic-text {flex-basis:100%}
+.lototi-a2ui a2ui-basic-button {width:auto!important;flex:0 1 auto!important;margin:0!important}
+.lototi-a2ui .a2ui-button {border-radius:18px!important;padding:7px 13px!important;min-height:38px}
+.jump-anchor {height:0;position:relative;z-index:4;align-self:stretch}
+.jump-anchor button {position:absolute;bottom:4px;left:50%;transform:translateX(-50%);background:var(--panel);box-shadow:0 3px 16px #0005}
+@media(max-width:390px){.has-ai-page .ai-page-header .ai-page-identity h1 {display:none}}
+@media(max-height:500px){.has-ai-page .ai-page-shell:has(textarea:focus) :is(.ai-actions,.ai-history-past,.ai-connection-help){display:none}}
+.ai-chat-thread .lototi-a2ui button.a2ui-button {margin:0!important}
+.ai-chat-thread .measure-summary {align-items:stretch}
+.ai-chat-thread .measure-summary span {display:flex;flex-direction:column}
+.ai-chat-thread .measure-summary b {margin-top:auto}
+
+/* Composer chrome follows UI locale; editable text follows its content. */
+.has-ai-page .ai-page-shell .ai-composer {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:6px 8px;min-width:0}
+.has-ai-page .ai-page-shell .ai-composer textarea {grid-column:1;grid-row:1;min-width:0;width:100%;height:44px;min-height:44px;max-height:112px;box-sizing:border-box;padding:10px 7px;font-size:16px;line-height:1.45;align-self:center;overflow-y:auto;overflow-x:hidden;white-space:pre-wrap;overflow-wrap:break-word;unicode-bidi:plaintext;text-align:start}
+.has-ai-page .ai-page-shell .ai-composer .ai-composer-actions {grid-column:2;grid-row:1;display:flex;align-items:center;gap:6px;flex:none}
+.has-ai-page .ai-page-shell .ai-composer .ai-composer-actions button {flex:0 0 42px;width:42px;height:42px;min-width:42px}
+.has-ai-page .ai-page-shell .ai-composer .ai-location-toggle svg {transform:none}
+.has-ai-page .ai-page-shell .ai-composer:focus-within {border-color:color-mix(in srgb,var(--accent) 32%,var(--line))}
+/* Stable question row, then readable full-width answer choices. */
+.chat-choice-card,.lototi-a2ui[data-intent=choice] {border:1px solid var(--line);background:var(--surface-2);border-radius:15px;padding:12px;margin-top:10px;min-width:0}
+.chat-choice-card>strong {display:block;font-size:14px;line-height:1.5;margin-bottom:10px;text-align:start}
+.chat-choice-options {display:grid;gap:7px}
+.chat-choice-options button,.ai-chat-thread .lototi-a2ui[data-intent=choice] button.a2ui-button {width:100%!important;min-height:44px;padding:10px 12px!important;border:1px solid var(--line-strong)!important;border-radius:10px!important;background:var(--surface)!important;color:var(--text)!important;font:inherit;font-size:14px;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.ai-chat-thread .lototi-a2ui[data-intent=choice] a2ui-basic-column {display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important}
+.ai-chat-thread .lototi-a2ui[data-intent=choice] a2ui-basic-column>a2ui-basic-text {flex-basis:auto!important;display:block;width:100%;margin-bottom:4px}
+.ai-chat-thread .lototi-a2ui[data-intent=choice] a2ui-basic-button {display:block!important;width:100%!important;flex:0 0 auto!important}
+.chat-choice-options button:focus-visible,.ai-chat-thread .lototi-a2ui[data-intent=choice] button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.chat-choice-options button:active:not(:disabled),.ai-chat-thread .lototi-a2ui[data-intent=choice] button:active {border-color:var(--accent)!important}
+.chat-choice-options button:disabled {opacity:.6}
+.ai-chat-thread .places-results {display:block;min-width:0;border:1px solid var(--line);border-radius:14px;padding:0 8px 8px;overflow:visible}
+.ai-chat-thread .places-sticky-header {position:sticky;top:0;z-index:3;display:grid;gap:6px;margin:0 -8px 8px;padding:10px 8px;background:var(--surface);border-bottom:1px solid var(--line);border-radius:13px 13px 0 0;box-shadow:0 5px 8px #0002}
+.ai-chat-thread .places-sticky-header strong {font-size:13px}
+.ai-chat-thread .places-sticky-header .places-show-map {display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:13px;white-space:normal}
+.ai-chat-thread .places-results>.place-card {margin-bottom:8px}
+.ai-chat-thread .places-results>small {font-weight:500}

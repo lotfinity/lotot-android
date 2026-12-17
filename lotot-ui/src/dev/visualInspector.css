@@ -1,0 +1,18 @@
+/* Vite development-only overlay. No layout changes to the app. */
+#lototi-dev-inspector{position:fixed;inset:0;z-index:2147483647;pointer-events:none;font:13px/1.4 system-ui,sans-serif;color:#edf5ff;direction:ltr}
+#lototi-dev-inspector [hidden]{display:none!important}
+#lototi-dev-inspector button{pointer-events:auto;cursor:pointer;font:inherit;color:inherit;border:1px solid #5278a2;background:#17293e;border-radius:8px;padding:8px 10px;min-height:40px;box-sizing:border-box}
+#lototi-dev-inspector .ldi-toggle{position:absolute;right:10px;bottom:88px;background:#142a47;border-color:#79b6ff;box-shadow:0 2px 10px #0007;font-weight:650;opacity:.95}
+#lototi-dev-inspector .ldi-outline{position:absolute;box-sizing:border-box;outline:2px solid #75baff;background:#61abff24;pointer-events:none}
+#lototi-dev-inspector .ldi-outline span{position:absolute;top:0;left:0;background:#164c84;color:white;font-size:11px;padding:2px 5px;white-space:nowrap;max-width:100%;overflow:hidden}
+#lototi-dev-inspector .ldi-panel{pointer-events:auto;position:absolute;left:8px;right:8px;bottom:8px;max-height:44vh;overflow:auto;box-sizing:border-box;background:#101e30f5;border:1px solid #75baff;border-radius:12px;box-shadow:0 5px 24px #0008;padding:10px;display:grid;gap:6px;text-align:left}
+#lototi-dev-inspector header{display:flex;align-items:center;justify-content:space-between;position:static;margin:0;padding:0}
+#lototi-dev-inspector header small{font-size:10px;color:#a5cfff}
+#lototi-dev-inspector .ldi-hint,#lototi-dev-inspector .ldi-feedback{font-size:12px;color:#b7cbe1}
+#lototi-dev-inspector .ldi-summary{display:grid;gap:3px;min-width:0}
+#lototi-dev-inspector .ldi-summary code,#lototi-dev-inspector .ldi-summary small{white-space:normal;overflow-wrap:anywhere;font-size:11px;color:#a8c6e7}
+#lototi-dev-inspector .ldi-actions{display:flex;gap:5px;flex-wrap:wrap}
+#lototi-dev-inspector [data-action=copy]{background:#255a91;border-color:#7bbcff;font-weight:650}
+#lototi-dev-inspector .ldi-report{box-sizing:border-box;width:100%;height:105px;resize:none;padding:6px;background:#09121f;color:#e0eeff;border:1px solid #44658a;font:11px/1.35 monospace;user-select:text}
+
+body:has(.driving-overlay) #lototi-dev-inspector .ldi-toggle{bottom:12px;right:8px}

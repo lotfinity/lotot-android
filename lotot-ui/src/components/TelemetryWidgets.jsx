@@ -98,7 +98,7 @@ export function SignalVisualization({ signal, historyValues }) {
   return <Sparkline values={historyValues} tone={category}/>;
 }
 
-export function SignalCard({ signal, favorite, onToggleFavorite, history, now }) {
+export function SignalCard({ signal, favorite, onToggleFavorite, history, now, onOpen }) {
   const key = signalKey(signal);
   const numeric = isNumericReading(signal.value);
   const historyValues = history[key] || [];
@@ -107,17 +107,17 @@ export function SignalCard({ signal, favorite, onToggleFavorite, history, now })
   const trend = previous === null || current === null || Math.abs(current - previous) < 0.0001
     ? 'steady'
     : current > previous ? 'up' : 'down';
-  const assessment = assessSignal(signal);
+  const assessment = signal.validation === "response_valid_formula_unverified" ? null : assessSignal(signal);
   const category = categoryFor(signal);
   const categoryLabel = t(CATEGORIES.find((item) => item.id === category)?.labelKey || 'category.other');
-  const sourceLabel = signal.source
+  const sourceLabel = signal.profile ? (signal.lid!=null?'PSA · '+Number(signal.lid).toString(16).toUpperCase():signal.profile==='EA288_CUWA_candidate'?'VAG · '+String(signal.ecu_address||''):'Enhanced')+' · '+t('profile.candidate_value') : signal.source
     ? `${signal.source === 'gps' ? t('source.gps') : signal.source === 'motion' ? t('source.motion') : signal.source} · ${signal.mnemonic || t('source.sensor')}`
     : `PID ${Number(signal.pid || 0).toString(16).toUpperCase().padStart(2, '0')} · ${signal.mnemonic || t('source.sensor')}`;
 
   return (
     <article className={`signal-card category-${category} ${assessment ? `has-${assessment.level}` : ''}`}>
       <header>
-        <div><span>{categoryLabel}</span><h3>{signalLabel(signal)}</h3></div>
+        <div><span>{categoryLabel}</span>{onOpen?<h3><button type="button" className="sensor-card-open" onClick={onOpen}>{signalLabel(signal)}</button></h3>:<h3>{signalLabel(signal)}</h3>}</div>
         <button type="button" className={favorite ? 'favorite-button is-active' : 'favorite-button'} onClick={() => onToggleFavorite(key)} aria-label={favorite ? t('explorer.remove_favorite') : t('explorer.add_favorite')}>
           <Icon name="star"/>
         </button>

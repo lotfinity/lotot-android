@@ -6,3 +6,12 @@
 @import './styles/06-refinements.css';
 @import './styles/07-readability.css';
 @import './styles/08-diagnostic-experience.css';
+
+@import './styles/09-compact-ux.css';
+
+@import './styles/10-profile-workspace.css';
+@import './styles/11-conversation.css';
+
+@import './styles/12-visual-dashboard.css';
+
+@import './styles/settings-workspace.css';

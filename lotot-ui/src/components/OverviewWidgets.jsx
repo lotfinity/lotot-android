@@ -6,7 +6,7 @@ import { formatValue } from '../utils/signalUtils.js';
 import { isNumericReading } from '../utils/signalUtils.js';
 import { t } from '../i18n.js';
 
-export function DriveOverview({ readings, valueOf, historyOf }) {
+export function DriveOverview({ readings, valueOf, historyOf, dataAvailable = true }) {
   const speed = readings.vehicle_speed;
   const rpm = readings.engine_rpm;
   const load = readings.engine_load;
@@ -16,7 +16,7 @@ export function DriveOverview({ readings, valueOf, historyOf }) {
   const rpmProgress = isNumericReading(rpm) ? clamp(rpm, 0, 7000) / 7000 * 100 : 0;
   return (
     <section className="drive-overview">
-      <header><div><span>{t('drive.title')}</span><strong>{t('drive.live')}</strong></div><Icon name="speed"/></header>
+      <header><div><span>{t('drive.title')}</span><strong>{t(dataAvailable ? 'drive.live' : 'ux.unavailable')}</strong></div><Icon name="speed"/></header>
       <div className="drive-main-values">
         <div className="speed-value"><strong>{formatValue(speed, 0)}</strong><span>km/h</span></div>
         <div className="rpm-value"><small>{t('drive.rpm')}</small><strong>{formatValue(rpm, 0)}</strong><span>rpm</span></div>

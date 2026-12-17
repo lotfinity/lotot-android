@@ -34,7 +34,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
+        android:name=".LotoTApplication"
         android:allowBackup="true"
         android:description="@string/app_description"
         android:fullBackupContent="@xml/backup_rules"
@@ -50,6 +52,7 @@
             android:exported="false"
             android:stopWithTask="false"
             android:foregroundServiceType="connectedDevice|dataSync|location" />
+        <activity android:name=".OtaActivity" android:exported="false" />
         <activity
             android:name=".SplashActivity"
             android:exported="true"

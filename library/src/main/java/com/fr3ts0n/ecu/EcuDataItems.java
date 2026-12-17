@@ -304,21 +304,62 @@ public class EcuDataItems extends HashMap<Integer, HashMap<Integer, Vector<EcuDa
 	 * @param buffer  data buffer to do conversions on
 	 * @return Next expected update interval
 	 */
-	public long updateDataItems(int service, int pid, char[] buffer)
-	{
-		long nextUpdate = 0;
+    // SAE J1979 extended PID availability flags. Bit positions follow each
+    // documented field layout, not arbitrary offsets. Unknown layouts are not guessed.
+    static int supportBit(EcuDataItem item)
+    {
+        int p = item.pid, o = item.ofs;
+        if (p == 0x65) return (Integer)item.pv.get(EcuDataPv.FID_BIT_OFS);
+        if (p == 0x66 || p == 0x6E || p == 0x73 || p == 0x74 ||
+            (p >= 0x78 && p <= 0x7C) || p == 0x83) return o > 0 ? (o - 1) / 2 : -1;
+        if (p == 0x6D) {
+            switch(o) { case 1:return 0; case 3:return 1; case 5:return 2;
+                case 6:return 3; case 8:return 4; case 10:return 5; default:return -1; }
+        }
+        if (p == 0x70 || p == 0x71) {
+            int status = (Integer)item.pv.get(EcuDataPv.FID_BIT_OFS);
+            if (p == 0x70) {
+                switch(o) { case 1:return 0; case 3:return 1; case 5:return 3;
+                    case 7:return 4; case 9:return status == 0 ? 2 : 5; default:return -1; }
+            }
+            switch(o) { case 1:return 0; case 2:return 1; case 3:return 3;
+                case 4:return 4; case 5:return status == 0 ? 2 : 5; default:return -1; }
+        }
+        if (p == 0x75 || p == 0x76) {
+            switch(o) { case 1:return 0; case 2:return 1; case 3:return 2; case 5:return 3; default:return -1; }
+        }
+        if ((p >= 0x67 && p <= 0x6C) || p == 0x6F || p == 0x72 || p == 0x77)
+            return o > 0 ? o - 1 : -1;
+        return -1;
+    }
 
-		Vector<EcuDataItem> currItms = getPidDataItems(service, pid);
-		if(currItms != null)
-		{
-			for (EcuDataItem currItm : currItms)
-			{
-				long currItmUpdate = currItm.updatePvFomBuffer(buffer);
-				nextUpdate = Math.max(nextUpdate, currItmUpdate);
-			}
-		}
-		return nextUpdate;
-	}
-
+    public long updateDataItems(int service, int pid, char[] buffer)
+    {
+        long nextUpdate = 0;
+        Vector<EcuDataItem> items = getPidDataItems(service, pid);
+        if (items == null) return service == 1 ? 60000L : 0L;
+        boolean extended = service == 1 && ((pid >= 0x65 && pid <= 0x7C) || pid == 0x83);
+        int expected = 0;
+        for (EcuDataItem item : items) expected = Math.max(expected, item.requiredPayloadLength());
+        if (pid == 0x70 && extended) expected = 10;
+        int flags = buffer.length == 0 ? -1 : buffer[0] & 0xFF;
+        boolean zeroAvailability = extended && flags == 0;
+        boolean shortExtended = extended && !zeroAvailability && buffer.length < expected;
+        boolean measured = false;
+        for (EcuDataItem item : items) {
+            int bit = extended ? supportBit(item) : -1;
+            if (shortExtended) {
+                item.markUnavailable("short_payload");
+            } else if (extended && bit >= 0 && (flags & (1 << bit)) == 0) {
+                item.markUnavailable("not_supported");
+            } else {
+                nextUpdate = Math.max(nextUpdate, item.updatePvFomBuffer(buffer));
+                if ("measured".equals(item.availability) && (!extended || bit >= 0)) measured = true;
+            }
+        }
+        // Retain definitions and periodically re-probe; don't permanently blacklist.
+        if (service == 1 && zeroAvailability) return Math.max(nextUpdate, 60000L);
+        if (service == 1 && (shortExtended || !measured)) return Math.max(nextUpdate, 15000L);
+        return nextUpdate;
+    }
 }
-

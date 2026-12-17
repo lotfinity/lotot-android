@@ -1,0 +1,14 @@
+.trip-stops{display:grid;gap:8px;color:var(--text)}
+.trip-stops .stop-tabs{display:flex;gap:6px}
+.trip-stops .stop-tabs button{flex:1;padding-inline:5px}
+.trip-stops .stop-tabs button[aria-expanded=true],.trip-stops .stop-card[aria-pressed=true]{border-color:var(--accent);background:var(--bg)}
+.trip-stops label{display:flex;align-items:center;gap:8px}
+.trip-stops label input{width:19px;height:19px;min-height:19px;accent-color:var(--accent)}
+.trip-stops p{font-size:14px;line-height:1.45;margin:0;padding:9px;background:var(--bg);border-radius:10px}
+.trip-stops small{display:block;font-size:12px}
+.trip-stops small a{color:inherit}
+.trip-stops .stop-card{text-align:start;justify-content:flex-start;line-height:1.45}
+.stop-index,.stop-card b{display:grid;place-items:center;background:#21282b;border-radius:50%;min-width:26px;height:26px;color:white;border:1px solid #fff;font-weight:700}
+.stop-index.current,.stop-card[aria-pressed=true] b{background:#caff00;border:2px solid #141719;color:#141719}
+.trip .trip-sheet:has(.stop-tabs button[aria-expanded=true]){max-height:61%}
+.trip .trip-sheet:has(.stop-tabs button[aria-expanded=true]) .stop-tabs{position:sticky;top:0;background:var(--surface);padding:4px 0;z-index:2}

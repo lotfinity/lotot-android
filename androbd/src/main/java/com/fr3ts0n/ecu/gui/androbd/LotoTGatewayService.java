@@ -69,6 +69,75 @@ public final class LotoTGatewayService extends Service
     private CommService.MEDIUM transportMedium;
     private Handler uiHandler;
     private long transportGeneration;
+    private boolean autoRetry;
+    private int retryAttempt;
+    private boolean retryPending;
+    private long attemptStarted;
+    private final Runnable retry = () -> { retryPending = false; retryRememberedBluetooth(); };
+    static final String AUTO_BT = "lotot_auto_bluetooth";
+    static final String BT_ADDRESS = "lotot_auto_bt_address";
+    static final String BT_MEDIUM = "lotot_auto_bt_medium";
+    static final String BT_NAME = "lotot_auto_bt_name";
+
+    private boolean isBluetooth(CommService.MEDIUM medium) {
+        return medium == CommService.MEDIUM.BLUETOOTH || medium == CommService.MEDIUM.BLE;
+    }
+    private SharedPreferences preferences() {
+        return PreferenceManager.getDefaultSharedPreferences(this);
+    }
+    void disableAutoBluetooth() {
+        preferences().edit().putBoolean(AUTO_BT, false).apply();
+        autoRetry = false;
+        handler.removeCallbacks(retry);
+        retryPending = false;
+    }
+    boolean isRecoveringBluetooth() { return autoRetry && vehicleSessionActive; }
+    private void scheduleRetry() {
+        if (!autoRetry || closing || timedOut || retryPending) return;
+        long delay = LotoTReconnectPolicy.delayMs(retryAttempt);
+        if (retryAttempt < 10) retryAttempt++;
+        android.util.Log.i("LotoTConnection", "Bluetooth reconnect scheduled in " + delay + " ms");
+        retryPending = true;
+        handler.postDelayed(retry, delay);
+    }
+    @android.annotation.SuppressLint("MissingPermission")
+    private void connectRememberedBluetooth() {
+        attemptStarted = android.os.SystemClock.elapsedRealtime();
+        android.bluetooth.BluetoothAdapter adapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+        try {
+            if (adapter == null || !adapter.isEnabled()) { scheduleRetry(); return; }
+            android.bluetooth.BluetoothDevice device = transportMedium == CommService.MEDIUM.BLE
+                ? adapter.getRemoteLeDevice(deviceAddress, android.bluetooth.BluetoothDevice.ADDRESS_TYPE_PUBLIC)
+                : adapter.getRemoteDevice(deviceAddress);
+            transport.connect(device, preferences().getBoolean("bt_secure_connection", false));
+        } catch (RuntimeException ex) {
+            android.util.Log.w("LotoTConnection", "Bluetooth connect deferred", ex);
+            scheduleRetry();
+        }
+    }
+    private void retryRememberedBluetooth() {
+        if (!autoRetry || closing || timedOut) return;
+        if (transport != null && transport.getState() == CommService.STATE.CONNECTED) return;
+        String address = deviceAddress, medium = deviceMedium, name = deviceName;
+        CommService.MEDIUM type = transportMedium;
+        int attempts = retryAttempt;
+        if (createTransportInternal(type, address, medium, name, uiHandler, true) != null) {
+            retryAttempt = attempts;
+            connectRememberedBluetooth();
+        }
+    }
+    boolean restoreRememberedBluetooth(String address, String medium, String name) {
+        if (hasVehicleSession() || !preferences().getBoolean(AUTO_BT, true)
+                || !android.bluetooth.BluetoothAdapter.checkBluetoothAddress(address)) return false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
+                    != PackageManager.PERMISSION_GRANTED) return false;
+        CommService.MEDIUM type = LotoTBluetoothManager.MEDIUM_BLE.equals(medium)
+                ? CommService.MEDIUM.BLE : CommService.MEDIUM.BLUETOOTH;
+        if (createTransport(type, address, medium, name, uiHandler) == null) return false;
+        connectRememberedBluetooth();
+        return true;
+    }
     private String deviceAddress;
     private String deviceMedium;
     private String deviceName;
@@ -81,10 +150,22 @@ public final class LotoTGatewayService extends Service
             updateSessionWakeLock();
             sampleTelemetry();
             if (transport != null && transport.getState() == CommService.STATE.CONNECTED
+                    && (CommService.elm.peugeotProfile().expired(System.currentTimeMillis()) || CommService.elm.audiProfile().expired(System.currentTimeMillis()) || CommService.elm.audiFaultSession().expired(System.currentTimeMillis()))) {
+                android.util.Log.w("LotoTConnection", "Enhanced read transaction timed out; reconnecting");
+                transport.connectionLost();
+            }
+            if (transport != null && transport.getState() == CommService.STATE.CONNECTED
                     && (transportMedium == CommService.MEDIUM.BLUETOOTH || transportMedium == CommService.MEDIUM.BLE)
                     && LotoTConnectionWatchdog.isTimedOut(System.currentTimeMillis(),
-                    transport.getConnectedAtMs(), transport.getLastReceiveActivityMs(), 15_000L, 3_500L))
+                    transport.getConnectedAtMs(), transport.getLastReceiveActivityMs(), 45_000L, 30_000L)) {
+                android.util.Log.w("LotoTConnection", "Adapter transport silent for prolonged interval");
                 transport.connectionLost();
+            }
+            if (autoRetry && transport != null && transport.getState() == CommService.STATE.CONNECTING
+                    && android.os.SystemClock.elapsedRealtime() - attemptStarted > 45_000L) {
+                android.util.Log.w("LotoTConnection", "Bluetooth connection attempt timed out");
+                transport.connectionLost();
+            }
             handler.postDelayed(this, 1000L);
         }
     };
@@ -110,13 +191,25 @@ public final class LotoTGatewayService extends Service
     String getSessionStatus()
     {
         return hasVehicleSession() ? transport.getState() == CommService.STATE.CONNECTED
-                ? "live" : "connecting" : lost ? "lost" : "offline";
+                ? "live" : lost ? "lost" : "connecting" : lost ? "lost" : "offline";
     }
 
     CommService createTransport(CommService.MEDIUM medium, String address, String mediumName,
                                String name, Handler ui)
     {
+        return createTransportInternal(medium, address, mediumName, name, ui, false);
+    }
+
+    private CommService createTransportInternal(CommService.MEDIUM medium, String address, String mediumName,
+                               String name, Handler ui, boolean recovering)
+    {
         disconnectVehicle();
+        autoRetry = isBluetooth(medium) && android.bluetooth.BluetoothAdapter.checkBluetoothAddress(address);
+        if (autoRetry && !recovering) {
+            preferences().edit().putBoolean(AUTO_BT, true).putString(BT_ADDRESS, address)
+                    .putString(BT_MEDIUM, mediumName).putString(BT_NAME, name).apply();
+        } else if (!isBluetooth(medium)) disableAutoBluetooth();
+        attemptStarted = android.os.SystemClock.elapsedRealtime();
         boolean resumeBuiltinServices = timedOut;
         timedOut = false;
         foregroundError = null;
@@ -133,21 +226,35 @@ public final class LotoTGatewayService extends Service
                 CommService.STATE state = (CommService.STATE) message.obj;
                 if (state == CommService.STATE.CONNECTED)
                 {
+                    com.fr3ts0n.ecu.prot.obd.GuidedCapture.event("CONNECTION","connected");
                     for (EcuDataItem item : EcuDataItems.byMnemonic.values()) item.updatedAt = 0L;
                     ObdProt.setRealtimePidPriorityEnabled(true);
                     CommService.elm.reset();
                     vehicleSessionActive = true;
+                    lost = false;
+                    retryAttempt = 0;
+                    handler.removeCallbacks(retry);
+                    retryPending = false;
                 }
                 else if (state == CommService.STATE.OFFLINE || state == CommService.STATE.NONE)
                 {
-                    vehicleSessionActive = false;
+                    com.fr3ts0n.ecu.prot.obd.GuidedCapture.event("CONNECTION","offline");
+                    CommService.elm.closeDiagnosticTrace();
+                    CommService.elm.vehicleIdentity().reset();
+                    CommService.elm.peugeotProfile().reset();
+                    CommService.elm.audiProfile().reset();
+                    if (autoRetry) {
+                        lost = true;
+                        scheduleRetry();
+                    } else vehicleSessionActive = false;
                     updateSessionWakeLock();
                     ObdProt.setRealtimePidPriorityEnabled(false);
                 }
                 sampleTelemetry();
                 reconcileForeground(true);
             }
-            if (uiHandler != null) uiHandler.sendMessage(Message.obtain(message));
+            if (uiHandler != null && !(autoRetry && message.what == MainActivity.MESSAGE_TOAST))
+                uiHandler.sendMessage(Message.obtain(message));
             return true;
         });
         switch (medium)
@@ -162,7 +269,7 @@ public final class LotoTGatewayService extends Service
         CommService.medium = medium;
         lost = false;
         vehicleSessionActive = true;
-        if (!start(this))
+        if (!started && !start(this))
         {
             foregroundError = "background_start_restricted";
             onTimeout(0, 0);
@@ -177,6 +284,15 @@ public final class LotoTGatewayService extends Service
 
     void disconnectVehicle()
     {
+        com.fr3ts0n.ecu.prot.obd.GuidedCapture.event("CONNECTION","offline");
+                    CommService.elm.closeDiagnosticTrace();
+                    CommService.elm.vehicleIdentity().reset();
+                    CommService.elm.peugeotProfile().reset();
+                    CommService.elm.audiProfile().reset();
+        autoRetry = false;
+        handler.removeCallbacks(retry);
+        retryPending = false;
+        retryAttempt = 0;
         transportGeneration++;
         if (transport != null)
         {
@@ -193,7 +309,9 @@ public final class LotoTGatewayService extends Service
 
     private void updateSessionWakeLock()
     {
-        if (!closing && !timedOut && hasVehicleSession())
+        if (!closing && !timedOut && hasVehicleSession()
+                && transport.getState() != CommService.STATE.OFFLINE
+                && transport.getState() != CommService.STATE.NONE)
         {
             if (sessionWakeLock == null)
             {
@@ -441,8 +559,8 @@ public final class LotoTGatewayService extends Service
     {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
-                getString(R.string.lotot_gateway_channel), NotificationManager.IMPORTANCE_LOW);
-        channel.setDescription("Maintient la collecte OBD et la synchronisation hors ligne");
+                LinguisticLabels.text(SettingsActivity.wrapLocale(this), R.string.lotot_gateway_channel), NotificationManager.IMPORTANCE_LOW);
+        channel.setDescription(LinguisticLabels.text(SettingsActivity.wrapLocale(this), R.string.ling_gateway_description));
         channel.setShowBadge(false);
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager != null) manager.createNotificationChannel(channel);
@@ -450,8 +568,9 @@ public final class LotoTGatewayService extends Service
 
     private Notification buildNotification()
     {
-        String title = getString(R.string.lotot_gateway_active);
-        String text = getString(R.string.lotot_gateway_ready);
+        Context localized = SettingsActivity.wrapLocale(this);
+        String title = LinguisticLabels.text(localized, R.string.lotot_gateway_active);
+        String text = LinguisticLabels.text(localized, R.string.lotot_gateway_ready);
         try
         {
             JSONObject mqtt = getState().optJSONObject("mqtt");
@@ -460,14 +579,13 @@ public final class LotoTGatewayService extends Service
                 int queued = mqtt.optInt("queue_depth", 0);
                 String status = mqtt.optString("status", "waiting");
                 if ("syncing".equals(status))
-                    text = "Synchronisation · " + mqtt.optInt("syncing_remaining", queued)
-                            + "/" + Math.max(queued, mqtt.optInt("syncing_total", queued));
+                    text = LinguisticLabels.text(localized, R.string.ling_gateway_progress, mqtt.optInt("syncing_remaining", queued), Math.max(queued, mqtt.optInt("syncing_total", queued)));
                 else if (queued > 0)
-                    text = getString(R.string.lotot_gateway_offline, queued);
+                    text = LinguisticLabels.text(localized, R.string.lotot_gateway_offline, queued);
                 else if ("up_to_date".equals(status) || "online".equals(status))
-                    text = getString(R.string.lotot_gateway_current);
+                    text = LinguisticLabels.text(localized, R.string.lotot_gateway_current);
                 else if ("configuration".equals(status))
-                    text = "MQTT en attente de configuration";
+                    text = LinguisticLabels.text(localized, R.string.ling_gateway_configuration);
             }
         }
         catch (Exception ignored) { }

@@ -445,3 +445,28 @@ html[dir="rtl"] .ai-page-identity small { letter-spacing: normal; }
   padding:12px 13px; border:1px solid rgba(202,255,0,.23);
   border-radius:17px; background:linear-gradient(105deg,rgba(202,255,0,.05),rgba(255,255,255,.012));
 }
+.tool-evidence{border:1px solid rgba(140,150,160,.25);border-radius:12px;margin:8px 0;overflow:hidden}
+.tool-heading{width:100%;display:flex;justify-content:space-between;padding:10px 12px;background:transparent;color:inherit;border:0;text-align:start;font-size:.83rem}
+.tool-steps{padding:0 10px 10px;display:grid;gap:8px}.tool-step{border-top:1px solid rgba(140,150,160,.18);padding-top:8px}.tool-step-title{display:flex;align-items:center;gap:7px;font-size:.8rem}.tool-step-title strong{flex:1}.tool-step-title small,.tool-data small{opacity:.75;font-size:.72rem}.tool-data{display:grid;gap:6px;margin:7px 0}.tool-stat{padding:8px;border-radius:8px;background:rgba(140,150,160,.09);display:grid;gap:3px}.tool-stat b{font-size:1.3rem;font-variant-numeric:tabular-nums}.tool-range{display:flex;gap:5px;margin:6px 0}.tool-range button{padding:4px 10px;border:1px solid rgba(140,150,160,.3);border-radius:6px;background:transparent;color:inherit}.tool-range button[aria-pressed=true]{background:rgba(140,150,160,.25)}
+
+/* Diagnostic evidence is a historical snapshot, not a live animated signal. */
+.tool-history-summary{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tool-history-summary b{font-variant-numeric:tabular-nums;color:var(--text)}
+.tool-history-flat{display:block;margin-top:3px}
+.tool-evidence .time-plot svg{max-height:176px}
+.tool-evidence .tool-range button{min-height:36px}
+.tool-running-icon{display:inline-block;flex:none;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;font-size:0;animation:tool-activity-spin .85s linear infinite}
+@keyframes tool-activity-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.tool-evidence .time-plot-line{animation:tool-plot-appear .35s ease-out both}.lototi-a2ui{animation:tool-plot-appear .2s ease-out both}}
+@keyframes tool-plot-appear{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.tool-running-icon{animation:none}}
+
+.ai-composer .ai-location-toggle{flex:0 0 36px;width:36px;min-width:36px;background:transparent;color:var(--muted,#9aa2a0);border:1px solid currentColor;border-radius:12px}
+.ai-composer .ai-location-toggle[aria-pressed=true]{color:#b9ef55;background:#26321b}
+.places-results{display:grid;gap:8px;margin-top:8px}
+.place-card{display:grid;gap:5px;padding:10px;border:1px solid #526044;border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.place-card small{display:block}
+.place-actions{display:flex;gap:8px;flex-wrap:wrap}
+.place-actions a{border:1px solid currentColor;border-radius:8px;padding:7px 10px;color:#b9ef55;text-decoration:none}
+
+.has-ai-page .ai-composer{grid-template-columns:36px minmax(0,1fr) 42px}

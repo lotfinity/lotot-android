@@ -1,3 +1,7 @@
+import {vehicleOperatingState} from '../drivingState.js';
+import {referenceContext} from '../config/diagnosticKnowledge.js';
+import {readThreads,saveThreads,cleanThreads} from '../aiConversation.js';
+import { normalizeReadiness } from '../diagnosticReadiness.js';
 import { DEFAULT_FONT_FAMILY } from '../config/appConfig.js';
 import { DEFAULT_FONT_SCALE } from '../config/appConfig.js';
 import { DEFAULT_ICON_FAMILY } from '../icons/IconFamilyContext.jsx';
@@ -12,7 +16,7 @@ import React from 'react';
 import { SAMPLE_MS } from '../diagnosticCopilot.js';
 import { ageLabel } from '../utils/signalUtils.js';
 import { aiBridge } from '../native/nativeBridge.js';
-import { aiConnectionState } from '../aiConnection.js';
+import { aiConnectionState, aiFailureKey } from '../aiConnection.js';
 import { shouldSaveChat, loadSavedChat, persistChat, clearSavedChat } from '../aiConversation.js';
 import { diagnosticJourney } from '../diagnosticJourney.js';
 
@@ -32,7 +36,7 @@ import { diagnosticSnapshot } from '../diagnosticCopilot.js';
 import { fontFamilyOption } from '../config/appConfig.js';
 import { getLanguage } from '../i18n.js';
 import { healthAlertCounts } from '../healthScreen.js';
-import { isKnownSoftwareEmulator } from '../simulatorProvenance.js';
+import { isKnownSoftwareEmulator, isRecordedAudiReplay, isDynamicAudiLab } from '../simulatorProvenance.js';
 import { isNumericReading } from '../utils/signalUtils.js';
 import { normalizeIconFamily } from '../icons/IconFamilyContext.jsx';
 import { normalizeLanguagePreference } from '../config/appConfig.js';
@@ -51,11 +55,15 @@ import { telemetryBridge } from '../native/nativeBridge.js';
 import { useEffect } from 'react';
 import { useMemo } from 'react';
 import { useState } from 'react';
+import { appendTimedHistory } from '../timedHistory.js';
+import { mergeChangedReadings } from '../telemetryRender.js';
+import { liveSource } from '../liveSources.js';
+import { vehiclePresentation } from '../vehiclePresentation.js';
 import { vehicleSignals } from '../aiChatPresentation.js';
 
 function safeStorage() { try { return window.localStorage; } catch { return null; } }
 
-export function useAppController() {
+export function useAppController(localizationRevision = 0) {
   const retainedPayload = telemetryBridge.lastPayload || {};
   const [initialAppearance] = useState(readNativeAppearanceSettings);
   const [initialOnboarding] = useState(readNativeOnboardingState);
@@ -70,6 +78,8 @@ export function useAppController() {
   const [diagnostics, setDiagnostics] = useState(retainedPayload.diagnostics || { scan_status: 'idle', scanned_at: 0, dtcs: [], mil: null, reported_dtc_count: null });
   const [vehicle, setVehicle] = useState(retainedPayload.vehicle && typeof retainedPayload.vehicle === 'object' ? retainedPayload.vehicle : {});
   const [history, setHistory] = useState({});
+  const [timedHistory, setTimedHistory] = useState({});
+  const historyContext = React.useRef(null);
   const [status, setStatus] = useState(telemetryBridge.status || 'offline');
   const [bluetooth, setBluetooth] = useState({ ...EMPTY_BLUETOOTH, ...(bluetoothBridge.lastState || {}) });
   const [services, setServices] = useState({ ...EMPTY_BUILTINS, ...(builtinBridge.lastState || {}) });
@@ -95,22 +105,45 @@ export function useAppController() {
   const [aiQuestion, setAiQuestion] = useState('');
   const [aiState, setAiState] = useState(() => ({ ...aiBridge.lastState, ...readNativeAiStatus() }));
   const [aiStreamingText, setAiStreamingText] = useState('');
+  const turnEvidence=React.useRef([]);
   const [saveAiHistory, setSaveAiHistory] = useState(() => shouldSaveChat(safeStorage()));
   const [aiMessages, setAiMessages] = useState(() => loadSavedChat(safeStorage()).map((message) => ({ ...message, restored: true })));
 
+  const [threads,setThreads]=useState(()=>readThreads(safeStorage()));
+  const [saveError,setSaveError]=useState(false);
+  function switchThread(index=-1){
+    if(aiBusy || (index>=0&&!threads[index]))return;
+    const past=cleanThreads([aiMessages,...threads.filter((_,i)=>i!==index)]);
+    setThreads(past);
+    setAiMessages((threads[index]||[]).map(m=>({...m,restored:true})));
+    setAiQuestion('');setAiStreamingText('');setCopilotSession(null);
+    window.LotoTNative?.newChat?.();
+  }
+  function stopReply(){
+    window.LotoTNative?.stopReply?.();
+    setAiStreamingText('');
+    setAiState(c=>({...c,status:'ready',activeTools:[]}));
+    setCopilotSession(c=>c?.status==='interpreting'?{...c,status:'ready_to_interpret'}:c);
+    setAiMessages(c=>[...c,{role:'error',text:'Reply stopped. A read already in progress may still finish.',toolEvents:turnEvidence.current.slice(),createdAt:Date.now()}]);
+  }
   const [copilotSession, setCopilotSession] = useState(null);
-  useEffect(() => { persistChat(safeStorage(), aiMessages, saveAiHistory); }, [aiMessages, saveAiHistory]);
+  useEffect(() => { const ok=saveThreads(safeStorage(),threads,saveAiHistory);
+    setSaveError(!persistChat(safeStorage(), aiMessages, saveAiHistory)||!ok);
+  }, [aiMessages, saveAiHistory,threads]);
   const toggleAiHistory = (enabled) => {
     setSaveAiHistory(Boolean(enabled));
     if (!enabled) persistChat(safeStorage(), [], false);
   };
   const clearAiHistory = () => {
     setAiMessages([]);
+    setCopilotSession(null);
+    window.LotoTNative?.newChat?.();
     clearSavedChat(safeStorage());
   };
 
   const aiThreadRef = React.useRef(null);
   const [category, setCategory] = useState('all');
+  const [liveSourceFilter,setLiveSourceFilter]=useState('standard');
   const [lastCapturedAt, setLastCapturedAt] = useState(Number(retainedPayload.captured_at) || 0);
   const [packetCount, setPacketCount] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -136,8 +169,10 @@ export function useAppController() {
   });
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
+    const tick=()=>{if(!document.hidden)setNow(Date.now());};
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange",tick);
+    return () => {window.clearInterval(timer);document.removeEventListener("visibilitychange",tick);};
   }, []);
 
   useEffect(() => {
@@ -200,11 +235,12 @@ export function useAppController() {
   useEffect(() => {
     if (activeTab !== 'ai') return;
     const node = aiThreadRef.current;
-    if (node) window.requestAnimationFrame(() => node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' }));
-  }, [aiMessages, aiState.status, activeTab]);
+    if(node && (node.dataset.follow!=='off'||aiMessages.at(-1)?.role==='user'&&aiState.status==='thinking')) window.requestAnimationFrame(()=>{node.scrollTop=node.scrollHeight;});
+  }, [aiMessages, aiState.status, aiStreamingText, aiState.activeTools, activeTab]);
 
   useEffect(() => {
     localStorage.setItem('lotot-active-tab', activeTab);
+    document.querySelector('.page-stack')?.scrollTo({ top: 0, behavior: 'auto' });
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [activeTab]);
 
@@ -240,8 +276,15 @@ export function useAppController() {
       if (payload.diagnostics) setDiagnostics(payload.diagnostics);
       if (payload.vehicle && typeof payload.vehicle === 'object') setVehicle(payload.vehicle);
       if (Array.isArray(payload.signals)) {
-        const validSignals = payload.signals.filter((signal) => signal && signal.value !== null && signal.value !== undefined);
+        const validSignals = normalizeReadiness(payload.signals.filter(Boolean)).filter(signal => signal.value !== null && signal.value !== undefined);
         setSignals(validSignals);
+        const mode=payload.mode||'offline';
+        const context=mode==='demo'?'demo:'+String(payload.demo_scenario||''):mode==='live'?'live:'+String(payload.vehicle?.vin||''):'offline';
+        const prior=historyContext.current;
+        historyContext.current=context;
+        // Never join different cars or simulations into one ECU trend.
+        setTimedHistory(old=>appendTimedHistory(prior&&prior!==context?Object.fromEntries(Object.entries(old).filter(([k])=>k.startsWith('phone:'))):old,
+          validSignals.filter(s=>['live','demo'].includes(mode)||['motion','gps'].includes(s.source)),Date.now(),signal=>((signal.source==='motion'||signal.source==='gps')?'phone:':'ecu:')+signalKey(signal)));
         setHistory((currentHistory) => {
           const next = { ...currentHistory };
           validSignals.forEach((signal) => {
@@ -259,10 +302,12 @@ export function useAppController() {
       setPacketCount((count) => count + 1);
     };
     const onFastTelemetry = (event) => {
+      if (document.hidden) return;
       const payload = event.detail || {};
-      if (payload.readings) setReadings((current) => ({ ...current, ...payload.readings }));
+      // Keep 10 Hz changed speed/RPM updates, without rendering identical parked readings.
+      if (payload.readings) setReadings(current => mergeChangedReadings(current, payload.readings));
       if (payload.mode) setStatus(payload.mode);
-      if (payload.captured_at) setLastCapturedAt(Number(payload.captured_at));
+      // The packet age describes the full diagnostic snapshot, not the fast subset.
     };
     const onStatus = (event) => setStatus(event.detail?.status || 'offline');
     const onBluetooth = (event) => {
@@ -274,8 +319,13 @@ export function useAppController() {
     const onAi = (eventOrState) => {
       const next = eventOrState?.detail || eventOrState || {};
       setAiState((current) => ({ ...current, ...next }));
-      if (next.status === 'trying') {
+      if (next.status === 'thinking' || next.status === 'trying') {
+        turnEvidence.current=[];
+        setAiState(current=>({...current,activeTools:[]}));
         setAiStreamingText('');
+      } else if(next.status==='tool_running'&&next.toolEvent){
+        if(!turnEvidence.current.some(e=>e.eventId&&e.eventId===next.toolEvent.eventId))turnEvidence.current=[...turnEvidence.current,next.toolEvent].slice(-16);
+        setAiState(current=>({...current,activeTools:turnEvidence.current}));
       } else if (next.status === 'streaming' && next.delta) {
         setAiStreamingText((current) => current + String(next.delta));
       } else if (next.status === 'ready' && next.text) {
@@ -283,16 +333,19 @@ export function useAppController() {
         setAiStreamingText('');
         setAiMessages((current) => {
           const last = current[current.length - 1];
-          if (last?.role === 'assistant' && last.text === next.text) return current;
-          return [...current, { role: 'assistant', text: next.text, meta: 'LoToTi AI', createdAt: Date.now() }];
+          if (last?.role === 'assistant' && last.text === next.text && last.interaction?.surfaceId === next.interaction?.surfaceId) return current;
+          return [...current, { role: 'assistant', text: next.text, interaction: next.protocol === 'ag-ui' ? next.interaction : null, toolEvents: next.toolEvents || turnEvidence.current, interpretationUnavailable:!!next.interpretationUnavailable, pollEvidence: next.protocol === 'native-poll' ? next.pollEvidence : null, meta: next.protocol==='native-poll'?'Native ECU measurement':'LoToTi AI', createdAt: Date.now() }];
         });
       } else if (next.status === 'error' && next.error) {
         setCopilotSession((current) => current?.status === 'interpreting' ? { ...current, status:'ready_to_interpret' } : current);
         setAiStreamingText('');
         setAiMessages((current) => {
           const last = current[current.length - 1];
-          if (last?.role === 'error' && last.text === t('ai.unavailable_detail')) return current;
-          return [...current, { role: 'error', text: t('ai.unavailable_detail'), meta: t('generic.error'), createdAt: Date.now() }];
+          const errorText=t(aiFailureKey(next));
+          if (last?.role === 'error' && last.text === errorText) return current;
+          const evidence=turnEvidence.current.slice();
+          if(evidence.some(e=>e.phase==='completed'&&e.evidence))return [...current,{role:'assistant',text:'Tool results received. AI interpretation could not finish.',toolEvents:evidence,interpretationUnavailable:true,createdAt:Date.now()}];
+          return [...current, { role: 'error', text: errorText, meta: t('generic.error'), createdAt: Date.now() }];
         });
       }
     };
@@ -303,7 +356,7 @@ export function useAppController() {
     window.addEventListener('lotot:builtin-state', onBuiltins);
     window.addEventListener('lotot:language', onLanguage);
     window.addEventListener('lotot:ai-state', onAi);
-    window.lototAiStateListener = onAi;
+
     if (aiBridge.lastState && aiBridge.lastState.status && aiBridge.lastState.status !== 'idle') onAi({ ...aiBridge.lastState });
     setNativeAvailable(Boolean(window.LotoTNative));
     const nativeLanguage = window.LotoTNative?.getAppLanguage?.();
@@ -319,23 +372,19 @@ export function useAppController() {
       window.removeEventListener('lotot:builtin-state', onBuiltins);
       window.removeEventListener('lotot:language', onLanguage);
       window.removeEventListener('lotot:ai-state', onAi);
-      if (window.lototAiStateListener === onAi) window.lototAiStateListener = null;
+
     };
   }, []);
 
+  const presentation = useMemo(() => vehiclePresentation(status, signals, now), [status, signals, now]);
   const state = useMemo(() => ({
-    live: ['live', 'demo'].includes(status),
+    live: presentation.kind === 'ecu_online',
     lost: status === 'lost',
+    kind: presentation.kind,
     label: status === 'demo'
       ? (demoScenario.startsWith('replay_') ? t('demo.replay_tag') : t('status.demo'))
-      : status === 'live'
-        ? t('status.live')
-        : status === 'connecting'
-          ? t('status.connecting')
-          : status === 'lost'
-            ? t('status.lost')
-            : t('status.offline'),
-  }), [status, language, demoScenario]);
+      : t('ux.' + (presentation.kind === 'connecting' ? 'status_connecting' : presentation.kind)),
+  }), [status, language, demoScenario, presentation.kind, localizationRevision]);
 
   const signalMap = useMemo(() => {
     const map = new Map();
@@ -361,7 +410,7 @@ export function useAppController() {
 
   const liveAlerts = useMemo(() => {
     const replay = status === 'demo' && demoScenario.startsWith('replay_');
-    const issues = collapseDuplicateMilAlert(signals.map((signal) => {
+    const issues = collapseDuplicateMilAlert((presentation.assessable ? presentation.ecu : []).map((signal) => {
       const issue = assessSignal(signal);
       // DTC labels in a historical dataset require investigation; they do not
       // prove immediate danger or an illuminated MIL on a physical vehicle.
@@ -370,7 +419,7 @@ export function useAppController() {
     }).filter(Boolean));
     const rank = { danger: 2, warning: 1 };
     return issues.sort((a, b) => (rank[b.level] || 0) - (rank[a.level] || 0));
-  }, [signals, language, status, demoScenario]);
+  }, [presentation, language, status, demoScenario, localizationRevision]);
 
   const healthIcon = liveAlerts.some((item) => item.level === 'danger') ? 'health_critical' : liveAlerts.length ? 'health_warning' : 'health_stable';
 
@@ -399,11 +448,23 @@ export function useAppController() {
         if (categoryDifference) return categoryDifference;
         return signalLabel(a).localeCompare(signalLabel(b));
       });
-  }, [signals, category, query, favorites, language]);
+  }, [signals, category, query, favorites, language, localizationRevision]);
 
+  // Focus the standard Mode 01 queue only for an explicit sensor filter.
+  // Unfiltered views, background operation and guided capture keep legacy polling.
+  const focusedPids = activeTab==='live'&&liveSourceFilter==='standard'&&(query.trim()||category==='favorites'||category!=='all')
+    ? [...new Set(filteredSignals.filter(s=>liveSource(s)==='standard'&&Number.isInteger(s.pid)&&s.pid>0&&s.pid<256).map(s=>s.pid))].sort((a,b)=>a-b).slice(0,64).join(',') : '';
+  useEffect(()=>{
+    const api=window.LotoTNative;
+    if(!api?.setViewPollDemand)return;
+    try{api.setViewPollDemand(JSON.stringify(status==='live'&&focusedPids?focusedPids.split(',').map(Number):[]));}catch{}
+    return ()=>{try{api.setViewPollDemand('[]');}catch{}};
+  },[focusedPids,status]);
   const connected = bluetooth.connectedDevice;
   const lastDevice = bluetooth.lastDevice;
   const softwareEmulator = isKnownSoftwareEmulator(status, connected);
+  const dynamicAudiLab = isDynamicAudiLab(status, connected);
+  const recordedAudiReplay = isRecordedAudiReplay(status, connected);
   const toggleFavorite = (key) => setFavorites((current) => current.includes(key) ? current.filter((entry) => entry !== key) : [...current, key]);
   const lastAge = lastCapturedAt ? Math.max(0, now - lastCapturedAt) : null;
   const fluxLabel = !['live', 'demo'].includes(status)
@@ -421,7 +482,7 @@ export function useAppController() {
   const diagnosticReportedCount = rawReportedDtcCount !== null && Number.isFinite(rawReportedDtcCount)
     ? Math.max(0, Math.round(rawReportedDtcCount)) : null;
   const diagnosticUniqueCodes = [...new Set(diagnosticDtcs
-    .map((dtc) => String(dtc?.code || '').trim().toUpperCase())
+    .map((dtc) => String(dtc?.module || '') + ':' + String(dtc?.code || '').trim().toUpperCase())
     .filter(Boolean))];
   const diagnosticScannedCount = diagnostics?.scan_status === 'ready' ? diagnosticUniqueCodes.length : null;
   const aiFaultContextLabel = diagnosticScannedCount !== null
@@ -431,7 +492,7 @@ export function useAppController() {
       : t('ai.dtc_unscanned');
   const faultScanBusy = diagnostics?.scan_status === 'scanning';
   const healthCounts = healthAlertCounts(liveAlerts);
-  const healthTone = healthCounts.critical ? 'danger' : healthCounts.warnings ? 'warning' : 'clear';
+  const healthTone = healthCounts.critical ? 'danger' : healthCounts.warnings ? 'warning' : presentation.assessable ? 'clear' : 'unknown';
   const scanStatus = diagnostics?.scan_status || 'idle';
   const scannerEnabled = nativeAvailable && ['live', 'demo'].includes(status);
   const scanPresentation = scannerEnabled ? scanStatus : 'disconnected';
@@ -447,26 +508,32 @@ export function useAppController() {
           ? { title: t('diagnostic.lost'), body: t('diagnostic.lost_detail', { name: lastDevice?.name || t('connection.adapter') }) }
           : { title: t('diagnostic.ready'), body: t('diagnostic.ready_detail') };
 
-  const askLoToTiAi = (presetQuestion = null, diagnosticEvidence = null) => {
+  const askLoToTiAi = (presetQuestion = null, diagnosticEvidence = null, structuredAction = null, shareLocation = false, interpretOnly = false) => {
     const question = String(presetQuestion || aiQuestion || '').trim();
-    if (!question || !nativeAvailable || !aiState.configured || ['thinking', 'trying', 'streaming'].includes(aiState.status)) return;
+    if (!question || !nativeAvailable || !aiState.configured || ['thinking', 'trying', 'streaming', 'tool_running', 'sampling', 'awaiting_consent'].includes(aiState.status)) return;
 
     const sourceFor = (signal) => signal?.source || (['live', 'demo'].includes(status) ? 'obd' : 'unknown');
-    const obdSignals = signals.filter((signal) => sourceFor(signal) === 'obd');
+    const allObdSignals = presentation.assessable ? presentation.ecu : [];
+    const obdSignals = allObdSignals.filter(s => !s.validation || s.validation === 'verified');
+    const candidates = ['live','demo'].includes(status) ? signals.filter(s=>s.source==='obd' && s.validation && s.validation!=='verified' && s.value!=null && Number(s.updated_at)>0 && Date.now()-Number(s.updated_at)<=60000) : [];
+    const excludedCandidates = candidates.length;
     const motionSignals = signals.filter((signal) => sourceFor(signal) === 'motion');
     const gpsSignals = signals.filter((signal) => sourceFor(signal) === 'gps');
     const ecuDataAvailable = ['live', 'demo'].includes(status) && obdSignals.length > 0;
-    const interestingSignals = signals
+    const interestingSignals = [...obdSignals, ...signals.filter(s => sourceFor(s) !== 'obd' && sourceFor(s)!=='gps')]
       .filter((signal) => isNumericReading(signal.value) || categoryFor(signal) === 'diagnostic')
-      .slice(0, 40)
+      .filter((signal,index,all)=>signal.profile || all.slice(0,index).filter(s=>!s.profile).length<40)
       .map((signal) => {
         const source = sourceFor(signal);
         const label = signalLabel(signal);
         const age = signal.updated_at ? Math.max(0, Math.round((Date.now() - Number(signal.updated_at)) / 1000)) : null;
-        return `[${source}] ${signal.mnemonic || signal.label} | ${label} = ${signal.value}${signal.unit ? ` ${signal.unit}` : ''}${age !== null ? ` | age=${age}s` : ''}`;
+        return `[${source}] ${signal.mnemonic || signal.label} | ${label} = ${signal.value}${signal.unit ? ` ${signal.unit}` : ''}${age !== null ? ` | age=${age}s` : ''}${signal.validation ? ` | validation=${signal.validation}; candidate only, not a confirmed fault` : ''}`;
       });
-    const scannedDtcLines = diagnosticDtcs.map((dtc) => `[${dtc.status || 'scanned'}] ${dtc.code}${dtc.description ? ` — ${dtc.description}` : ''}`);
+    const candidateLines = candidates.map(s=>`[obd candidate] ${s.mnemonic} | ${s.label} = ${s.value} ${s.unit||'(unit unknown)'} | ECU request=${s.ecu_address||'unknown'} | age=${Math.max(0,Math.round((Date.now()-Number(s.updated_at))/1000))}s | validation=${s.validation}; not a verified physical measurement`);
+    const scannedDtcLines = diagnosticDtcs.map((dtc) => `[${dtc.status || 'scanned'}] ${dtc.module ? dtc.module+' · ' : ''}${dtc.code}${dtc.description ? ` — ${dtc.description}` : ''}`);
+    const operating=vehicleOperatingState(status,signals,Date.now());
     const vehicleIdentityLines = [
+      "Inferred vehicle operating state: "+operating.kind+" (fresh ECU RPM/speed only; ignition switch position not confirmed)",
       vehicle?.vin ? `VIN: ${vehicle.vin}` : null,
       vehicle?.wmi ? `WMI: ${vehicle.wmi}` : null,
       vehicle?.calibration_id ? `Calibration ID: ${vehicle.calibration_id}` : null,
@@ -479,6 +546,11 @@ export function useAppController() {
       vehicle?.model_year ? `Model year: ${vehicle.model_year}` : null,
       vehicle?.engine ? `Engine: ${vehicle.engine}` : null,
       vehicle?.ecu_name ? `ECU name: ${vehicle.ecu_name}` : null,
+      vehicle?.identity_status ? 'Identity status: '+vehicle.identity_status : null,
+      vehicle?.modules ? 'ECU modules: '+JSON.stringify(vehicle.modules) : null,
+      vehicle?.transmission ? 'Transmission: '+vehicle.transmission : null,
+      vehicle?.candidate_profile_id ? 'Matched candidate profile: '+vehicle.candidate_profile_id : null,
+      vehicle?.additional_module_identities ? 'Additional module identities: '+JSON.stringify(vehicle.additional_module_identities) : null,
       vehicle?.vin_synthetic ? 'VIN provenance: synthetic emulator marker' : null,
       vehicle?.source ? `Evidence source: ${vehicle.source}` : null,
     ].filter(Boolean);
@@ -491,9 +563,10 @@ export function useAppController() {
       `App language: ${language}`,
       'Past saved messages are historical conversation only. Never treat them as readings or facts about the currently connected vehicle.',
       `Session state: ${status}`,
-      softwareEmulator ? 'VERIFIED TEST SOURCE: This is a locally configured SOFTWARE ELM327 EMULATOR. Every ECU reading, reported VIN and scanned DTC is synthetic test fixture evidence, NOT a physical vehicle. Explicitly label simulated evidence and do not claim any part on a real car has failed.' : null,
+      dynamicAudiLab ? 'PRIVATE AUDI LAB: modeled running-engine readings, synthetic VIN and fault scenarios, recorded calibration identity and selected static reference DIDs. Not physical vehicle evidence. Diagnose the test scenario using normal evidence and safety rules; do not claim physical component failure.' : recordedAudiReplay ? 'RECORDED AUDI ACCEPTANCE DATASET: ECU replies are replayed through the same ELM/TCP session path as a bridge. Vehicle identity uses a synthetic VIN; measurements and module replies are captured historical ECU evidence, not current physical-vehicle readings. Analyse the connected Audi profile and report the capture provenance.' : softwareEmulator ? 'VERIFIED TEST SOURCE: This is a locally configured SOFTWARE ELM327 EMULATOR. Every ECU reading, reported VIN and scanned DTC is synthetic test fixture evidence, NOT a physical vehicle. Explicitly label simulated evidence and do not claim any part on a real car has failed.' : null,
       `OBD/ECU data available: ${ecuDataAvailable ? 'yes' : 'no'}`,
-      `Data source counts: OBD=${obdSignals.length}, phone_motion=${motionSignals.length}, GPS=${gpsSignals.length}`,
+      `Data source counts: OBD=${obdSignals.length}, unverified enhanced separately supplied=${excludedCandidates}, phone_motion=${motionSignals.length}, GPS=${gpsSignals.length}`,
+      excludedCandidates ? 'Candidate readings are supplied separately; report their observed values with explicit uncertainty, never claim verified health or faults from them. Stale candidates are historical, not current.' : null,
       !ecuDataAvailable ? 'Evidence boundary: There is no live ECU/OBD evidence in this request. Do not infer engine, transmission, emissions, suspension, or DTC health from auxiliary phone sensors.' : null,
       connected ? `Adapter: ${connected.name || connected.address || 'connected'}` : 'Adapter: none',
       vehicleIdentityLines.length ? `OBD MODE 09 VEHICLE IDENTITY:
@@ -503,18 +576,20 @@ export function useAppController() {
       `Scan-confirmed unique DTC count: ${diagnosticScannedCount === null ? 'not scanned' : diagnosticScannedCount}`,
       `DTC scan state: ${diagnostics?.scan_status || 'idle'}${diagnostics?.scanned_at ? ` at ${new Date(Number(diagnostics.scanned_at)).toISOString()}` : ''}`,
       scannedDtcLines.length ? `SCAN-CONFIRMED DTC EVIDENCE:\n- ${scannedDtcLines.join('\n- ')}` : 'DTC evidence: no explicit code list has been scanned in this session. Missing scan results do NOT mean zero DTCs.',
+      referenceContext(diagnosticDtcs,vehicle),
       liveAlerts.length ? `UI-derived alerts (not scan-confirmed): ${liveAlerts.map((alert) => alert.message).slice(0, 10).join(' | ')}` : 'UI-derived alerts: none',
       interestingSignals.length ? `Current signals:\n- ${interestingSignals.join('\n- ')}` : 'Current signals: unavailable',
+      candidateLines.length ? `ENHANCED CANDIDATE READINGS (formula unverified):\n- ${candidateLines.join('\n- ')}` : null,
       recentConversation ? `Recent conversation:\n${recentConversation}` : null,
       diagnosticEvidence ? `READ-ONLY DIAGNOSTIC TEST RESULT (JSON; independently sampled, not an AI claim):\n${JSON.stringify(diagnosticEvidence)}` : null,
     ].filter(Boolean).join('\n');
 
     setAiMessages((current) => [...current, { role: 'user', text: question, meta: status === 'demo' ? t('status.demo') : t('ai.you'), createdAt: Date.now() }]);
-    setAiQuestion('');
+    if(!presetQuestion)setAiQuestion('');
     setAiStreamingText('');
     setAiState((current) => ({ ...current, status: 'thinking', error: null, text: null }));
     window.LotoTNative?.askAi?.(JSON.stringify({
-      question, context, language, manufacturer: vehicle?.dtc_manufacturer || vehicle?.manufacturer || ''
+      question, context, language, shareLocation:!interpretOnly&&shareLocation, interpretOnly, action: structuredAction, manufacturer: vehicle?.dtc_manufacturer || vehicle?.manufacturer || ''
     }));
   };
 
@@ -614,23 +689,25 @@ export function useAppController() {
       window.LotoTNative?.checkAiConnection?.();
     };
     refresh();
-    const timer = window.setInterval(refresh, 60000);
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener('online',refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('online',refresh);
     };
   }, [activeTab, nativeAvailable]);
 
-  const aiBusy = ['thinking', 'trying', 'streaming'].includes(aiState.status);
+  const aiBusy = ['thinking', 'trying', 'streaming', 'tool_running', 'sampling', 'awaiting_consent'].includes(aiState.status);
   const aiConnection = aiConnectionState(aiState, now);
   const aiConnectionLabel = t('ai.connection.' + aiConnection);
   const aiSession = status === 'demo' ? 'demo' : status === 'live' ? 'live' : 'offline';
-  const aiVehicleSignals = vehicleSignals(signals, aiSession !== 'offline');
+  const aiVehicleSignals = vehicleSignals(presentation.ecu, aiSession !== 'offline');
   const aiQuickPrompts = aiQuickActions({session: aiSession, vehicleSignalCount: aiVehicleSignals.length, dtcs: diagnosticDtcs});
   const aiVehicleTitle = aiSession === 'demo' ? demoScenarioName(demoScenario) :
     [vehicle?.manufacturer, vehicle?.model].filter(Boolean).join(' ') || connected?.name || t('ai.session.live');
-  const aiSessionLabel = aiSession === 'demo'
+  const aiSessionLabel = dynamicAudiLab ? 'Audi dynamic lab' : recordedAudiReplay ? 'Recorded Audi replay' : aiSession === 'demo'
     ? (demoScenario.startsWith('replay_') ? t('demo.replay_tag') : t('status.demo'))
     : aiSession === 'live' ? t('ai.session.live') : t('ai.session.none');
   const aiContextAvailable = aiSession !== 'offline' && aiVehicleSignals.length > 0;
@@ -650,5 +727,5 @@ export function useAppController() {
 
 
 
-    return { activeTab, aiBusy, aiHistorySaved: saveAiHistory, toggleAiHistory, clearAiHistory, journey, runJourneyAction, aiConnection, aiConnectionLabel, aiContextAvailable, aiHasConversation, aiMessages, aiQuestion, aiQuickPrompts, aiSession, aiSessionLabel, aiState, aiStreamingText, aiThreadRef, aiVehicleSignals, aiVehicleTitle, alertSignals, appearanceOpen, askLoToTiAi, beginCopilotSample, bluetooth, category, categoryCounts, changeLanguagePreference, connectDevice, connected, connectionAction, connectionOpen, copilotSession, demoCatalogTab, demoScenario, diagnosticDtcs, diagnosticMil, diagnosticReportedCount, diagnosticScannedCount, diagnostics, faultScanBusy, favorites, filteredSignals, finishOnboarding, fontFamily, fontScale, gatewayDetail, healthCounts, healthIcon, healthTone, history, historyOf, iconFamily, initialOnboarding, interpretCopilot, language, languagePreference, lastCapturedAt, lastDevice, liveAlerts, medium, nativeAvailable, navigationGuide, now, onboardingComplete, onboardingOpen, onboardingRequired, openConnection, overviewOpening, query, readings, reopenOnboarding, scanPresentation, scannerEnabled, selectDemoScenario, services, servicesOpen, setActiveTab, setAiQuestion, setAppearanceOpen, setCategory, setConnectionOpen, setCopilotSession, setDemoCatalogTab, setFontFamily, setFontScale, setIconFamily, setMedium, setOnboardingOpen, setQuery, setServicesOpen, setTheme, signals, startCopilot, startSelectedDemo, state, status, theme, toggleFavorite, valueOf, vehicle };
+    return { liveSourceFilter, setLiveSourceFilter, threads, switchThread, stopReply, saveError, deleteThread:i=>setThreads(list=>list.filter((_,j)=>i!==j)), recordedAudiReplay, dynamicAudiLab, timedHistory, presentation, activeTab, aiBusy, aiHistorySaved: saveAiHistory, toggleAiHistory, clearAiHistory, journey, runJourneyAction, aiConnection, aiConnectionLabel, aiContextAvailable, aiHasConversation, aiMessages, aiQuestion, aiQuickPrompts, aiSession, aiSessionLabel, aiState, aiStreamingText, aiThreadRef, aiVehicleSignals, aiVehicleTitle, alertSignals, appearanceOpen, askLoToTiAi, beginCopilotSample, bluetooth, category, categoryCounts, changeLanguagePreference, connectDevice, connected, connectionAction, connectionOpen, copilotSession, demoCatalogTab, demoScenario, diagnosticDtcs, diagnosticMil, diagnosticReportedCount, diagnosticScannedCount, diagnostics, faultScanBusy, favorites, filteredSignals, finishOnboarding, fontFamily, fontScale, gatewayDetail, healthCounts, healthIcon, healthTone, history, historyOf, iconFamily, initialOnboarding, interpretCopilot, language, languagePreference, lastCapturedAt, lastDevice, liveAlerts, medium, nativeAvailable, navigationGuide, now, onboardingComplete, onboardingOpen, onboardingRequired, openConnection, overviewOpening, query, readings, reopenOnboarding, scanPresentation, scannerEnabled, selectDemoScenario, services, servicesOpen, setActiveTab, setAiQuestion, setAppearanceOpen, setCategory, setConnectionOpen, setCopilotSession, setDemoCatalogTab, setFontFamily, setFontScale, setIconFamily, setMedium, setOnboardingOpen, setQuery, setServicesOpen, setTheme, signals, startCopilot, startSelectedDemo, state, status, theme, toggleFavorite, valueOf, vehicle };
 }

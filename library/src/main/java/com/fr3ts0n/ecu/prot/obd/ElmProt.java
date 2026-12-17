@@ -70,6 +70,33 @@ public class ElmProt
 	 * remember last command which was sent
 	 */
 	private char[] lastCommand;
+    private static final String LAB_DTC_MARKER="LOTOTI_LAB_DTC:";
+    private String labDtcMarker="";
+    private long labDtcGeneration,labDtcUntil;
+    private boolean labDtcLastSent;
+    public synchronized boolean requestLabFaultCodesOnce(int svc,long generation){
+        if(runDemo||service!=OBD_SVC_DATA||status!=STAT.CONNECTED||generation!=pollGeneration()
+            ||identity.busy()||peugeot.busy()||audi.busy()||audiFault.busy()||enhancedRestoreBlocked
+            ||!labDtcMarker.isEmpty()||labDtcLastSent)return false;
+        if(svc!=OBD_SVC_READ_CODES&&svc!=OBD_SVC_PENDINGCODES&&svc!=OBD_SVC_PERMACODES)return false;
+        labDtcMarker=LAB_DTC_MARKER+svc+":"+java.util.UUID.randomUUID();
+        labDtcGeneration=generation;labDtcUntil=System.nanoTime()/1000000L+2000L;
+        cmdQueue.add(labDtcMarker);return true;
+    }
+    public synchronized void cancelLabFaultCodes(){
+        if(!labDtcMarker.isEmpty())cmdQueue.remove(labDtcMarker);
+        labDtcMarker="";
+        // A request already transmitted cannot be retracted; retry remains suppressed.
+    }
+    private synchronized boolean sendQueuedLabDtc(String marker){
+        if(!marker.equals(labDtcMarker))return false;
+        labDtcMarker="";
+        if(runDemo||service!=OBD_SVC_DATA||status!=STAT.CONNECTED||pollGeneration()!=labDtcGeneration
+            ||System.nanoTime()/1000000L>labDtcUntil||identity.busy()||peugeot.busy()||audi.busy()||audiFault.busy()||enhancedRestoreBlocked)return false;
+        int svc=Integer.parseInt(marker.substring(LAB_DTC_MARKER.length()).split(":",2)[0]);
+        tCodes.clear();sendTelegram(createTelegram(emptyBuffer,svc,0));labDtcLastSent=true;return true;
+    }
+
 	
 	/**
 	 * preferred ELM protocol to be selected
@@ -468,17 +495,48 @@ public class ElmProt
 	 *
 	 * @param ecuAddress ECU address to be filtered / 0 = clear address filter
 	 */
-	public void setEcuAddress(int ecuAddress)
-	{
-		log.info(String.format("Set ECU address: 0x%x", ecuAddress));
-		selectedEcuAddress = ecuAddress;
-		// ensure headers are off
-		pushCommand(CMD.SETHEADER, 0);
-		// set/clear RX filter
-		pushCommand((selectedEcuAddress != 0) ? CMD.SETCANRXFLT : CMD.CLRCANRXFLT,
-			selectedEcuAddress);
-	}
-	
+    private int pendingEcuAddress=-1;
+    private int filterTarget;
+    private boolean filterRejected;
+    private int filterStep; // 0 idle, 1 filter ACK, 2 header ACK
+
+    public synchronized void setEcuAddress(int ecuAddress)
+    {
+        if(runDemo || filterRejected || ecuAddress<0 || (ecuAddress!=0 && !ecuAddresses.contains(ecuAddress)))return;
+        if(ecuAddress==selectedEcuAddress && filterStep==0 && pendingEcuAddress<0)return;
+        pendingEcuAddress=ecuAddress;
+    }
+
+    private boolean beginEcuFilter(){
+        if(pendingEcuAddress<0)return false;
+        filterTarget=pendingEcuAddress;pendingEcuAddress=-1;
+        String cmd=createCommand(filterTarget==0?CMD.CLRCANRXFLT:CMD.SETCANRXFLT,filterTarget);
+        if(cmd==null || !CMD.SETHEADER.isEnabled())return false;
+        filterStep=1;lastRxMsg="";sendTelegram(cmd.toCharArray());return true;
+    }
+
+    private boolean finishEcuFilter(){
+        if(filterStep==0)return false;
+        if(!"OK".equalsIgnoreCase(lastRxMsg)){
+            // Adapter rejected the filter or header command: reset transport, never claim a filter.
+            filterRejected=true;filterStep=0;pendingEcuAddress=-1;selectedEcuAddress=0;
+            resetPollDemand();liveLimit.invalidate();cmdQueue.clear();
+            responsePending=false;charsExpected=0;
+            setStatus(STAT.INITIALIZING);sendTelegram("ATWS".toCharArray());return true;
+        }
+        if(filterStep==1){
+            filterStep=2;lastRxMsg="";sendCommand(CMD.SETHEADER,0);return true;
+        }
+        filterStep=0;selectedEcuAddress=filterTarget;resetPollDemand();liveLimit.invalidate();
+        // Drop queued pre-filter discovery continuations, not unrelated diagnostic requests.
+        cmdQueue.removeIf(c->c.matches("(?i)01(00|20|40|60|80|A0|C0|E0)"));
+        if(service==OBD_SVC_DATA){
+            log.info(String.format(java.util.Locale.ROOT,"LOTOTI_ECU_FILTER_ACK 0x%X rediscover",selectedEcuAddress));
+            sendTelegram("0100".toCharArray());return true;
+        }
+        return false;
+    }
+
 	/**
 	 * disable a set of ELM commands ELM commands from preference
 	 *
@@ -542,17 +600,68 @@ public class ElmProt
 		if (cmd != null) { cmdQueue.add(cmd); }
 	}
 	
-	private volatile long fieldTraceTxNanos;
+	private final VehicleIdentitySession identity = new VehicleIdentitySession();
+    public VehicleIdentitySession vehicleIdentity() { return identity; }
+    private boolean identityOwnSend;
+    private void sendIdentity(String command) { identityOwnSend=true; try { sendTelegram(command.toCharArray()); } finally { identityOwnSend=false; } }
+    // A functional Mode 01 discovery request can receive several ECU bitmaps.
+    // Combine only replies to this request, then submit one bitmap at the ELM prompt.
+    private long discoveryMask;
+    private boolean discoveryMaskSeen;
+    static long mergeDiscoveryMask(long previous, int pid, String line) {
+        String prefix=String.format(java.util.Locale.ROOT,"41%02X",pid);
+        if(line==null || !line.matches("(?i)"+prefix+"[0-9a-f]{8}([0-9a-f]{2})*")) return previous;
+        return previous | Long.parseLong(line.substring(4,12),16);
+    }
+    private final LiveResponseLimit liveLimit=new LiveResponseLimit();
+    private String traceWire="", traceContext="";
+    private final StringBuilder traceLines=new StringBuilder();
+    private long traceStart, traceSeq, traceSession=System.currentTimeMillis();
+    private int tracePositive, traceOther;
+    private void finishTrace(String outcome){
+        if(traceWire.isEmpty())return;
+        String row=System.currentTimeMillis()+"\t"+traceSession+"\t"+traceSeq+"\t"+(System.nanoTime()-traceStart)/1000L
+            +"\t"+traceContext+"\t"+DiagnosticTrace.escape(traceWire)+"\t"+outcome+"\t"+DiagnosticTrace.escape(traceLines.toString());
+        DiagnosticTrace.event(row);
+        traceWire="";
+    }
+    public synchronized void closeDiagnosticTrace(){cancelLabFaultCodes();finishTrace("disconnected");liveLimit.reset();resetPollDemand();audiFault.reset();}
+    private volatile long fieldTraceTxNanos;
 	private volatile String fieldTraceCommand = "";
 
 	@Override
-	public void sendTelegram(char[] buffer)
-	{
+	public synchronized void sendTelegram(char[] buffer)
+    {
+        if (identity.busy() && !identityOwnSend) { cmdQueue.add(new String(buffer)); return; }
+        if (peugeot.busy() && !peugeotOwnSend) { cmdQueue.add(new String(buffer)); return; }
+        if (audi.busy() && !audiOwnSend) { cmdQueue.add(new String(buffer)); return; }
+        if (audiFault.busy() && !audiFaultOwnSend) { cmdQueue.add(new String(buffer)); return; }
+        if (!runDemo) {
+            finishTrace("superseded");
+            String plain=new String(buffer).replaceAll("\\s+","").toUpperCase(java.util.Locale.ROOT);
+            if(!audiFaultOwnSend){
+                if(plain.matches("ATAT[012]"))faultBaselineTiming=plain;
+                if(plain.matches("ATST[0-9A-F]{2}"))faultBaselineTimeout=plain;
+                if(plain.matches("AT(?:Z|WS|D)")){faultBaselineTiming="ATAT1";faultBaselineTimeout="ATST32";}
+            }
+            boolean eligible=status==STAT.CONNECTED && service==OBD_SVC_DATA && customInitCommands.isEmpty()
+                && !identity.busy() && !audi.busy() && !peugeot.busy() && !audiFault.busy() && !enhancedRestoreBlocked
+                && liveLimit.safeTopology(ecuAddresses,selectedEcuAddress);
+            String wire=liveLimit.command(plain,eligible);
+            if(!wire.equals(plain))buffer=wire.toCharArray();
+            if(plain.matches("AT(?:Z|WS|D|SP.*)"))liveLimit.invalidate();
+            traceWire=new String(buffer);traceStart=System.nanoTime();traceSeq++;
+            traceContext=audiFault.busy()?"audi_fault":identity.busy()?"identity":audi.busy()?"audi":peugeot.busy()?"peugeot":status.name();
+            traceLines.setLength(0);tracePositive=traceOther=0;
+            GuidedCapture.event("TX",traceWire);
+        }
 		log.fine(this.toString() + " TX:'" + String.valueOf(buffer) + "'");
+        labDtcLastSent=false;
 		lastCommand = buffer;
 		String fieldCommand = new String(buffer).replaceAll("\\s+", "");
 		fieldTraceCommand = fieldCommand.matches("(?i)01[0-9a-f]{2}([0-9a-f]{1,2})?") ? fieldCommand : "";
-		fieldTraceTxNanos = System.nanoTime();
+		discoveryMask=0L; discoveryMaskSeen=false;
+        fieldTraceTxNanos = System.nanoTime();
 		if (!fieldTraceCommand.isEmpty()) log.info("FIELD_OBD TX " + fieldTraceCommand);
 		super.sendTelegram(buffer);
 	}
@@ -588,8 +697,10 @@ public class ElmProt
 	/**
 	 * reset ELM adapter
 	 */
-	public void reset()
-	{
+	public synchronized void reset()
+    {
+        finishTrace("reset");liveLimit.reset();resetPollDemand();traceSession=System.currentTimeMillis();traceSeq=0;
+        identity.reset(); peugeot.reset(); audi.reset(); audiFault.reset(); filterRejected=false;pendingEcuAddress=-1;filterStep=0;selectedEcuAddress=0;enhancedRestoreBlocked=false; deferredService = -1;
 		// reset all learned protocol data
 		super.reset();
 		// either RESET or INFO command needs to be enabled
@@ -606,12 +717,14 @@ public class ElmProt
 	private void queryEcus()
 	{
 		// set status to ECU detection
-		setStatus(STAT.ECU_DETECT);
+		identity.reset(); audi.reset(); audiFault.reset();liveNoData.reset();
+        setStatus(STAT.ECU_DETECT);
 		
 		// clear all identified ECU addresses
 		ecuAddresses.clear();
+        liveLimit.reset();
 		// clear selected ECU
-		selectedEcuAddress = 0;
+		selectedEcuAddress = 0;pendingEcuAddress=-1;filterStep=0;
 		// remember to disable headers again
 		pushCommand(CMD.SETHEADER, 0);
 		// request PIDs (from all devices)
@@ -650,6 +763,93 @@ public class ElmProt
 	 * multiline response is pending, for responses w/o a length info
 	 */
 	private boolean responsePending = false;
+    private final AudiReadSession audi = new AudiReadSession();
+    public AudiReadSession audiProfile() { return audi; }
+    private boolean audiOwnSend;
+    private final AudiFaultSession audiFault = new AudiFaultSession();
+    public AudiFaultSession audiFaultSession(){return audiFault;}
+    private boolean audiFaultOwnSend;
+    private String faultBaselineTiming="ATAT1", faultBaselineTimeout="ATST32";
+    private void sendAudiFault(String cmd){audiFaultOwnSend=true;try{sendTelegram(cmd.toCharArray());}finally{audiFaultOwnSend=false;}}
+    public synchronized boolean supportsAudiFaultScan(){
+        return !runDemo && !enhancedRestoreBlocked && service==OBD_SVC_DATA
+          && customInitCommands.isEmpty() && "identified".equals(identity.state())
+          && "calibration_matched".equals(VehicleIdentitySession.matchPowertrain(identity.vin(),identity.modules()).get("profile_match_status"));
+    }
+    public synchronized boolean requestAudiFaultScan(){return supportsAudiFaultScan()&&audiFault.request();}
+    private boolean tryAudiFault(){
+        if(!audiFault.requested()||!supportsAudiFaultScan()||status!=STAT.CONNECTED||!ElmCanRestore.supportedBaseline(selectedEcuAddress)
+           ||!String.valueOf(lastCommand).matches("(?i)01[0-9a-f]{2}([0-9a-f]{1,2})?")||!lastRxMsg.matches("(?i)41[0-9a-f]+"))return false;
+        String cmd=audiFault.begin(System.currentTimeMillis(),selectedEcuAddress,faultBaselineTiming,faultBaselineTimeout);
+        if(cmd==null)return false;sendAudiFault(cmd);return true;
+    }
+    /** Native selection gates remain authoritative; only previously responding rail sensors. */
+    public synchronized String enhancedRailProfile(){
+        // A missing unrelated Mode01 PID is not a transport disconnect.
+        if(runDemo||enhancedRestoreBlocked||service!=OBD_SVC_DATA||(status!=STAT.CONNECTED&&status!=STAT.NODATA)
+           ||!customInitCommands.isEmpty()||!ElmCanRestore.supportedBaseline(selectedEcuAddress)
+           ||!ecuAddresses.contains(0x7E8)||"recording".equals(GuidedCapture.status()))return "";
+        if("identified".equals(identity.state())&&"calibration_matched".equals(VehicleIdentitySession.matchPowertrain(identity.vin(),identity.modules()).get("profile_match_status"))
+           &&audi.aiSensorKeys().size()==2)return "audi_q3_cuwa";
+        if(VehicleIdentitySession.matchesPeugeotFieldCalibration(identity.vin(),identity.modules())&&peugeot.aiSensorKeys().size()==2)return "peugeot_208_edc17c10_br2";
+        return "";
+    }
+    public synchronized String grantEnhancedRail(String profile,long duration){
+        if(!profile.equals(enhancedRailProfile())||audi.busy()||peugeot.busy()||audiFault.requested()||audiFault.busy())return null;
+        if(profile.equals("audi_q3_cuwa"))return audi.grantEnhanced(audi.aiSensorKeys().values(),duration);
+        if(profile.equals("peugeot_208_edc17c10_br2"))return peugeot.grantEnhanced(peugeot.aiSensorKeys().values(),duration);
+        return null;
+    }
+    public synchronized boolean enhancedRailActive(String profile,String token){
+        return profile.equals(enhancedRailProfile())&&(profile.equals("audi_q3_cuwa")?audi.enhancedActive(token):peugeot.enhancedActive(token));
+    }
+    public synchronized void releaseEnhancedRail(String profile,String token){
+        if(profile.equals("audi_q3_cuwa"))audi.releaseEnhanced(token);
+        else if(profile.equals("peugeot_208_edc17c10_br2"))peugeot.releaseEnhanced(token);
+    }
+    @Override public synchronized void resetPollDemand(){
+        super.resetPollDemand();
+        if(audi!=null)audi.clearEnhanced();
+        if(peugeot!=null)peugeot.clearEnhanced();
+    }
+    private boolean enhancedRestoreBlocked;
+    private void sendAudi(String cmd) { audiOwnSend=true;try{sendTelegram(cmd.toCharArray());}finally{audiOwnSend=false;} }
+    public synchronized void pauseAudiProfile(boolean paused) { audi.setPaused(paused); }
+    private boolean tryAudi() {
+        if(runDemo || enhancedRestoreBlocked || audi.paused() || !"identified".equals(identity.state()) || service!=OBD_SVC_DATA || status!=STAT.CONNECTED
+                || !ElmCanRestore.supportedBaseline(selectedEcuAddress) || !customInitCommands.isEmpty() || !ecuAddresses.contains(0x7E8)
+                || !String.valueOf(lastCommand).matches("(?i)01[0-9a-f]{2}([0-9a-f]{1,2})?") || !lastRxMsg.matches("(?i)41[0-9a-f]+"))return false;
+        java.util.Map<String,String> match=VehicleIdentitySession.matchPowertrain(identity.vin(),identity.modules());
+        String cmd=audi.begin(System.currentTimeMillis(),"calibration_matched".equals(match.get("profile_match_status")),
+            "DQ500 DSG".equals(match.get("transmission"))&&ecuAddresses.contains(0x7E9),selectedEcuAddress);
+        if(cmd==null)return false;sendAudi(cmd);return true;
+    }
+    private final PeugeotReadSession peugeot = new PeugeotReadSession();
+    public PeugeotReadSession peugeotProfile() { return peugeot; }
+    private boolean peugeotOwnSend;
+    private int deferredService = -1;
+    private boolean deferredClear;
+    private void sendPeugeot(String cmd) {
+        peugeotOwnSend = true;
+        try { sendTelegram(cmd.toCharArray()); }
+        finally { peugeotOwnSend = false; }
+    }
+    public synchronized void enablePeugeotProfile(boolean enabled) {
+        if (!runDemo) {
+            // UI requires explicit ECU-model confirmation. Missing VIN must not make the candidate unreachable.
+            peugeot.enable(enabled && PeugeotReadSession.permitsConfirmedCandidate(identity.vin()), VehicleIdentitySession.matchesPeugeotFieldCalibration(identity.vin(),identity.modules()));
+            log.info("PSA_PROFILE requested="+enabled+" state="+peugeot.state());
+        }
+    }
+    private boolean tryPeugeot() {
+        if (runDemo || enhancedRestoreBlocked || service != OBD_SVC_DATA || status != STAT.CONNECTED
+                || !ElmCanRestore.supportedBaseline(selectedEcuAddress) || !customInitCommands.isEmpty()
+                || !ecuAddresses.contains(0x7E8) || !String.valueOf(lastCommand).matches("(?i)01[0-9a-f]{2}([0-9a-f]{1,2})?")
+                || !lastRxMsg.matches("(?i)41[0-9a-f]+")) return false;
+        String cmd = peugeot.begin(System.currentTimeMillis(),selectedEcuAddress);
+        if (cmd == null) return false;
+        sendPeugeot(cmd); return true;
+    }
 	
 	/**
 	 * handle incoming protocol telegram
@@ -662,9 +862,48 @@ public class ElmProt
 	{
 		int result = 0;
 		String bufferStr = new String(buffer);
+        if (!runDemo) {
+            GuidedCapture.event("RX",bufferStr);
+            if(!traceWire.isEmpty()){
+                if(traceLines.length()<4096)traceLines.append(bufferStr.substring(0,Math.min(bufferStr.length(),4096-traceLines.length()))).append('\n');
+                if(status==STAT.ECU_DETECT && traceWire.equals("0100"))liveLimit.discovery(bufferStr);
+                if(bufferStr.equals(">")){
+                    String wire=traceWire;
+                    boolean live=traceContext.equals("CONNECTED")&&LiveResponseLimit.isCandidate(wire);
+                    boolean retry=live&&liveLimit.observe(wire,tracePositive,traceOther);
+                    String raw=traceLines.toString().toUpperCase(java.util.Locale.ROOT);
+                    boolean transportError=raw.matches("(?s).*(CANERROR|CAN ERROR|BUSERROR|BUS ERROR|UNABLE|BUFFERFULL|BUFFER FULL|DATAERROR|DATA ERROR|STOPPED|BUSBUSY|BUS BUSY|ERROR).*");
+                    String outcome=transportError?"transport_error":raw.contains("NO DATA")||raw.contains("NODATA")?"no_data":raw.contains("?")?"rejected":
+                        raw.matches("(?s).*(^|\n)(?:[0-9A-F]{3}[0-9A-F]{2})?(?:41|49|43|47|4A|62)[0-9A-F]*\n.*")?"positive":
+                        raw.matches("(?s).*(^|\n)(?:[0-9A-F]{3}[0-9A-F]{2})?7F[0-9A-F]*\n.*")?"negative":
+                        raw.contains("OK\n")?"ok":"prompt";
+                    finishTrace(retry&&!transportError?"fallback":outcome);
+                    if(retry){
+                        lastCommand=wire.substring(0,4).toCharArray();
+                        if(!transportError){responsePending=false;charsExpected=0;lastRxMsg="OK";sendTelegram(lastCommand);return 0;}
+                    }
+                }else if(!bufferStr.isEmpty()&&!bufferStr.equalsIgnoreCase(traceWire)){
+                    if(LiveResponseLimit.positive(traceWire,bufferStr))tracePositive++;else traceOther++;
+                }
+            }
+        }
+        if (identity.busy()) {
+            if (getResponseId(bufferStr) == RSP_ID.PROMPT) {
+                String next=identity.prompt();
+                log.info("IDENTITY_MODE09 state="+identity.state()+" next="+(next==null?"complete":next));
+                if(next!=null){ if("ATWS".equals(next)){cmdQueue.clear();responsePending=false;charsExpected=0;} sendIdentity(next); return 0; }
+                if (!runDemo && ("partial".equals(identity.state()) || "identified".equals(identity.state()))
+                    && VehicleIdentitySession.matchesPeugeotFieldCalibration(identity.vin(),identity.modules())) {
+                    peugeot.enable(true,true);
+                    log.info("PSA_PROFILE auto_enabled exact field calibration");
+                }
+                responsePending=false; charsExpected=0; lastRxMsg="OK";
+                if(deferredService>=0){int requested=deferredService;boolean clear=deferredClear;deferredService=-1;setStatus(STAT.ECU_DETECTED);if(requested!=service){setService(requested,clear);return 0;}}
+            } else {identity.line(bufferStr);return 0;}
+        }
 		String traced = fieldTraceCommand;
 		if (!traced.isEmpty())
-		    log.info("FIELD_OBD RX cmd=" + traced + " elapsed_ms="
+		    log.fine("FIELD_OBD RX cmd=" + traced + " elapsed_ms="
 		        + (System.nanoTime() - fieldTraceTxNanos) / 1000000L
 		        + " data=" + bufferStr.replace("\r", "\\r").replace("\n", "\\n"));
 
@@ -687,7 +926,61 @@ public class ElmProt
 		// log message reception as answer to last TX message
 		log.fine("ELM rx:'" + bufferStr + "' (" + lastTxMsg + ")");
 		
-		// handle response
+        if (audiFault.busy()) {
+            if (getResponseId(bufferStr)==RSP_ID.PROMPT) {
+                String next=audiFault.prompt();
+                if(next!=null){if("ATWS".equals(next)){enhancedRestoreBlocked=true;cmdQueue.clear();responsePending=false;charsExpected=0;}sendAudiFault(next);return 0;}
+                responsePending=false;charsExpected=0;lastRxMsg="OK";
+                if(deferredService>=0){int requested=deferredService;boolean clear=deferredClear;deferredService=-1;if(requested!=service){setService(requested,clear);return 0;}}
+            }else{audiFault.line(bufferStr);return 0;}
+        }
+        if (audi.busy()) {
+            if (getResponseId(bufferStr)==RSP_ID.PROMPT) {
+                String next=audi.prompt(System.currentTimeMillis());
+                if(next!=null){if("ATWS".equals(next)){enhancedRestoreBlocked=true;cmdQueue.clear();responsePending=false;charsExpected=0;}sendAudi(next);return 0;}
+                responsePending=false;charsExpected=0;lastRxMsg="OK";
+                if(deferredService>=0){int requested=deferredService;boolean clear=deferredClear;deferredService=-1;if(requested!=service){setService(requested,clear);return 0;}}
+            }else{audi.line(bufferStr);return 0;}
+        }
+        if (peugeot.busy()) {
+            if (getResponseId(bufferStr) == RSP_ID.PROMPT) {
+                String next = peugeot.prompt(System.currentTimeMillis());
+                if (next != null) {
+                    if ("ATWS".equals(next)) { enhancedRestoreBlocked=true; responsePending=false; charsExpected=0; cmdQueue.clear(); }
+                    sendPeugeot(next);
+                    return 0;
+                }
+                responsePending=false; charsExpected=0; lastRxMsg="OK";
+                if (deferredService >= 0) {
+                    int requested=deferredService; boolean clear=deferredClear; deferredService=-1;
+                    if(requested!=service) {setService(requested,clear);return 0;}
+                }
+                // fall through to the normal prompt scheduler
+            } else { peugeot.line(bufferStr); return 0; }
+        }
+
+		// Only aggregate actual multi-ECU, headerless Mode 01 discovery.
+        // ECU detection itself still uses the original address parser.
+        if (!runDemo && status != STAT.ECU_DETECT && status != STAT.INITIALIZING
+                && ecuAddresses.size() > 1
+                && service == OBD_SVC_DATA && traced.matches("(?i)01(00|20|40|60|80|A0|C0|E0)")) {
+            int pid=Integer.parseInt(traced.substring(2),16);
+            String prefix=String.format(java.util.Locale.ROOT,"41%02X",pid);
+            if(bufferStr.matches("(?i)"+prefix+"[0-9a-f]{8}([0-9a-f]{2})*")){
+                discoveryMask=mergeDiscoveryMask(discoveryMask,pid,bufferStr);
+                discoveryMaskSeen=true;
+                return 0;
+            }
+            if(getResponseId(bufferStr)==RSP_ID.PROMPT && discoveryMaskSeen){
+                long merged=discoveryMask;
+                discoveryMaskSeen=false;
+                responsePending=false;charsExpected=0;lastRxMsg="OK";
+                setStatus(STAT.CONNECTED);
+                handleDataMessage(String.format(java.util.Locale.ROOT,"41%02X%08X",pid,merged));
+                log.info(String.format(java.util.Locale.ROOT,"PID_DISCOVERY_UNION %02X %08X",pid,merged));
+            }
+        }
+        // handle response
 		switch (getResponseId(bufferStr))
 		{
 			case SEARCH:
@@ -718,7 +1011,7 @@ public class ElmProt
 				// remember this as last received message
 				lastRxMsg = bufferStr;
 				// re-queue last command
-				cmdQueue.add(String.valueOf(lastCommand));
+				if(!labDtcLastSent)cmdQueue.add(String.valueOf(lastCommand));
 				break;
 
 			case MODEL:
@@ -726,8 +1019,18 @@ public class ElmProt
 				break;
 			
 			// received a PROMPT, what was the last response?
-			case PROMPT:
-				// check for last received message
+            case PROMPT:
+                if(finishEcuFilter())break;
+                final String completedCommand=String.valueOf(lastCommand);
+                final int livePid=LiveNoDataPolicy.pid(completedCommand);
+                final boolean normalLive=!runDemo && service==OBD_SVC_DATA && livePid>=0
+                    && customInitCommands.isEmpty() && !enhancedRestoreBlocked
+                    && status!=STAT.INITIALIZING && status!=STAT.ECU_DETECT;
+                final long monoNow=System.nanoTime()/1_000_000L;
+                if(normalLive&&LiveNoDataPolicy.matchingPositive(completedCommand,lastRxMsg))
+                    liveNoData.positive(livePid,monoNow);
+                boolean isolatedNoData=false;
+                // check for last received message
 				switch (getResponseId(lastRxMsg))
 				{
 					case NOCONN:
@@ -741,7 +1044,7 @@ public class ElmProt
 					case FBERROR:
 						setStatus(STAT.DISCONNECTED);
 						// re-queue last command
-						cmdQueue.add(String.valueOf(lastCommand));
+						if(!labDtcLastSent)cmdQueue.add(String.valueOf(lastCommand));
 						// queue setting to preferred protocol
 						pushCommand(CMD.SETPROT, preferredProtocol.ordinal());
 						// Initialize adaptive timing
@@ -766,8 +1069,23 @@ public class ElmProt
 						sendCommand(CMD.WARMSTART, 0);
 						break;
 
-					case NODATA:
-						setStatus(STAT.NODATA);
+                    case NODATA:
+                        if(!runDemo && service==OBD_SVC_DATA && completedCommand.matches("(?i)01(20|40|60|80|A0|C0|E0)") && !supportedLivePids().isEmpty()){
+                            responsePending=false;charsExpected=0;isolatedNoData=true;
+                        }else if(normalLive){
+                            boolean recover=liveNoData.missing(livePid,monoNow);
+                            if(!liveNoData.recent(monoNow))setStatus(STAT.NODATA);
+                            responsePending=false;charsExpected=0;
+                            if(recover){
+                                // Sustained bus silence: retain bounded protocol recovery.
+                                mAdaptiveTiming.adapt(true);
+                                pushCommand(CMD.SETPROT,preferredProtocol.ordinal());
+                            }
+                            isolatedNoData=true;
+                            // Continue through the normal queue/scheduler, never retry
+                            // a missing PID by immediately changing protocol.
+                        }else{
+                        setStatus(STAT.NODATA);
 						// re-queue next data item
 						if (service != OBD_SVC_NONE)
 						{
@@ -780,6 +1098,7 @@ public class ElmProt
 						mAdaptiveTiming.adapt(true);
 						// set to preferred protocol
 						pushCommand(CMD.SETPROT, preferredProtocol.ordinal());
+                        }
 						// NO break here since reaction is only quqeued
 					
 					case MODEL:
@@ -797,6 +1116,14 @@ public class ElmProt
 							result = handleDataMessage(lastRxMsg);
 						}
 						
+                        if(!runDemo && beginEcuFilter())break;
+                        // Discard invalid lab markers without sending any ECU request.
+                        boolean labSent=false;
+                        while(!cmdQueue.isEmpty()&&cmdQueue.lastElement().startsWith(LAB_DTC_MARKER)){
+                            String marker=cmdQueue.lastElement();cmdQueue.remove(marker);
+                            if(sendQueuedLabDtc(marker)){labSent=true;break;}
+                        }
+                        if(labSent)break;
 						// queued commands will be sent first
 						if (cmdQueue.size() > 0)
 						{
@@ -805,10 +1132,15 @@ public class ElmProt
 							// and remove it from list
 							cmdQueue.remove(cmd);
 							// send the command
-							sendTelegram(cmd.toCharArray());
+                            sendTelegram(cmd.toCharArray());
 						}
 						else
 						{
+                            if (!runDemo && status == STAT.ECU_DETECT && customInitCommands.isEmpty()) {
+                                String first=identity.begin(ecuAddresses);
+                                if(first!=null){sendIdentity(first);break;}
+                            }
+                            if (tryAudiFault() || (!audiFault.requested() && (tryAudi() || tryPeugeot()))) break;
 							// all queued commands are sent -> we are done initializing
 							if (status == STAT.INITIALIZING)
 							{
@@ -838,7 +1170,7 @@ public class ElmProt
 									// otherwise the next PID will be requested
 									writeTelegram(emptyBuffer, service, getNextSupportedPid());
 									// reduce OBD timeout towards minimum limit
-									mAdaptiveTiming.adapt(false);
+									if(!isolatedNoData)mAdaptiveTiming.adapt(false);
 								}
 								break;
 								
@@ -1320,7 +1652,10 @@ public class ElmProt
 
 		// Commands are popped from the end of the Vector, so append in reverse
 		// order to request VIN first, then calibration ID, then ECU name.
-		cmdQueue.add(String.valueOf(createTelegram(emptyBuffer, OBD_SVC_VEH_INFO, 0x0A)));
+		// Real CAN sessions perform exclusive discovery before polling; do not inject
+        // headerless duplicate Mode 09 requests into the live queue.
+        if (!"unsupported_transport".equals(identity.state())) return;
+        cmdQueue.add(String.valueOf(createTelegram(emptyBuffer, OBD_SVC_VEH_INFO, 0x0A)));
 		cmdQueue.add(String.valueOf(createTelegram(emptyBuffer, OBD_SVC_VEH_INFO, 0x04)));
 		cmdQueue.add(String.valueOf(createTelegram(emptyBuffer, OBD_SVC_VEH_INFO, 0x02)));
 	}
@@ -1450,8 +1785,13 @@ public class ElmProt
 	 * @param clearLists clear data list for this service
 	 */
 	@Override
-	public void setService(int service, boolean clearLists)
-	{
+	public synchronized void setService(int service, boolean clearLists)
+    {
+        if(service!=this.service)resetPollDemand();
+        if (identity.busy()) { deferredService=service; deferredClear=clearLists; return; }
+        if (audiFault.busy()) { deferredService=service; deferredClear=clearLists; return; }
+        if (audi.busy()) { deferredService=service; deferredClear=clearLists; audi.disable(); return; }
+        if (peugeot.busy()) { deferredService=service; deferredClear=clearLists; peugeot.enable(false); return; }
 		// log the change in service
 		if (service != this.service)
 		{
@@ -1507,6 +1847,7 @@ public class ElmProt
 		this.status = status;
 		if (status != oldStatus)
 		{
+            if(status==STAT.DISCONNECTED||status==STAT.STOPPED||status==STAT.INITIALIZING)resetPollDemand();
 			log.info("Status change: " + oldStatus + "->" + status);
 			// ECUs detected -> send identified ECU addresses
 			if (status == STAT.ECU_DETECTED)

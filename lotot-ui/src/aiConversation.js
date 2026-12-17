@@ -47,3 +47,21 @@ export function persistChat(storage, messages, enabled, now = Date.now()) {
 export function clearSavedChat(storage) {
   try { storage?.removeItem(CHAT_KEY); } catch { /* WebView storage can be unavailable. */ }
 }
+
+const ARCHIVE_KEY = 'lototi-local-threads-v1';
+export function cleanThreads(list, now=Date.now()){
+  return (Array.isArray(list)?list:[]).slice(0,12)
+    .map(messages=>sanitizeChatMessages(messages,now)).filter(messages=>messages.length);
+}
+export function readThreads(storage){
+  try {return shouldSaveChat(storage)?cleanThreads(JSON.parse(storage.getItem(ARCHIVE_KEY))):[];}
+  catch {return [];}
+}
+export function saveThreads(storage,list,enabled){
+  try {
+    const clean=enabled?cleanThreads(list):[];
+    if(clean.length) storage.setItem(ARCHIVE_KEY,JSON.stringify(clean));
+    else storage.removeItem(ARCHIVE_KEY);
+    return true;
+  } catch {return false;}
+}

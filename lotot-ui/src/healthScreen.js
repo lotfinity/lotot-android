@@ -15,3 +15,15 @@ export function googleFaultSearchUrl(code, vehicle = {}) {
   const terms = [normalized, clean(vehicle.manufacturer), clean(vehicle.model), 'OBD2 fault code'].filter(Boolean);
   return 'https://www.google.com/search?q=' + encodeURIComponent(terms.join(' '));
 }
+
+// Stored module faults and live threshold alerts are independent evidence.
+export function faultSummary(diagnostics = {}, dtcs = [], assessable = false, alerts = 0) {
+  const services = Array.isArray(diagnostics?.scan_services) ? diagnostics.scan_services : [];
+  const modules = services.filter(s=>s.scope==='module');
+  const generic = services.filter(s=>s.scope!=='module');
+  const completed = ['ready','incomplete'].includes(diagnostics?.scan_status);
+  const stored = new Set(dtcs.filter(d=>d?.code).map(d=>(d.module||'OBD')+':'+String(d.code).toUpperCase())).size;
+  const reported = Number(diagnostics?.reported_dtc_count)||0;
+  const attention = stored>0 || reported>0 || Number(diagnostics?.mil)>0 || alerts>0 || modules.some(m=>m.received===true&&Number(m.count)>0);
+  return {modules,generic,completed,stored:completed||stored?stored:null,responded:modules.filter(m=>m.received===true).length,attention:assessable&&attention};
+}

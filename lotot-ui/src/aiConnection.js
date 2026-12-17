@@ -7,3 +7,8 @@ export function aiConnectionState(state = {}, now = Date.now()) {
   if (state.available && state.connected && state.availability === 'available') return 'available';
   return state.connected ? 'unavailable' : 'offline';
 }
+
+const failureReasons=new Set(['network_timeout','network_unreachable','secure_connection','authorization','request_conflict','busy','service_unavailable','request_rejected','response_timeout','invalid_response']);
+export function aiFailureKey(state={}) {
+  return 'ai.failure.'+(failureReasons.has(state.failure_reason)?state.failure_reason:state.connected?'service_unavailable':'network_unreachable');
+}

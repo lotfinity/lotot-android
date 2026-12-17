@@ -223,6 +223,7 @@ class FileHelper
 	@SuppressWarnings("UnusedReturnValue")
 	private synchronized int loadData(final Uri uri)
 	{
+        if (!BuildConfig.LOTOTI_DEVELOPMENT_OTA || uri == null) return 0;
 		int numBytesLoaded = 0;
 		String msg;
 		InputStream inStr;

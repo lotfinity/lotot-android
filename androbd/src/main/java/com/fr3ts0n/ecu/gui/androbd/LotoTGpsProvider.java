@@ -29,6 +29,9 @@ final class LotoTGpsProvider implements LocationListener
     private String status = "disabled";
     private String error;
     private long lastUpdateAt;
+    private long lastElapsed;
+    private JSONObject latestFix;
+    private boolean lastMock;
 
     LotoTGpsProvider(Context context, LotoTBuiltinSignalStore store, Listener listener)
     {
@@ -99,15 +102,15 @@ final class LotoTGpsProvider implements LocationListener
         registered = requested;
         status = requested ? "waiting" : "unavailable";
         error = requested ? null : "Aucun fournisseur de localisation disponible";
-        Location last = null;
-        try { last = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER); }
-        catch (RuntimeException ignored) { }
-        if (last == null)
-        {
-            try { last = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER); }
-            catch (RuntimeException ignored) { }
+        // Select the newest valid provider fix, not GPS unconditionally.
+        for (String provider : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, "fused"}) {
+            try {
+                if ("fused".equals(provider)) locationManager.requestLocationUpdates(provider,1000L,0f,this);
+                Location last=locationManager.getLastKnownLocation(provider);
+                if(last!=null)onLocationChanged(last);
+            } catch(RuntimeException ignored) {}
         }
-        if (last != null) onLocationChanged(last); else notifyState();
+        notifyState();
     }
 
     void stop()
@@ -115,6 +118,7 @@ final class LotoTGpsProvider implements LocationListener
         stopUpdates();
         status = "disabled";
         store.clearSource("gps");
+        latestFix=null;lastElapsed=0;lastUpdateAt=0;lastMock=false;
         error = null;
         notifyState();
     }
@@ -132,13 +136,19 @@ final class LotoTGpsProvider implements LocationListener
     @Override
     public void onLocationChanged(Location location)
     {
-        if (!enabled || location == null) return;
+        if (!enabled || !hasPermission() || location == null) return;
+        boolean mock=location.isFromMockProvider();
+        if(mock&&!BuildConfig.DEBUG)return;
+        if(!Double.isFinite(location.getLatitude())||!Double.isFinite(location.getLongitude())||Math.abs(location.getLatitude())>90||Math.abs(location.getLongitude())>180)return;
         long now = System.currentTimeMillis();
         // A last-known fix may be hours old. Preserve its age across wall-clock changes.
         long ageMs = Math.max(0L, (android.os.SystemClock.elapsedRealtimeNanos()
                 - location.getElapsedRealtimeNanos()) / 1_000_000L);
-        if (ageMs > 30_000L) { status = "waiting"; notifyState(); return; }
-        long observedAt = Math.min(now, location.getTime());
+        if (ageMs > 30_000L) return;
+        long elapsed=location.getElapsedRealtimeNanos();
+        if(elapsed<lastElapsed)return;
+        if(BuildConfig.DEBUG&&lastMock&&!mock&&elapsed-lastElapsed<30_000_000_000L)return;
+        long observedAt = now-ageMs;
         Double accuracy = location.hasAccuracy() ? (double) location.getAccuracy() : null;
         store.clearSource("gps");
         store.update("GPS_LATITUDE", location.getLatitude(), observedAt, accuracy);
@@ -146,7 +156,8 @@ final class LotoTGpsProvider implements LocationListener
         if (location.hasAltitude()) store.update("GPS_ALTITUDE", location.getAltitude(), observedAt, accuracy);
         if (location.hasBearing()) store.update("GPS_BEARING", location.getBearing(), observedAt, accuracy);
         if (location.hasSpeed()) store.update("GPS_SPEED", location.getSpeed() * 3.6d, observedAt, accuracy);
-        lastUpdateAt = observedAt;
+        lastUpdateAt = observedAt;lastElapsed=elapsed;lastMock=mock;
+        try{latestFix=new JSONObject().put("latitude",location.getLatitude()).put("longitude",location.getLongitude()).put("observedAt",observedAt).put("accuracyM",accuracy==null?JSONObject.NULL:accuracy).put("mock",mock).put("provider",location.getProvider());}catch(org.json.JSONException ignored){latestFix=null;}
         status = "active";
         error = null;
         notifyState();
@@ -162,7 +173,9 @@ final class LotoTGpsProvider implements LocationListener
         state.put("enabled", enabled);
         state.put("available", locationManager != null);
         state.put("permission_granted", hasPermission());
-        state.put("status", status);
+        boolean fresh=enabled&&hasPermission()&&latestFix!=null&&System.currentTimeMillis()-lastUpdateAt>=0&&System.currentTimeMillis()-lastUpdateAt<=30000;
+        state.put("status", "active".equals(status)&&!fresh?"waiting":status);
+        state.put("fix",fresh?latestFix:JSONObject.NULL);
         state.put("last_update", lastUpdateAt);
         state.put("error", error == null ? JSONObject.NULL : error);
         return state;

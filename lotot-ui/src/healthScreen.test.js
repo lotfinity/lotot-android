@@ -17,3 +17,14 @@ test('Rejects unrelated or malicious search codes', () => {
   assert.equal(googleFaultSearchUrl('P2562?search=elsewhere'),null);
   assert.equal(googleFaultSearchUrl(''),null);
 });
+
+import {faultSummary} from './healthScreen.js';
+test('partial Audi scan keeps ABS fault separate from zero generic count and live alerts',()=>{
+ const d={scan_status:'incomplete',reported_dtc_count:0,mil:0,scan_services:[{scope:'module',module:'ABS / ESP',received:true,count:1},{scope:'module',module:'Engine',received:true,count:0},{status:'permanent',received:false}]};
+ const s=faultSummary(d,[{module:'ABS / ESP',code:'0002FB'},{module:'ABS / ESP',code:'0002FB'}],true,0);
+ assert.equal(s.stored,1);assert.equal(s.responded,2);assert.equal(s.attention,true);assert.equal(s.generic[0].received,false);
+});
+test('unscanned does not mean zero stored faults; unavailable modules not counted as responding',()=>{
+ const s=faultSummary({scan_status:'idle',scan_services:[{scope:'module',received:false,count:0}]},[],true,0);
+ assert.equal(s.stored,null);assert.equal(s.responded,0);assert.equal(s.attention,false);
+});

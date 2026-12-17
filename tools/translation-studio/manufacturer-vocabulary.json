@@ -1,0 +1,972 @@
+[
+  {
+    "id": "audi.dpf_soot_measured",
+    "signal": "signal.dpf_soot_measured",
+    "en": "DPF soot measured",
+    "fr": "Masse de suie mesurée dans le FAP",
+    "ar-DZ": "كتلة السخام المقاسة في فلتر الجسيمات (FAP)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.dpf_soot_calculated",
+    "signal": "signal.dpf_soot_calculated",
+    "en": "DPF soot calculated",
+    "fr": "Masse de suie calculée dans le FAP",
+    "ar-DZ": "كتلة السخام المحسوبة في فلتر الجسيمات (FAP)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.dpf_ash_volume",
+    "signal": "signal.dpf_ash_volume",
+    "en": "DPF oil ash volume",
+    "fr": "Volume de cendres d’huile dans le FAP",
+    "ar-DZ": "حجم رماد الزيت في فلتر الجسيمات (FAP)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "L",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.dpf_regen_distance",
+    "signal": "signal.dpf_regen_distance",
+    "en": "Distance since regeneration",
+    "fr": "Distance depuis la dernière régénération du FAP",
+    "ar-DZ": "المسافة منذ آخر تجديد لفلتر الجسيمات (FAP)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "km",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.dpf_inlet_temp",
+    "signal": "signal.dpf_inlet_temp",
+    "en": "DPF inlet temperature",
+    "fr": "Température en entrée du FAP",
+    "ar-DZ": "حرارة مدخل فلتر الجسيمات (FAP)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.dpf_outlet_temp",
+    "signal": "signal.dpf_outlet_temp",
+    "en": "DPF outlet temperature",
+    "fr": "Température en sortie du FAP",
+    "ar-DZ": "حرارة مخرج فلتر الجسيمات (FAP)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.dpf_ash_residue",
+    "signal": "signal.dpf_ash_residue",
+    "en": "DPF oil ash residue",
+    "fr": "Résidus de cendres d’huile dans le FAP",
+    "ar-DZ": "بقايا رماد الزيت في فلتر الجسيمات (FAP)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.dpf_fuel_since_regen",
+    "signal": "signal.dpf_fuel_since_regen",
+    "en": "Fuel since DPF regeneration",
+    "fr": "Carburant consommé depuis la dernière régénération du FAP",
+    "ar-DZ": "الوقود المستهلك منذ آخر تجديد لفلتر الجسيمات (FAP)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "L",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.boost_absolute",
+    "signal": "signal.boost_absolute",
+    "en": "Boost pressure absolute",
+    "fr": "Pression absolue de suralimentation",
+    "ar-DZ": "الضغط المطلق للشحن التوربيني",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "bar",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.boost_requested",
+    "signal": "signal.boost_requested",
+    "en": "Boost pressure requested",
+    "fr": "Consigne de pression de suralimentation",
+    "ar-DZ": "ضغط الشحن التوربيني المطلوب",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.rail_pressure_requested",
+    "signal": "signal.rail_pressure_requested",
+    "en": "Requested rail pressure",
+    "fr": "Consigne de pression de la rampe d’injection",
+    "ar-DZ": "ضغط سكة الحقن المطلوب",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.regen_status",
+    "signal": "signal.regen_status",
+    "en": "Service regeneration status (raw)",
+    "fr": "État de la régénération de service (valeur brute)",
+    "ar-DZ": "حالة التجديد في وضع الصيانة (قيمة خام)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.egr_duty",
+    "signal": "signal.egr_duty",
+    "en": "EGR valve duty",
+    "fr": "Rapport cyclique de commande de la vanne EGR",
+    "ar-DZ": "نسبة دورة تشغيل صمام EGR",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "%",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.oil_temperature",
+    "signal": "signal.oil_temperature",
+    "en": "Engine oil temperature",
+    "fr": "Température de l’huile moteur",
+    "ar-DZ": "حرارة زيت المحرك",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.main_injection_duration",
+    "signal": "signal.main_injection_duration",
+    "en": "Main injection duration",
+    "fr": "Durée de l’injection principale",
+    "ar-DZ": "مدة الحقن الرئيسي",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "ms",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.egt_1",
+    "signal": "signal.egt_1",
+    "en": "Exhaust gas temperature sensor 1",
+    "fr": "Température des gaz d’échappement · sonde 1",
+    "ar-DZ": "حرارة غازات العادم · الحساس 1",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.egt_2",
+    "signal": "signal.egt_2",
+    "en": "Exhaust gas temperature sensor 2",
+    "fr": "Température des gaz d’échappement · sonde 2",
+    "ar-DZ": "حرارة غازات العادم · الحساس 2",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.engine_current_gear",
+    "signal": "signal.engine_current_gear",
+    "en": "Current gear (engine ECU)",
+    "fr": "Rapport engagé (calculateur moteur)",
+    "ar-DZ": "الغيار المعشّق (وحدة تحكم المحرك)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.selected_gear",
+    "signal": "signal.selected_gear",
+    "en": "Selected gear (engine ECU)",
+    "fr": "Rapport sélectionné (calculateur moteur)",
+    "ar-DZ": "الغيار المحدد (وحدة تحكم المحرك)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.radiator_outlet_temp",
+    "signal": "signal.radiator_outlet_temp",
+    "en": "Radiator outlet coolant temperature",
+    "fr": "Température du liquide à la sortie du radiateur",
+    "ar-DZ": "حرارة سائل التبريد عند مخرج المبرّد",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.tcm_odometer_candidate",
+    "signal": "signal.tcm_odometer_candidate",
+    "en": "Transmission odometer candidate",
+    "fr": "Kilométrage du calculateur de boîte (à confirmer)",
+    "ar-DZ": "المسافة المسجلة في وحدة تحكم علبة السرعة (غير مؤكدة)",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "km",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.injector_1_deviation",
+    "signal": "signal.injector_1_deviation",
+    "en": "Injection deviation cylinder 1",
+    "fr": "Correction d’injection · cylindre 1",
+    "ar-DZ": "تصحيح الحقن · الأسطوانة 1",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.injector_2_deviation",
+    "signal": "signal.injector_2_deviation",
+    "en": "Injection deviation cylinder 2",
+    "fr": "Correction d’injection · cylindre 2",
+    "ar-DZ": "تصحيح الحقن · الأسطوانة 2",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.injector_3_deviation",
+    "signal": "signal.injector_3_deviation",
+    "en": "Injection deviation cylinder 3",
+    "fr": "Correction d’injection · cylindre 3",
+    "ar-DZ": "تصحيح الحقن · الأسطوانة 3",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.injector_4_deviation",
+    "signal": "signal.injector_4_deviation",
+    "en": "Injection deviation cylinder 4",
+    "fr": "Correction d’injection · cylindre 4",
+    "ar-DZ": "تصحيح الحقن · الأسطوانة 4",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.clutch_1_temp",
+    "signal": "signal.clutch_1_temp",
+    "en": "Clutch 1 temperature",
+    "fr": "Température de l’embrayage K1",
+    "ar-DZ": "حرارة القابض K1",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.clutch_1_pressure",
+    "signal": "signal.clutch_1_pressure",
+    "en": "Clutch 1 actual pressure",
+    "fr": "Pression mesurée de l’embrayage K1",
+    "ar-DZ": "ضغط القابض K1 المقاس",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "bar",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.clutch_2_temp",
+    "signal": "signal.clutch_2_temp",
+    "en": "Clutch 2 temperature",
+    "fr": "Température de l’embrayage K2",
+    "ar-DZ": "حرارة القابض K2",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "audi.clutch_2_pressure",
+    "signal": "signal.clutch_2_pressure",
+    "en": "Clutch 2 actual pressure",
+    "fr": "Pression mesurée de l’embrayage K2",
+    "ar-DZ": "ضغط القابض K2 المقاس",
+    "source": "audi-cuwa.profile.tsv",
+    "unit": "bar",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.ENGINE_SPEED",
+    "signal": "signal.ENGINE_SPEED",
+    "en": "Engine speed",
+    "fr": "Régime moteur",
+    "ar-DZ": "سرعة دوران المحرك",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "rpm",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.VEHICLE_SPEED",
+    "signal": "signal.VEHICLE_SPEED",
+    "en": "Vehicle speed",
+    "fr": "Vitesse du véhicule",
+    "ar-DZ": "سرعة السيارة",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "km/h",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.STATUS_LIMITING_VEHICLE_SPEED",
+    "signal": "signal.STATUS_LIMITING_VEHICLE_SPEED",
+    "en": "Status of the limiting of the vehicle speed",
+    "fr": "État du limiteur de vitesse",
+    "ar-DZ": "حالة محدد السرعة",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.ELECTRIC_PARKING_BRAKE_STATUS",
+    "signal": "signal.ELECTRIC_PARKING_BRAKE_STATUS",
+    "en": "Electric Parking Brake status",
+    "fr": "État du frein de stationnement électrique",
+    "ar-DZ": "حالة فرامل التوقف الكهربائية",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.UNCORRECTED_COOLANT_TEMPERATURE",
+    "signal": "signal.UNCORRECTED_COOLANT_TEMPERATURE",
+    "en": "Uncorrected coolant temperature",
+    "fr": "Température brute du liquide de refroidissement",
+    "ar-DZ": "حرارة سائل التبريد قبل التصحيح",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.UNCORRECTED_AIR_TEMPERATURE",
+    "signal": "signal.UNCORRECTED_AIR_TEMPERATURE",
+    "en": "Uncorrected air temperature",
+    "fr": "Température brute de l’air",
+    "ar-DZ": "حرارة الهواء قبل التصحيح",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.TEMPERATURE_ALTERNATOR",
+    "signal": "signal.TEMPERATURE_ALTERNATOR",
+    "en": "Temperature of the alternator",
+    "fr": "Température de l’alternateur",
+    "ar-DZ": "حرارة المولد الكهربائي",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.BATTERY_TEMPERATURE",
+    "signal": "signal.BATTERY_TEMPERATURE",
+    "en": "Battery temperature",
+    "fr": "Température de la batterie",
+    "ar-DZ": "حرارة البطارية",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CONTROLLED_ALTERNATOR_REGULATION_VOLTAGE",
+    "signal": "signal.CONTROLLED_ALTERNATOR_REGULATION_VOLTAGE",
+    "en": "Controlled alternator regulation voltage",
+    "fr": "Tension de régulation de l’alternateur piloté",
+    "ar-DZ": "جهد تنظيم المولد الكهربائي المتحكم به",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "V",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.BATTERY_CHARGE_VOLTAGE_SETTING",
+    "signal": "signal.BATTERY_CHARGE_VOLTAGE_SETTING",
+    "en": "Battery charge voltage setting",
+    "fr": "Consigne de tension de charge de la batterie",
+    "ar-DZ": "جهد شحن البطارية المطلوب",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "V",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.ANCILLARIES_BATTERY_CHARGE_STATUS",
+    "signal": "signal.ANCILLARIES_BATTERY_CHARGE_STATUS",
+    "en": "Ancillaries battery charge status",
+    "fr": "État de charge de la batterie auxiliaire",
+    "ar-DZ": "حالة شحن البطارية المساعدة",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "%",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.ALTERNATOR_SPEED",
+    "signal": "signal.ALTERNATOR_SPEED",
+    "en": "Alternator speed",
+    "fr": "Régime de rotation de l’alternateur",
+    "ar-DZ": "سرعة دوران المولد الكهربائي",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "rpm",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.FUEL_PRESSURE_REFERENCE_VALUE",
+    "signal": "signal.FUEL_PRESSURE_REFERENCE_VALUE",
+    "en": "Fuel pressure reference value",
+    "fr": "Consigne de pression du carburant",
+    "ar-DZ": "ضغط الوقود المطلوب",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "bar",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.MEASURED_FUEL_PRESSURE",
+    "signal": "signal.MEASURED_FUEL_PRESSURE",
+    "en": "Measured fuel pressure",
+    "fr": "Pression du carburant mesurée",
+    "ar-DZ": "ضغط الوقود المقاس",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "bar",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CALCULATED_FLOW_INJECTED",
+    "signal": "signal.CALCULATED_FLOW_INJECTED",
+    "en": "Calculated flow injected",
+    "fr": "Quantité injectée calculée par cycle",
+    "ar-DZ": "كمية الوقود المحقونة المحسوبة لكل شوط",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mg/stroke",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.FUEL_TEMPERATURE",
+    "signal": "signal.FUEL_TEMPERATURE",
+    "en": "Fuel temperature",
+    "fr": "Température du carburant",
+    "ar-DZ": "حرارة الوقود",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CONTROL_VOLTAGE_INJECTORS_BANK_1",
+    "signal": "signal.CONTROL_VOLTAGE_INJECTORS_BANK_1",
+    "en": "Control voltage of the injectors of Bank 1",
+    "fr": "Tension de commande des injecteurs · banc 1",
+    "ar-DZ": "جهد التحكم بالحاقنات · مجموعة الأسطوانات 1",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "V",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CURRENT_CONSUMED_DIESEL_FUEL_HIGH_PRESSURE_PUMP",
+    "signal": "signal.CURRENT_CONSUMED_DIESEL_FUEL_HIGH_PRESSURE_PUMP",
+    "en": "Current consumed by the diesel fuel high pressure pump",
+    "fr": "Courant consommé par la pompe diesel haute pression",
+    "ar-DZ": "التيار المستهلك في مضخة الديزل عالية الضغط",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mA",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.TURBO_PRESSURE_REFERENCE_VALUE",
+    "signal": "signal.TURBO_PRESSURE_REFERENCE_VALUE",
+    "en": "Turbo pressure reference value",
+    "fr": "Consigne de pression de suralimentation",
+    "ar-DZ": "ضغط الشحن التوربيني المطلوب",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mbar",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.TURBO_PRESSURE_MEASURED",
+    "signal": "signal.TURBO_PRESSURE_MEASURED",
+    "en": "Turbo pressure measured",
+    "fr": "Pression de suralimentation mesurée",
+    "ar-DZ": "ضغط الشحن التوربيني المقاس",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mbar",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.ATMOSPHERIC_PRESSURE",
+    "signal": "signal.ATMOSPHERIC_PRESSURE",
+    "en": "Atmospheric pressure",
+    "fr": "Pression atmosphérique",
+    "ar-DZ": "الضغط الجوي",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mbar",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.TURBO_POSITION_REFERENCE_VALUE",
+    "signal": "signal.TURBO_POSITION_REFERENCE_VALUE",
+    "en": "Turbo position reference value",
+    "fr": "Consigne de position du turbo",
+    "ar-DZ": "وضعية الشاحن التوربيني المطلوبة",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "%",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.TURBO_POSITION_REPEAT",
+    "signal": "signal.TURBO_POSITION_REPEAT",
+    "en": "Turbo position repeat",
+    "fr": "Retour de position du turbo",
+    "ar-DZ": "إشارة وضعية الشاحن التوربيني",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "%",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.EGR_VALVE_POSITION_COPY",
+    "signal": "signal.EGR_VALVE_POSITION_COPY",
+    "en": "EGR valve position copy",
+    "fr": "Retour de position de la vanne EGR",
+    "ar-DZ": "إشارة وضعية صمام EGR",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "%",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.EGR_EXCHANGER_BYPASS_POSITION_REFERENCE_VALUE",
+    "signal": "signal.EGR_EXCHANGER_BYPASS_POSITION_REFERENCE_VALUE",
+    "en": "EGR exchanger Bypass position reference value",
+    "fr": "Consigne de position du bypass du refroidisseur EGR",
+    "ar-DZ": "وضعية صمام تجاوز مبرد EGR المطلوبة",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "%",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.LAST_PROGRAMMING_EGR_VALVE",
+    "signal": "signal.LAST_PROGRAMMING_EGR_VALVE",
+    "en": "Last programming of the EGR valve",
+    "fr": "Dernière programmation de la vanne EGR",
+    "ar-DZ": "آخر برمجة لصمام EGR",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.LOW_ADDITIVE_LEVEL_REACHED",
+    "signal": "signal.LOW_ADDITIVE_LEVEL_REACHED",
+    "en": "Low additive level reached",
+    "fr": "Niveau bas d’additif atteint",
+    "ar-DZ": "تم بلوغ المستوى المنخفض لمادة الإضافة",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.MINIMUM_ADDITIVE_LEVEL",
+    "signal": "signal.MINIMUM_ADDITIVE_LEVEL",
+    "en": "Minimum additive level",
+    "fr": "Niveau minimal d’additif",
+    "ar-DZ": "المستوى الأدنى لمادة الإضافة",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.MEASURED_AIR_FLOW",
+    "signal": "signal.MEASURED_AIR_FLOW",
+    "en": "Measured air flow",
+    "fr": "Débit d’air mesuré",
+    "ar-DZ": "تدفق الهواء المقاس",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mg/stroke",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.AIR_FLOW_SETTING",
+    "signal": "signal.AIR_FLOW_SETTING",
+    "en": "Air flow setting",
+    "fr": "Consigne de débit d’air",
+    "ar-DZ": "تدفق الهواء المطلوب",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mg/stroke",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.TOTAL_WEIGHT_SOOT_PARTICLE_FILTER",
+    "signal": "signal.TOTAL_WEIGHT_SOOT_PARTICLE_FILTER",
+    "en": "Total weight of soot in the particle filter",
+    "fr": "Concentration de suie dans le FAP",
+    "ar-DZ": "تركيز السخام في فلتر الجسيمات (FAP)",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "G/l",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.ASH_LEVEL_PARTICLE_FILTER",
+    "signal": "signal.ASH_LEVEL_PARTICLE_FILTER",
+    "en": "Ash level in the particle filter",
+    "fr": "Niveau de cendres dans le FAP",
+    "ar-DZ": "مستوى الرماد في فلتر الجسيمات (FAP)",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "%",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.DISTANCE_REMAINING_BEFORE_REPLACEMENT_PARTICLE",
+    "signal": "signal.DISTANCE_REMAINING_BEFORE_REPLACEMENT_PARTICLE",
+    "en": "Distance remaining before replacement of the particle filter",
+    "fr": "Distance restante avant remplacement du FAP (estimation ECU)",
+    "ar-DZ": "المسافة المتبقية قبل استبدال فلتر الجسيمات (تقدير وحدة التحكم)",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "km",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.DIFFERENCE_PRESSURE_BETWEEN_PARTICULATE_EMISSION",
+    "signal": "signal.DIFFERENCE_PRESSURE_BETWEEN_PARTICULATE_EMISSION",
+    "en": "Difference in pressure between particulate emission filter input/output",
+    "fr": "Pression différentielle du FAP",
+    "ar-DZ": "فرق الضغط عبر فلتر الجسيمات (FAP)",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mbar",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.VOLUME_ADDITIVE_TANK",
+    "signal": "signal.VOLUME_ADDITIVE_TANK",
+    "en": "Volume of the additive tank",
+    "fr": "Volume du réservoir d’additif",
+    "ar-DZ": "حجم خزان مادة الإضافة",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mL",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.VOLUME_ADDITIVE_REMAINING_ADDITIVE_RESERVOIR_OR",
+    "signal": "signal.VOLUME_ADDITIVE_REMAINING_ADDITIVE_RESERVOIR_OR",
+    "en": "Volume of additive remaining in the additive reservoir or pouch",
+    "fr": "Volume d’additif restant",
+    "ar-DZ": "حجم مادة الإضافة المتبقي",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mL",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.PARTICLE_FILTER_UPSTREAM_TEMPERATURE",
+    "signal": "signal.PARTICLE_FILTER_UPSTREAM_TEMPERATURE",
+    "en": "Particle filter upstream temperature",
+    "fr": "Température en amont du FAP",
+    "ar-DZ": "الحرارة قبل فلتر الجسيمات (FAP)",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.STATUS_REGENERATION",
+    "signal": "signal.STATUS_REGENERATION",
+    "en": "Status of the regeneration",
+    "fr": "État de la régénération",
+    "ar-DZ": "حالة التجديد",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.AUTHORISATION_OF_REGENERATION",
+    "signal": "signal.AUTHORISATION_OF_REGENERATION",
+    "en": "Authorisation of regeneration",
+    "fr": "Autorisation de régénération signalée par le calculateur",
+    "ar-DZ": "إذن التجديد الذي تشير إليه وحدة التحكم",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.DISTANCE_TRAVELLED_SINCE_LAST_REGENERATION",
+    "signal": "signal.DISTANCE_TRAVELLED_SINCE_LAST_REGENERATION",
+    "en": "Distance travelled since the last regeneration",
+    "fr": "Distance depuis la dernière régénération",
+    "ar-DZ": "المسافة منذ آخر تجديد",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "km",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.AVERAGE_DISTANCE_BETWEEN_LAST_10_REGENERATIONS",
+    "signal": "signal.AVERAGE_DISTANCE_BETWEEN_LAST_10_REGENERATIONS",
+    "en": "Average distance between the last 10 regenerations",
+    "fr": "Distance moyenne entre les 10 dernières régénérations",
+    "ar-DZ": "متوسط المسافة بين آخر 10 عمليات تجديد",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "km",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.DISTANCE_TRAVELLED_SINCE_PARTICULATE_FILTER_LAST",
+    "signal": "signal.DISTANCE_TRAVELLED_SINCE_PARTICULATE_FILTER_LAST",
+    "en": "Distance travelled since particulate filter last changed",
+    "fr": "Distance depuis le dernier remplacement du FAP",
+    "ar-DZ": "المسافة منذ آخر استبدال لفلتر الجسيمات (FAP)",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "km",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.MAIN_BRAKE_PEDAL",
+    "signal": "signal.MAIN_BRAKE_PEDAL",
+    "en": "Main brake pedal",
+    "fr": "État de la pédale de frein principale",
+    "ar-DZ": "حالة دواسة الفرامل الرئيسية",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.REDUNDANT_BRAKE_PEDAL",
+    "signal": "signal.REDUNDANT_BRAKE_PEDAL",
+    "en": "Redundant brake pedal",
+    "fr": "État du signal redondant de la pédale de frein",
+    "ar-DZ": "حالة الإشارة الاحتياطية لدواسة الفرامل",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.GEAR_RATIO",
+    "signal": "signal.GEAR_RATIO",
+    "en": "Gear ratio",
+    "fr": "Rapport de boîte signalé",
+    "ar-DZ": "الغيار الذي تشير إليه وحدة التحكم",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.TYPE_OF_GEARBOX",
+    "signal": "signal.TYPE_OF_GEARBOX",
+    "en": "Type of gearbox",
+    "fr": "Type de boîte de vitesses",
+    "ar-DZ": "نوع علبة السرعة",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.BATTERY_VOLTAGE",
+    "signal": "signal.BATTERY_VOLTAGE",
+    "en": "Battery voltage",
+    "fr": "Tension de la batterie",
+    "ar-DZ": "جهد البطارية",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "V",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CLUTCH_PEDAL_POSITION",
+    "signal": "signal.CLUTCH_PEDAL_POSITION",
+    "en": "Clutch pedal position",
+    "fr": "Position de la pédale d’embrayage",
+    "ar-DZ": "وضعية دواسة القابض",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "%",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.COOLANT_TEMPERATURE",
+    "signal": "signal.COOLANT_TEMPERATURE",
+    "en": "Coolant temperature",
+    "fr": "Température du liquide de refroidissement",
+    "ar-DZ": "حرارة سائل التبريد",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "°C",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.FAN_ASSEMBLY_SPEED",
+    "signal": "signal.FAN_ASSEMBLY_SPEED",
+    "en": "Fan assembly speed",
+    "fr": "Vitesse du ventilateur de refroidissement",
+    "ar-DZ": "سرعة مروحة التبريد",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "%",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.OIL_PRESSURE",
+    "signal": "signal.OIL_PRESSURE",
+    "en": "Oil pressure",
+    "fr": "État de pression d’huile (valeur codée)",
+    "ar-DZ": "حالة ضغط الزيت (قيمة مرمزة)",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.OIL_LEVEL",
+    "signal": "signal.OIL_LEVEL",
+    "en": "Oil level",
+    "fr": "Signal de niveau d’huile",
+    "ar-DZ": "إشارة مستوى الزيت",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mV",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_1",
+    "signal": "signal.CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_1",
+    "en": "Correction of injector flow rate cylinder 1",
+    "fr": "Correction de débit d’injection · cylindre 1",
+    "ar-DZ": "تصحيح كمية الحقن · الأسطوانة 1",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mg/stroke",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CYLINDER_1_INJECTION_TIME",
+    "signal": "signal.CYLINDER_1_INJECTION_TIME",
+    "en": "Cylinder 1 injection time",
+    "fr": "Durée d’injection · cylindre 1",
+    "ar-DZ": "مدة الحقن · الأسطوانة 1",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "ms",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_2",
+    "signal": "signal.CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_2",
+    "en": "Correction of injector flow rate cylinder 2",
+    "fr": "Correction de débit d’injection · cylindre 2",
+    "ar-DZ": "تصحيح كمية الحقن · الأسطوانة 2",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mg/stroke",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CYLINDER_2_INJECTION_TIME",
+    "signal": "signal.CYLINDER_2_INJECTION_TIME",
+    "en": "Cylinder 2 injection time",
+    "fr": "Durée d’injection · cylindre 2",
+    "ar-DZ": "مدة الحقن · الأسطوانة 2",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "ms",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_3",
+    "signal": "signal.CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_3",
+    "en": "Correction of injector flow rate cylinder 3",
+    "fr": "Correction de débit d’injection · cylindre 3",
+    "ar-DZ": "تصحيح كمية الحقن · الأسطوانة 3",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mg/stroke",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CYLINDER_3_INJECTION_TIME",
+    "signal": "signal.CYLINDER_3_INJECTION_TIME",
+    "en": "Cylinder 3 injection time",
+    "fr": "Durée d’injection · cylindre 3",
+    "ar-DZ": "مدة الحقن · الأسطوانة 3",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "ms",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_4",
+    "signal": "signal.CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_4",
+    "en": "Correction of injector flow rate cylinder 4",
+    "fr": "Correction de débit d’injection · cylindre 4",
+    "ar-DZ": "تصحيح كمية الحقن · الأسطوانة 4",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "mg/stroke",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "peugeot.CYLINDER_4_INJECTION_TIME",
+    "signal": "signal.CYLINDER_4_INJECTION_TIME",
+    "en": "Cylinder 4 injection time",
+    "fr": "Durée d’injection · cylindre 4",
+    "ar-DZ": "مدة الحقن · الأسطوانة 4",
+    "source": "peugeot-edc17c10.profile.tsv",
+    "unit": "ms",
+    "status": "profile terminology; measurement validity not established by translation"
+  },
+  {
+    "id": "module.abs",
+    "en": "Anti-lock braking system (ABS)",
+    "fr": "Système antiblocage des roues (ABS)",
+    "ar-DZ": "نظام منع انغلاق المكابح (ABS)",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  },
+  {
+    "id": "module.esp",
+    "en": "Electronic stability control (ESC/ESP)",
+    "fr": "Contrôle électronique de stabilité (ESP)",
+    "ar-DZ": "نظام الثبات الإلكتروني (ESP)",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  },
+  {
+    "id": "module.dsg",
+    "en": "Dual-clutch gearbox (DSG)",
+    "fr": "Boîte de vitesses à double embrayage (DSG)",
+    "ar-DZ": "علبة سرعة بقابض مزدوج (DSG)",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  },
+  {
+    "id": "module.dpf",
+    "en": "Diesel particulate filter (DPF)",
+    "fr": "Filtre à particules (FAP)",
+    "ar-DZ": "فلتر الجسيمات (FAP / DPF)",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  },
+  {
+    "id": "module.egr",
+    "en": "Exhaust gas recirculation (EGR)",
+    "fr": "Recyclage des gaz d’échappement (EGR)",
+    "ar-DZ": "إعادة تدوير غازات العادم (EGR)",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  },
+  {
+    "id": "module.bsi",
+    "en": "Built-in systems interface (BSI)",
+    "fr": "Boîtier de servitude intelligent (BSI)",
+    "ar-DZ": "وحدة التحكم المركزية في تجهيزات السيارة (BSI)",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  },
+  {
+    "id": "module.steering",
+    "en": "Power steering",
+    "fr": "Direction assistée",
+    "ar-DZ": "نظام التوجيه المعزز",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  },
+  {
+    "id": "module.tcm",
+    "en": "Transmission control module (TCM)",
+    "fr": "Calculateur de boîte de vitesses (TCM)",
+    "ar-DZ": "وحدة التحكم في علبة السرعة (TCM)",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  },
+  {
+    "id": "module.awd",
+    "en": "All-wheel drive",
+    "fr": "Transmission intégrale",
+    "ar-DZ": "نظام الدفع الرباعي",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  },
+  {
+    "id": "module.cluster",
+    "en": "Instrument cluster",
+    "fr": "Combiné d’instruments",
+    "ar-DZ": "لوحة العدادات",
+    "source": "generic automotive terminology",
+    "status": "glossary only"
+  }
+]

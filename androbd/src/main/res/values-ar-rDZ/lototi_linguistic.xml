@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ling_poll_title">"هل تسمح للمساعد الذكي بجمع القراءات؟"</string>
+    <string name="ling_poll_body">"قراءة فقط لمدة لا تتجاوز 30 ثانية. تُرسل القراءات إلى المساعد الذكي LoToTi. دون كتابة في وحدة التحكم أو أوامر للمشغّلات."</string>
+    <string name="ling_decline">"رفض"</string>
+    <string name="ling_allow">"سماح"</string>
+    <string name="ling_approve">"موافقة"</string>
+    <string name="ling_snapshot_title">"هل تريد مشاركة قراءات الفحص مع المساعد الذكي؟"</string>
+    <string name="ling_snapshot_body">"إرسال القراءات القياسية الحالية ورموز الأعطال الأخيرة لهذا السؤال فقط. لا يُرسل رقم تعريف السيارة (VIN) أو الموقع الدقيق أو عنوان جهاز الفحص. يعالج الطلب مزوّدو ذكاء اصطناعي خارجيون وقد يحتفظون بالبيانات. لا يستطيع المساعد إرسال أوامر إلى سيارتك في هذه النسخة."</string>
+    <string name="ling_share_once">"مشاركة لمرة واحدة"</string>
+    <string name="ling_text_only">"النص فقط"</string>
+    <string name="ling_location_title">"هل تريد مشاركة موقعك مع المساعد الذكي؟"</string>
+    <string name="ling_location_body">"إرسال موقع GPS الحالي للهاتف إلى خدمة المساعد الذكي لهذا الطلب فقط. قد تُرسل عمليات البحث عن الأماكن القريبة الموقع إلى Google Maps. قد تحتفظ سجلات الخادم ببيانات الطلب."</string>
+    <string name="ling_no_location">"دون مشاركة الموقع"</string>
+    <string name="ling_lab_title">"هل تريد مشاركة قراءات الفحص مع المساعد الذكي التجريبي المعزول؟"</string>
+    <string name="ling_lab_body">"لهذه الجلسة أثناء استخدام التطبيق فقط، تُرسل قراءات الحساسات القياسية من المحاكاة أو التسجيلات إلى LoToTi عبر HTTPS. يعالج مزوّد النموذج الطلبات. لا يُرسل تلقائياً رقم تعريف السيارة أو الموقع أو بيانات سيارة حقيقية. يتطلب كل اختبار نشط موافقة مستقلة."</string>
+    <string name="ling_lab_share">"مشاركة قراءات الاختبار"</string>
+    <string name="ling_auth_expired">"انتهت صلاحية إذن المساعد أو الاتصال. أعد تفعيل الوصول إلى المساعد أو الاتصال. لن تستمر أي عملية فحص."</string>
+    <string name="ling_test_title">"هل تسمح باختبار الفحص للقراءة فقط؟"</string>
+    <string name="ling_scan_desc">"رموز الأعطال العامة المؤكدة والمعلّقة والدائمة (45 ثانية كحد أقصى)."</string>
+    <string name="ling_measure_desc">"جمع قراءات %1$s لمدة %2$d ثانية."</string>
+    <string name="ling_lab_warning">"للمحاكاة أو التسجيلات فقط. دون مسح أو ترميز أو كتابة. يجب التوقف في مكان آمن."</string>
+    <string name="ling_test_running">"اختبار فحص للقراءة فقط"</string>
+    <string name="ling_collecting">"جارٍ جمع قراءات الاختبار المصرح بها. يمكنك الإيقاف في أي وقت."</string>
+    <string name="ling_stop">"إيقاف"</string>
+    <string name="ling_gateway_description">"متابعة جمع قراءات OBD والمزامنة دون اتصال"</string>
+    <string name="ling_gateway_progress">"المزامنة · %1$d/%2$d"</string>
+    <string name="ling_gateway_configuration">"في انتظار ضبط MQTT"</string>
+    <string name="ling_permission_expired">"انتهت صلاحية الإذن."</string>
+    <string name="ling_permission_invalid">"إذن جمع القراءات غير صالح أو منتهي الصلاحية."</string>
+    <string name="ling_enroll_first">"فعّل المساعد الذكي التجريبي المعزول من قسم التحديثات أولاً."</string>
+    <string name="ling_measure_rpm">"سرعة دوران المحرك"</string>
+    <string name="ling_measure_speed">"سرعة السيارة"</string>
+    <string name="ling_measure_coolant">"حرارة سائل تبريد المحرك"</string>
+    <string name="ling_measure_map">"ضغط مجمّع دخول الهواء"</string>
+    <string name="ling_measure_maf">"تدفّق الهواء MAF"</string>
+    <string name="ling_measure_voltage">"جهد ECU"</string>
+    <string name="ling_measure_fuel_rate">"معدل استهلاك الوقود"</string>
+    <string name="ling_measure_load">"حمل المحرك المحسوب"</string>
+    <string name="ling_measure_iat">"حرارة الهواء الداخل للموتور"</string>
+    <string name="ling_measure_throttle">"الوضعية المطلقة لـ papillon"</string>
+</resources>

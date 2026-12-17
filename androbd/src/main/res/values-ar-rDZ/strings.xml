@@ -2,7 +2,7 @@
 <resources>
     <!-- LoToTi / AndrOBD Algerian Darija localization. Arabic-script Darija + natural French automotive vocabulary. -->
     <string name="translation_credits">ترجمة للدارجة الجزائرية من طرف LoToTi/AndrOBD</string>
-    <string name="app_description">"LoToTi يراقب حالة الطوموبيل ويفحص الأعطال باستعمال AndrOBD"</string>
+    <string name="app_description">"LoToTi يراقب حالة السيارة ويفحص الأعطال باستعمال AndrOBD"</string>
     <string name="copied_to_clipboard">"تنسخ للحافظة"</string>
     <string name="lotot_dashboard_description">"لوحة قيادة LoToTi لقراءات السيارة المباشرة"</string>
     <string name="title_connecting">"راه يتّصل…"</string>
@@ -16,10 +16,10 @@
     <string name="obd_data">"قراءات OBD"</string>
     <string name="service_freezeframes">"البيانات المحفوظة وقت العطل (Freeze Frame)"</string>
     <string name="service_testcontrol">"اختبار التحكّم OBD"</string>
-    <string name="obd_codes">"أكواد أعطال OBD"</string>
-    <string name="obd_permanentcodes">"أكواد أعطال OBD الدائمة"</string>
-    <string name="obd_pendingcodes">"أكواد أعطال OBD المعلّقة"</string>
-    <string name="obd_clearcodes">"امسح أكواد الأعطال"</string>
+    <string name="obd_codes">"رموز أعطال OBD"</string>
+    <string name="obd_permanentcodes">"رموز أعطال OBD الدائمة"</string>
+    <string name="obd_pendingcodes">"رموز أعطال OBD المعلّقة"</string>
+    <string name="obd_clearcodes">"امسح رموز الأعطال"</string>
     <string name="obd_clear_info">
 هذا راح يدير reset لـ MIL ويمسح كامل معلومات diagnostic المتعلقة بالانبعاثات، كيما:\n
  - Codes défaut diagnostic\n
@@ -27,20 +27,20 @@
  - Données test capteur oxygène\n
  - حالة tests de monitoring تاع système\n
  - نتائج tests de monitoring embarqués\n
- - Distance اللي دارتها الطوموبيل و MIL شاعل\n
+ - Distance اللي دارتها السيارة و MIL شاعل\n
  - عدد warm-ups من نهار تمسحو DTCs\n
  - Distance من نهار تمسحو DTCs\n
  - وقت خدمة moteur و MIL شاعل\n
  - الوقت من نهار تمسحو DTCs\n\n
 ممكن تصرا حتى عمليات مسح/reset خاصة بالماركة المصنّعة.\n
-ضياع البيانات يقدر يخلي الطوموبيل تخدم ماشي مليح شوية وقت \n
+ضياع البيانات يقدر يخلي السيارة تخدم ماشي مليح شوية وقت \n
 حتى يعاود ECU يضبط روحو.
     </string>
     <string name="obd_test_progress">Contrôle test OBD راه خدام.\n
-        شوف واش صرا للطوموبيل.</string>
+        شوف واش صرا للسيارة.</string>
     <string name="obd_test_confirm">طلبت contrôle test OBD.\n\n
         هذا test OBD يقدر يسبب:\n
-        - حركة الطوموبيل\n
+        - حركة السيارة\n
         - دخان من échappement\n
         - حرارة عالية في échappement\n
         - صوت moteur عالي\n
@@ -48,8 +48,8 @@
         - إلخ.\n\n
         أكد بلي راك حاب تدير هذا contrôle test على مسؤوليتك، وفقط في بلاصة test آمنة!
     </string>
-    <string name="select_device">"اختار الأدابتور"</string>
-    <string name="select_ble_device">"اختار أدابتور BLE"</string>
+    <string name="select_device">"اختار جهاز الفحص"</string>
+    <string name="select_ble_device">"اختار جهاز الفحص BLE"</string>
     <string name="none_paired">"ما كاين حتى جهاز مربوط"</string>
     <string name="none_found">"ما لقى حتى جهاز"</string>
     <string name="title_paired_devices">"الأجهزة المربوطة"</string>
@@ -88,8 +88,8 @@
     <string name="log_dir_no_app">"ما كاينش مدير ملفات — تنسخ المسار للحافظة"</string>
     <string name="logging_level">"مستوى تسجيل الأحداث"</string>
     <string name="logging_level_description">"قدّاش من تفاصيل تتسجّل في ملف كشف الأخطاء"</string>
-    <string name="last_elm">"عاود اتّصل بآخر أدابتور ELM"</string>
-    <string name="last_ecu">عاود اتصل بآخر ECU</string>
+    <string name="last_elm">"عاود اتّصل بآخر جهاز الفحص ELM"</string>
+    <string name="last_ecu">إعادة الاتصال بآخر وحدة تحكم</string>
     <string name="last_service">"آخر خدمة OBD"</string>
     <string name="last_data_items">آخر داتا مختارة</string>
     <string name="last_view_mode">"آخر طريقة عرض البيانات"</string>
@@ -108,8 +108,8 @@
     <string name="select_protocol">"اختار بروتوكول OBD"</string>
     <string name="plugin_manager">"إدارة الإضافات"</string>
     <string name="configure">"اضبط"</string>
-    <string name="select_fault_code">"اختار كود العطل …"</string>
-    <string name="select_medium">"اختار نوع الأدابتور …"</string>
+    <string name="select_fault_code">اختر رمز العطل …</string>
+    <string name="select_medium">"اختار نوع جهاز الفحص …"</string>
     <string name="devices_found">"لقينا %d جهاز USB"</string>
     <string name="min_elm_timeout">"أقل مدة انتظار لـELM [ms]"</string>
     <string name="unabletoconnect">"ما قدرناش نتّصلو بالجهاز"</string>
@@ -123,8 +123,8 @@
     <string name="elm_adaptive_timing">"ضبط توقيت ELM تلقائيًا"</string>
     <string name="elm_adaptive_timing_descr">"نخلّيو ELM يضبط وقت الانتظار وحدو؟"</string>
     <string name="elm_reset_on_nrc">"إعادة ضبط عند NRC"</string>
-    <string name="elm_reset_on_nrc_descr">"نعاودو تشغيل أدابتور ELM كي يصرا خطأ NRC؟"</string>
-    <string name="select_ecu_addr">"اختار عنوان ECU …"</string>
+    <string name="elm_reset_on_nrc_descr">"نعاودو تشغيل جهاز الفحص ELM كي يصرا خطأ NRC؟"</string>
+    <string name="select_ecu_addr">اختر عنوان وحدة التحكم …</string>
     <string name="disconnect">"اقطع الاتصال"</string>
     <string name="reset_preselections">"امسح الاختيارات السابقة"</string>
     <string name="use_last_settings_description">"استعمل آخر الإعدادات كي يفتح التطبيق (عنوان Bluetooth، عنوان ECU، القراءات المعروضة…)"</string>
@@ -138,8 +138,8 @@
     <string name="UNDEFINED">ماهوش محدّد</string>
     <string name="INITIALIZING">"راه يجهّز…"</string>
     <string name="INITIALIZED">"كمل التحضير"</string>
-    <string name="ECU_DETECT">"راه يقلّب على ECU…"</string>
-    <string name="ECU_DETECTED">ECU تلقات</string>
+    <string name="ECU_DETECT">جارٍ البحث عن وحدة التحكم…</string>
+    <string name="ECU_DETECTED">تم العثور على وحدة التحكم</string>
     <string name="CONNECTING">راه يتّصل…</string>
     <string name="CONNECTED">متّصل</string>
     <string name="NODATA">"ما كاينش بيانات"</string>
@@ -192,7 +192,7 @@
     <string name="reset_default">"رجّع الافتراضي"</string>
     <string name="update_period_s">مدة التحديث [s]</string>
     <string name="language_selection_description">"اختار لغة التطبيق"</string>
-    <string name="language_system_default">لغة التليفون</string>
+    <string name="language_system_default">لغة الهاتف</string>
     <string name="language_english">الإنجليزية</string>
     <string name="language_russian">الروسية</string>
     <string name="language_italian">الإيطالية</string>
@@ -201,22 +201,22 @@
     <string name="language_spanish">الإسبانية</string>
     <string name="restart_required">لازم تعاود تفتح التطبيق باش تتبدل اللغة</string>
     <string name="advanced_settings_title">"إعدادات OBD المتقدمة"</string>
-    <string name="advanced_settings_subtitle">"السيارة والأدابتور وتصدير البيانات وإعدادات المطوّر"</string>
+    <string name="advanced_settings_subtitle">"السيارة وجهاز الفحص وتصدير البيانات وإعدادات المطوّر"</string>
     <string name="settings_root_subtitle">"إعدادات LoToTi"</string>
     <string name="back">رجوع</string>
-    <string name="lotot_bt_lost">"تقطع اتصال Bluetooth. تأكّد من الأدابتور وعاود اتّصل."</string>
-    <string name="lotot_connection_lost">"تقطع اتصال السيارة. تأكّد من الأدابتور وعاود اتّصل."</string>
-    <string name="lotot_bt_unable">"ما قدرناش نتّصلو. تأكّد باللي الأدابتور شاعل ومتوفر."</string>
+    <string name="lotot_bt_lost">"تقطع اتصال Bluetooth. تأكّد من جهاز الفحص وعاود اتّصل."</string>
+    <string name="lotot_connection_lost">"تقطع اتصال السيارة. تأكّد من جهاز الفحص وعاود اتّصل."</string>
+    <string name="lotot_bt_unable">"ما قدرناش نتّصلو. تأكّد باللي جهاز الفحص شاعل ومتوفر."</string>
     <string name="lotot_bt_permission_denied">"صلاحية Bluetooth مرفوضة"</string>
     <string name="lotot_bt_disabled">Bluetooth راهو مطفي</string>
     <string name="lotot_bt_invalid_address">"عنوان Bluetooth ماشي صحيح"</string>
     <string name="lotot_bt_unavailable">"Bluetooth ما راهوش متوفر في هاذ الجهاز"</string>
     <string name="lotot_bt_device">"جهاز Bluetooth"</string>
-    <string name="lotot_obd_adapter">"أدابتور OBD"</string>
+    <string name="lotot_obd_adapter">جهاز فحص السيارة (OBD)</string>
     <string name="lotot_mqtt_host_required">"دخل عنوان خادم MQTT"</string>
-    <string name="lotot_usb_adapter">"أدابتور OBD عبر USB"</string>
-    <string name="lotot_network_host_required">"دخل عنوان الأدابتور في الشبكة"</string>
-    <string name="lotot_network_adapter">"أدابتور OBD في الشبكة · %1$s"</string>
+    <string name="lotot_usb_adapter">جهاز فحص OBD عبر USB</string>
+    <string name="lotot_network_host_required">"دخل عنوان جهاز الفحص في الشبكة"</string>
+    <string name="lotot_network_adapter">جهاز فحص OBD عبر الشبكة · %1$s</string>
     <string name="lotot_gps_latitude">"خط العرض GPS"</string>
     <string name="lotot_gps_longitude">"خط الطول GPS"</string>
     <string name="lotot_gps_altitude">"الارتفاع GPS"</string>
@@ -226,10 +226,10 @@
     <string name="lotot_acc_longitudinal">"التسارع الطولي"</string>
     <string name="lotot_acc_vertical">"التسارع العمودي"</string>
     <string name="lotot_acc_unavailable">"حسّاس الحركة ما راهوش متوفر"</string>
-    <string name="lotot_gateway_channel">"خدمة إرسال قراءات السيارة تاع LoToTi"</string>
-    <string name="lotot_gateway_active">"LoToTi · الإرسال خدام"</string>
-    <string name="lotot_gateway_ready">"واجد يجمع قراءات السيارة ويرسلها"</string>
-    <string name="lotot_gateway_syncing">"راه يزامن · باقي %1$d"</string>
+    <string name="lotot_gateway_channel">مزامنة قراءات السيارة LoToTi</string>
+    <string name="lotot_gateway_active">LoToTi · المزامنة نشطة</string>
+    <string name="lotot_gateway_ready">جاهز لجمع قراءات السيارة ومزامنتها</string>
+    <string name="lotot_gateway_syncing">المزامنة · %1$d متبقّية</string>
     <string name="lotot_gateway_offline">"بلا إنترنت · %1$d قراءة محفوظة"</string>
-    <string name="lotot_gateway_current">"قراءات السيارة محدّثة"</string>
+    <string name="lotot_gateway_current">قراءات السيارة محدّثة</string>
 </resources>

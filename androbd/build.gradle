@@ -11,7 +11,11 @@ def lototiBuildConfigString = { String key ->
     return '\"' + value.replace('\\', '\\\\').replace('\"', '\\"') + '\"'
 }
 
-apply plugin: 'com.android.application'
+def agentEnv = file("/home/lofa/Services/lototi-agent/secrets/agent.env")
+def agentToken = agentEnv.exists() ? agentEnv.readLines().find { it.startsWith("CLIENT_TOKEN=") }?.substring("CLIENT_TOKEN=".length()) : ""
+def agentTokenLiteral = '"' + (agentToken ?: "").replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+apply plugin: 'com.android.application' 
 
 android {
     namespace = 'com.fr3ts0n.ecu.gui.androbd'
@@ -35,8 +39,8 @@ android {
         resourceConfigurations += ['en', 'fr', 'ar-rDZ']
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 116
-        versionName '0.9.6-ui'
+        versionCode 181
+        versionName '0.9.71-store-security'
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders = [usesCleartextTraffic: "false"]
@@ -45,6 +49,8 @@ android {
 
         // Only the restricted LoToTi gateway token belongs in the app.
         // Provider credentials and model failover remain server-side.
+        buildConfigField "boolean", "LOTOTI_DEVELOPMENT_OTA", "true"
+        buildConfigField "String", "LOTOTI_DISTRIBUTION", '"development"'
         buildConfigField "String", "LOTOTI_GATEWAY_API_KEY", lototiBuildConfigString("litellm.apiKey")
         buildConfigField "String", "LOTOTI_GATEWAY_BASE_URL", '"https://aigw.whatsynaptic.com/v1"'
 
@@ -59,7 +65,16 @@ android {
         abortOnError true
     }
 
-    testBuildType (project.hasProperty('fieldInstrumentation') ? 'fieldTest' : 'verification')
+    testBuildType (project.hasProperty('betaLabInstrumentation') ? 'betaLab' : (project.hasProperty('fieldInstrumentation') ? 'fieldTest' : 'verification'))
+
+    signingConfigs {
+        lototiField {
+            storeFile file(System.getenv("LOTOTI_FIELD_KEYSTORE") ?: "/home/lofa/.android/debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
 
     buildTypes {
         debug {
@@ -67,9 +82,23 @@ android {
         }
         fieldTest {
             initWith debug
+            signingConfig signingConfigs.lototiField
             applicationIdSuffix '.field'
             versionNameSuffix '-field-pid'
+            buildConfigField "String", "LOTOTI_GATEWAY_API_KEY", agentTokenLiteral
+            buildConfigField "String", "LOTOTI_GATEWAY_BASE_URL", '"https://vivo-gnmd.tail790321.ts.net:8447/v1/agent"' 
             resValue "string", "app_name", "LotoT Field Test"
+            matchingFallbacks = ['debug']
+        }
+        betaLab {
+            initWith debug
+            signingConfig signingConfigs.lototiField
+            applicationIdSuffix '.betalab'
+            versionNameSuffix '-beta-auth-lab'
+            buildConfigField "String", "LOTOTI_DISTRIBUTION", '"beta-lab"'
+            buildConfigField "String", "LOTOTI_GATEWAY_API_KEY", '""'
+            buildConfigField "String", "LOTOTI_GATEWAY_BASE_URL", '"https://lototi.lotfinity.tech/v1/agent"'
+            resValue "string", "app_name", "LoToTi AI Lab"
             matchingFallbacks = ['debug']
         }
         verification {
@@ -90,6 +119,30 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        honorStore {
+            initWith release
+            matchingFallbacks = ['release']
+            debuggable false
+            signingConfig null
+            applicationIdSuffix '.honor.review'
+            versionNameSuffix '-honor-review'
+            buildConfigField "boolean", "LOTOTI_DEVELOPMENT_OTA", "false"
+            buildConfigField "String", "LOTOTI_DISTRIBUTION", '"honor-review"'
+            buildConfigField "String", "LOTOTI_GATEWAY_API_KEY", '""'
+            buildConfigField "String", "LOTOTI_GATEWAY_BASE_URL", '""'
+        }
+        playStore {
+            initWith release
+            matchingFallbacks = ['release']
+            debuggable false
+            signingConfig null
+            applicationIdSuffix '.play.review'
+            versionNameSuffix '-play-review'
+            buildConfigField "boolean", "LOTOTI_DEVELOPMENT_OTA", "false"
+            buildConfigField "String", "LOTOTI_DISTRIBUTION", '"play-review"'
+            buildConfigField "String", "LOTOTI_GATEWAY_API_KEY", '""'
+            buildConfigField "String", "LOTOTI_GATEWAY_BASE_URL", '""'
         }
     }
 }
@@ -138,3 +191,19 @@ def buildLototUi = tasks.register('buildLototUi', Exec) {
     outputs.dir(layout.projectDirectory.dir('src/main/assets/lotot'))
 }
 tasks.named('preBuild').configure { dependsOn buildLototUi }
+
+// Fail closed rather than silently generating or selecting a different debug key.
+tasks.register("verifyLototiFieldSigner") {
+    doLast {
+        def f = android.signingConfigs.lototiField.storeFile
+        if (!f.isFile()) throw new GradleException("LoToTi field keystore missing")
+        def ks = java.security.KeyStore.getInstance(f, "android".toCharArray())
+        def cert = ks.getCertificate("androiddebugkey")
+        if (cert == null) throw new GradleException("LoToTi field certificate missing")
+        def actual = java.security.MessageDigest.getInstance("SHA-256").digest(cert.encoded).encodeHex().toString()
+        if (actual != "dee526e7480e6d16a14aa64110a9cb0fb085156f3e79fa2c08e83eae6c88c547") throw new GradleException("Unexpected LoToTi field signer")
+    }
+}
+tasks.matching { it.name == "validateSigningFieldTest" }.configureEach { dependsOn tasks.named("verifyLototiFieldSigner") }
+
+tasks.matching { it.name == "validateSigningBetaLab" }.configureEach { dependsOn tasks.named("verifyLototiFieldSigner") }

@@ -30,7 +30,7 @@ export function AppearanceSheet({ open, onClose, theme, onThemeChange, languageP
           <button className="icon-button" type="button" onClick={onClose} aria-label={t('generic.close')}><Icon name="close"/></button>
         </header>
 
-        <div className="appearance-preview" style={{ fontFamily: selectedFamily.stack }}>
+        <div className="appearance-preview" style={{ fontFamily: '"Noto Sans Arabic UI", ' + selectedFamily.stack }}>
           <span>{t('appearance.preview_kicker')}</span>
           <strong>{t('appearance.preview_title')}</strong>
           <p>{t('appearance.preview_body')}</p>
@@ -64,7 +64,7 @@ export function AppearanceSheet({ open, onClose, theme, onThemeChange, languageP
           <div className="appearance-setting-title"><span><Icon name="type"/></span><div><strong>{t('appearance.font_family')}</strong><small>{t('appearance.font_family_detail')}</small></div></div>
           <div className="appearance-choice-grid font-choice-grid">
             {FONT_FAMILIES.map((item) => (
-              <button type="button" key={item.id} className={fontFamily === item.id ? 'is-selected' : ''} onClick={() => onFontFamilyChange(item.id)} style={{ fontFamily: item.stack }}>
+              <button type="button" key={item.id} className={fontFamily === item.id ? 'is-selected' : ''} onClick={() => onFontFamilyChange(item.id)} style={{ fontFamily: '"Noto Sans Arabic UI", ' + item.stack }}>
                 <b>Aa</b><span>{t(item.labelKey)}</span>
               </button>
             ))}

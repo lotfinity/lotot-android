@@ -96,10 +96,9 @@ window.lototSetAiState = (payload) => {
   try {
     const parsed = typeof payload === 'string' ? JSON.parse(payload) : payload;
     if (!parsed || typeof parsed !== 'object') return;
-    aiBridge.lastState = { ...(aiBridge.lastState || {}), ...parsed };
-    const snapshot = { ...aiBridge.lastState };
-    if (typeof window.lototAiStateListener === 'function') window.lototAiStateListener(snapshot);
-    window.dispatchEvent(new CustomEvent('lotot:ai-state', { detail: snapshot }));
+    // Connection refreshes carry no turn data. Never replay a prior response or delta.
+    aiBridge.lastState = { ...parsed };
+    window.dispatchEvent(new CustomEvent('lotot:ai-state', { detail: parsed }));
   } catch (error) {
     console.error('Invalid native AI payload', error);
   }

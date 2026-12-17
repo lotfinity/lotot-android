@@ -59,6 +59,7 @@ public class EcuDataItem
 	public EcuDataPv pv;        ///< the process variable for displaying
 	private int currErrorCount = 0;     ///< current number of consecutive conversion errors
 	public long updatePeriod_ms = 0; ///< Minimum update period in ms
+	public volatile String availability = "not_measured";
 	public volatile long updatedAt = 0L; ///< Last successfully decoded update timestamp
 
 	// Logger object
@@ -271,9 +272,9 @@ public class EcuDataItem
 			else
 			{
 				// get number of padding \0 characters
-				int padChars = 0; while(buffer[ofs + padChars] == 0) padChars++;
+				int padChars = 0; while(padChars < bytes && buffer[ofs + padChars] == 0) padChars++;
 				// copy string content after padding characters ...
-				result = String.copyValueOf(buffer, ofs + padChars, bytes);
+				result = String.copyValueOf(buffer, ofs + padChars, Math.min(bytes, buffer.length - ofs - padChars));
 			}
             // decrement error counter
             currErrorCount = Math.max(0, currErrorCount -1);
@@ -294,42 +295,42 @@ public class EcuDataItem
 	 * @param buffer communication buffer content
 	 * @return Next expected update period
 	 */
-	@SuppressWarnings("DefaultLocale")
-	public long updatePvFomBuffer(char[] buffer)
-	{
-		// process data item
-		try
-		{
-			// get physical value
-			Object result = physFromBuffer(buffer);
-			// if consecutive conversion error counter not exceeded
-			if(currErrorCount < MAX_ERROR_COUNT)
-			{
-				pv.put(EcuDataPv.FID_VALUE, result);
-				pv.put(EcuDataPv.FID_UNITS, pv.getUnits());
-				updatedAt = System.currentTimeMillis();
-				log.fine(String.format("%02X %-30s %16s %s",
-										pid,
-										label,
-										pv.get(EcuDataPv.FID_VALUE),
-										pv.get(EcuDataPv.FID_UNITS)));
-			}
-			else
-			{
-				log.warning(String.format("Item disabled: %s (%d/%d)",
-										  toString(),
-										  currErrorCount,
-										  MAX_ERROR_COUNT));
-			}
-		}
-		catch(Exception ex)
-		{
-			log.warning(ex.toString());
-		}
+    public int requiredPayloadLength() { return ofs + bytes; }
 
-		/* return next expected update period */
-		return updatePeriod_ms;
-	}
+    public void markUnavailable(String reason)
+    {
+        boolean changed = !reason.equals(availability);
+        availability = reason;
+        updatedAt = 0L;
+        currErrorCount = 0;
+        if (changed) {
+            pv.put(EcuDataPv.FID_VALUE, "n/a");
+            log.info("FIELD_PID " + this + " " + reason);
+        }
+    }
+
+    public long updatePvFomBuffer(char[] buffer)
+    {
+        if (buffer == null || ofs < 0 || bytes < 0 || buffer.length < requiredPayloadLength()) {
+            markUnavailable("short_payload");
+            return updatePeriod_ms;
+        }
+        try {
+            Object result = physFromBuffer(buffer);
+            if ("n/a".equals(result)) {
+                markUnavailable("decode_error");
+            } else {
+                pv.put(EcuDataPv.FID_VALUE, result);
+                pv.put(EcuDataPv.FID_UNITS, pv.getUnits());
+                updatedAt = System.currentTimeMillis();
+                availability = "measured";
+            }
+        } catch (Exception ex) {
+            markUnavailable("decode_error");
+            log.warning(ex.toString());
+        }
+        return updatePeriod_ms;
+    }
 
 	@Override
 	public Object clone()

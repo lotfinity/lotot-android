@@ -231,4 +231,41 @@ public class LoToTiAiClientTest
         } finally { client.shutdown(); }
     }
 
+    @Test public void privateAgentReceivesContextAndReturnsAnswer() throws Exception {
+        Reply reply = new Reply(200, "{\"answer\":\"Ignition only; no scan evidence.\"}");
+        LoToTiAiClient client = new LoToTiAiClient("https://gateway.test/v1/agent", "field-token", url -> {
+            assertEquals("/v1/agent/legacy", url.getPath()); return reply;
+        }, () -> 100000);
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicReference<String> result = new AtomicReference<>();
+        AtomicReference<String> error = new AtomicReference<>();
+        try {
+            client.ask("Assess vehicle", "physical_ecu; RPM=0", "ar_DZ", new LoToTiAiClient.Callback() {
+                public void onAttempt() {}
+                public void onDelta(String d) {}
+                public void onSuccess(String t) {result.set(t);done.countDown();}
+                public void onError(String t) {error.set(t);done.countDown();}
+            });
+            assertTrue(done.await(3, TimeUnit.SECONDS));
+            assertNull(error.get());
+            assertEquals("Ignition only; no scan evidence.", result.get());
+            JSONObject body = new JSONObject(reply.sent.toString("UTF-8"));
+            assertEquals("physical_ecu; RPM=0", body.getString("context"));
+            assertEquals("ar-DZ", body.getString("language"));
+            assertFalse(body.has("messages"));
+            assertFalse(body.has("model"));
+            assertEquals("Bearer field-token", reply.getRequestProperty("Authorization"));
+            assertTrue(reply.closed);
+        } finally {client.shutdown();}
+    }
+    @Test public void classifiesFailuresWithoutExposingRawMessages() {
+        assertEquals("network_timeout",LoToTiAiClient.classifyFailure(false,0,new SocketTimeoutException("secret")));
+        assertEquals("secure_connection",LoToTiAiClient.classifyFailure(false,0,new javax.net.ssl.SSLException("secret")));
+        assertEquals("authorization",LoToTiAiClient.classifyFailure(true,401,null));
+        assertEquals("request_conflict",LoToTiAiClient.classifyFailure(true,409,null));
+        assertEquals("busy",LoToTiAiClient.classifyFailure(true,429,null));
+        assertEquals("service_unavailable",LoToTiAiClient.classifyFailure(true,503,null));
+        assertEquals("response_timeout",LoToTiAiClient.classifyFailure(true,200,new SocketTimeoutException()));
+        assertEquals("invalid_response",LoToTiAiClient.classifyFailure(true,200,null));
+    }
 }

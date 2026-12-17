@@ -271,6 +271,11 @@ public class ObdProt extends ProtoHeader
     public static PvList VidPvs = new PvList();
     /** current fault codes */
     public static PvList tCodes = new PvList();
+    // Positive decoded DTC response evidence, independent of the shared DTC list.
+    private final java.util.Map<Integer,Long> faultReplyCounts = new java.util.HashMap<>();
+    public synchronized long faultReplyCount(int service) {
+        return faultReplyCounts.getOrDefault(service,0L);
+    }
     /** list of known fault codes */
     private static final EcuCodeList knownCodes = EcuConversions.codeList;
     /** queue of ELM commands to be sent */
@@ -471,7 +476,10 @@ public class ObdProt extends ProtoHeader
         {
             if ((bitmask & (0x80000000L >> i)) != 0)
             {
-                pidSupported.add(new ObdPid(i + start + 1));
+                int id=i+start+1;
+                boolean known=false;
+                for(ObdPid existing:pidSupported) if(existing.intValue()==id){known=true;break;}
+                if(!known)pidSupported.add(new ObdPid(id));
             }
         }
 
@@ -483,7 +491,8 @@ public class ObdProt extends ProtoHeader
         if ((bitmask & 1) != 0)
         {
             // request next block
-            cmdQueue.add(String.format("%02X%02X", obdService, start + 0x20));
+            String next=String.format("%02X%02X", obdService, start + 0x20);
+            if(!cmdQueue.contains(next))cmdQueue.add(next);
         }
         else
         {
@@ -497,6 +506,27 @@ public class ObdProt extends ProtoHeader
 
     /** fixed PIDs to limit PID loop to single access */
     private static final Vector<ObdPid> fixedPids = new Vector<ObdPid>();
+    private final PollDemand pollDemand=new PollDemand();
+    final LiveNoDataPolicy liveNoData=new LiveNoDataPolicy();
+    private static long pollNow(){return System.nanoTime()/1_000_000L;}
+    public synchronized java.util.Set<Integer> supportedLivePids(){
+        java.util.Set<Integer> out=new java.util.HashSet<>();
+        if(service==OBD_SVC_DATA)for(ObdPid p:pidSupported)out.add(p.intValue());
+        return out;
+    }
+    public synchronized boolean setViewPollDemand(java.util.Set<Integer> ids){
+        return pollDemand.setView(ids,supportedLivePids());
+    }
+    public synchronized String grantAiPoll(java.util.List<String> ids){
+        if(service!=OBD_SVC_DATA||!fixedPids.isEmpty()||"recording".equals(GuidedCapture.status()))return null;
+        return pollDemand.grant(ids,supportedLivePids(),pollNow());
+    }
+    public synchronized boolean aiPollActive(String token){return service==OBD_SVC_DATA&&pollDemand.active(token,pollNow());}
+    public synchronized long pollGeneration(){return pollDemand.generation();}
+    public synchronized void revokeAiPoll(){pollDemand.revoke();}
+    public synchronized boolean releaseAiPoll(String owner){return pollDemand.release(owner,pollNow());}
+    public synchronized void resetPollDemand(){pollDemand.reset();liveNoData.reset();}
+
 
     /**
      * Set fixed PID for faster data update
@@ -574,6 +604,28 @@ public class ObdProt extends ProtoHeader
         return selected;
     }
 
+    // Bounded priority bonus: fast PIDs win near deadlines, but older
+    // normal PIDs still win eventually. Never shorten a failure backoff.
+    static ObdPid selectLivePid(Vector<ObdPid> pids, long now)
+    {
+        for (ObdPid p : pids) if (p.getNextRequest() == 0L)
+            return selectNextPid(pids, now, true);
+        ObdPid selected = null;
+        long best = Long.MAX_VALUE;
+        for (ObdPid p : pids) {
+            if (p.getNextRequest() > now) continue;
+            int id = p.intValue();
+            long bonus = isRealtimePid(id) ? 1500L :
+                    (id == 0x04 || id == 0x0B || id == 0x10 || id == 0x23 || id == 0x42 ? 500L : 0L);
+            long score = p.getNextRequest() - bonus;
+            if (score < best) { best = score; selected = p; }
+        }
+        if (selected == null) return selectNextPid(pids, now, true);
+        pidsWrapped = true;
+        selected.setNextRequest(now + realtimePollInterval(selected.intValue()));
+        return selected;
+    }
+
     static void updatePidDeadlineAfterResponse(ObdPid pid, long now,
                                                long updatePeriod,
                                                boolean prioritizeRealtime)
@@ -592,6 +644,21 @@ public class ObdProt extends ProtoHeader
      * get the next available supported PID
      * @return next available supported PID
      */
+    // Priority is bounded: a due approved PID gets a small bonus, but old
+    // deadlines still win. No early retry of a not-yet-due target.
+    static ObdPid selectDemandPid(Vector<ObdPid> pids,long now,java.util.Set<Integer> priority) {
+        for(ObdPid p:pids)if(p.getNextRequest()==0L)return selectNextPid(pids,now,true);
+        ObdPid selected=null;long best=Long.MAX_VALUE;
+        for(ObdPid p:pids){
+            if(p.getNextRequest()>now)continue;
+            long score=p.getNextRequest()-(priority.contains(p.intValue())?2000L:isRealtimePid(p.intValue())?1500L:0L);
+            if(score<best){selected=p;best=score;}
+        }
+        if(selected==null)return selectNextPid(pids,now,true);
+        pidsWrapped=true;
+        selected.setNextRequest(now+realtimePollInterval(selected.intValue()));
+        return selected;
+    }
     synchronized Integer getNextSupportedPid()
     {
         Integer result = 0;
@@ -602,8 +669,33 @@ public class ObdProt extends ProtoHeader
             // Once that discovery pass wraps, enable the low-latency driving PIDs.
             boolean prioritizeRealtime = service == OBD_SVC_DATA
                     && (realtimePidPriorityEnabled || pidsWrapped);
-            ObdPid pid = selectNextPid(pidsToCheck,
-                    System.currentTimeMillis(), prioritizeRealtime);
+            java.util.Set<Integer> priority=java.util.Set.of();
+            if(service==OBD_SVC_DATA && pidsWrapped && fixedPids.isEmpty() && !"recording".equals(GuidedCapture.status())){
+                java.util.Set<Integer> scope=pollDemand.effective(supportedLivePids(),pollNow());
+                Vector<ObdPid> focused=new Vector<>();
+                for(ObdPid p:pidsToCheck)if(scope.contains(p.intValue()))focused.add(p);
+                if(!focused.isEmpty())pidsToCheck=focused;
+                priority=pollDemand.priority(pollNow());
+            }
+            if(service==OBD_SVC_DATA && fixedPids.isEmpty() && !"recording".equals(GuidedCapture.status())){
+                long now=pollNow();
+                Vector<ObdPid> ready=new Vector<>();
+                for(ObdPid p:pidsToCheck)if(liveNoData.due(p.intValue(),now))ready.add(p);
+                // If a focused view is temporarily all unavailable, keep normal live
+                // traffic moving instead of retrying the same missing sensor.
+                if(ready.isEmpty())for(ObdPid p:pidSupported)if(liveNoData.due(p.intValue(),now))ready.add(p);
+                if(!ready.isEmpty())pidsToCheck=ready;
+                else if(!pidsToCheck.isEmpty()){
+                    // All unavailable: keep probing the earliest retry candidate
+                    // so a restored ECU can be detected; never deadlock the loop.
+                    ObdPid probe=null;
+                    for(ObdPid p:pidSupported)if(probe==null||liveNoData.retryAt(p.intValue())<liveNoData.retryAt(probe.intValue()))probe=p;
+                    if(probe!=null){pidsToCheck=new Vector<>();pidsToCheck.add(probe);}
+                }
+            }
+            ObdPid pid = prioritizeRealtime && fixedPids.isEmpty()
+                    ? (priority.isEmpty()?selectLivePid(pidsToCheck,System.currentTimeMillis()):selectDemandPid(pidsToCheck,System.currentTimeMillis(),priority))
+                    : selectNextPid(pidsToCheck, System.currentTimeMillis(), prioritizeRealtime);
             if (pid != null) result = pid.intValue();
         }
         catch(Exception e)
@@ -825,6 +917,7 @@ public class ObdProt extends ProtoHeader
                             tCodes.put(0, new ObdCodeItem(0, Messages.getString(
                                     "no.trouble.codes.set")));
                         }
+                        faultReplyCounts.put(msgService,faultReplyCount(msgService)+1);
                         break;
 
                     // clear code response
@@ -891,6 +984,7 @@ public class ObdProt extends ProtoHeader
      */
     public void reset()
     {
+        resetPollDemand();
         // switch off any active service
         setService(OBD_SVC_NONE, true);
         // clear command queue

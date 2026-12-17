@@ -1,0 +1,232 @@
+{
+  "id": "peugeot_208_2014_16hdi_edc17c10_br2",
+  "candidate": true,
+  "enabled": false,
+  "vehicle": {
+    "make": "Peugeot",
+    "model": "208 I",
+    "year": 2014,
+    "engine": "1.6 HDi DV6",
+    "platform": "A9/PF1"
+  },
+  "ecu": "EDC17C10_BR2",
+  "source": "https://github.com/prototux/PSA-RE",
+  "commit": "67f7581e7622410efdbb29c7eda3b86982b9b450",
+  "source_path": "diag/AEE2010.ev/CMM/EDC17C10_BR2/lids",
+  "license": "Apache-2.0",
+  "request_can_id": "6A8",
+  "response_can_id": "688",
+  "read_service": "21",
+  "positive_response": "61",
+  "records": [
+    {
+      "lid": "80",
+      "kind": "identification",
+      "payload_length": 17,
+      "fields": 4,
+      "definition": "records/80.yml"
+    },
+    {
+      "lid": "82",
+      "kind": "other",
+      "payload_length": 1,
+      "fields": 1,
+      "definition": "records/82.yml"
+    },
+    {
+      "lid": "87",
+      "kind": "other",
+      "payload_length": 44,
+      "fields": 21,
+      "definition": "records/87.yml"
+    },
+    {
+      "lid": "A0",
+      "kind": "other",
+      "payload_length": 21,
+      "fields": 10,
+      "definition": "records/A0.yml"
+    },
+    {
+      "lid": "B0",
+      "kind": "other",
+      "payload_length": 4,
+      "fields": 4,
+      "definition": "records/B0.yml"
+    },
+    {
+      "lid": "C0",
+      "kind": "other",
+      "payload_length": 16,
+      "fields": 10,
+      "definition": "records/C0.yml"
+    },
+    {
+      "lid": "C2",
+      "kind": "other",
+      "payload_length": 10,
+      "fields": 4,
+      "definition": "records/C2.yml"
+    },
+    {
+      "lid": "C3",
+      "kind": "other",
+      "payload_length": 15,
+      "fields": 14,
+      "definition": "records/C3.yml"
+    },
+    {
+      "lid": "C5",
+      "kind": "other",
+      "payload_length": 8,
+      "fields": 5,
+      "definition": "records/C5.yml"
+    },
+    {
+      "lid": "C7",
+      "kind": "other",
+      "payload_length": 56,
+      "fields": 64,
+      "definition": "records/C7.yml"
+    },
+    {
+      "lid": "C8",
+      "kind": "live",
+      "payload_length": 28,
+      "fields": 16,
+      "definition": "records/C8.yml"
+    },
+    {
+      "lid": "C9",
+      "kind": "live",
+      "payload_length": 46,
+      "fields": 18,
+      "definition": "records/C9.yml"
+    },
+    {
+      "lid": "CA",
+      "kind": "other",
+      "payload_length": 41,
+      "fields": 22,
+      "definition": "records/CA.yml"
+    },
+    {
+      "lid": "CB",
+      "kind": "live",
+      "payload_length": 37,
+      "fields": 20,
+      "definition": "records/CB.yml"
+    },
+    {
+      "lid": "CC",
+      "kind": "live",
+      "payload_length": 29,
+      "fields": 26,
+      "definition": "records/CC.yml"
+    },
+    {
+      "lid": "CD",
+      "kind": "live",
+      "payload_length": 15,
+      "fields": 8,
+      "definition": "records/CD.yml"
+    },
+    {
+      "lid": "CE",
+      "kind": "live",
+      "payload_length": 11,
+      "fields": 1,
+      "definition": "records/CE.yml"
+    },
+    {
+      "lid": "CF",
+      "kind": "other",
+      "payload_length": 12,
+      "fields": 6,
+      "definition": "records/CF.yml"
+    },
+    {
+      "lid": "D1",
+      "kind": "other",
+      "payload_length": 147,
+      "fields": 4,
+      "definition": "records/D1.yml"
+    },
+    {
+      "lid": "D2",
+      "kind": "other",
+      "payload_length": 169,
+      "fields": 2,
+      "definition": "records/D2.yml"
+    },
+    {
+      "lid": "D3",
+      "kind": "other",
+      "payload_length": 169,
+      "fields": 2,
+      "definition": "records/D3.yml"
+    },
+    {
+      "lid": "D4",
+      "kind": "other",
+      "payload_length": 169,
+      "fields": 2,
+      "definition": "records/D4.yml"
+    },
+    {
+      "lid": "D5",
+      "kind": "other",
+      "payload_length": 169,
+      "fields": 2,
+      "definition": "records/D5.yml"
+    },
+    {
+      "lid": "D6",
+      "kind": "other",
+      "payload_length": 169,
+      "fields": 2,
+      "definition": "records/D6.yml"
+    },
+    {
+      "lid": "D7",
+      "kind": "other",
+      "payload_length": 169,
+      "fields": 2,
+      "definition": "records/D7.yml"
+    },
+    {
+      "lid": "D8",
+      "kind": "other",
+      "payload_length": 93,
+      "fields": 45,
+      "definition": "records/D8.yml"
+    },
+    {
+      "lid": "DA",
+      "kind": "other",
+      "payload_length": 79,
+      "fields": 2,
+      "definition": "records/DA.yml"
+    },
+    {
+      "lid": "DF",
+      "kind": "other",
+      "payload_length": 38,
+      "fields": 8,
+      "definition": "records/DF.yml"
+    },
+    {
+      "lid": "FE",
+      "kind": "identification",
+      "payload_length": 24,
+      "fields": 9,
+      "definition": "records/FE.yml"
+    }
+  ],
+  "limitations": [
+    "Candidate ECU identity must be confirmed; other 1.6 HDi variants use other ECUs.",
+    "Source ECU definitions are filed under AEE2010.ev while the A9 vehicle map lists this ECU under AEE2010.eco; compatibility and byte layouts require validation.",
+    "No diagnostic write, security access, reset, routine or actuator commands included.",
+    "Not wired to Android polling."
+  ]
+}

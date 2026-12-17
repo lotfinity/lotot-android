@@ -1,6 +1,14 @@
 // Canonical Algerian automotive terminology. This is intentionally separate
 // from UI sentences so the final Darija translation pass stays consistent.
 export const AR_DZ_GLOSSARY = Object.freeze({
+  engine: 'المحرك',
+  vehicle: 'السيارة',
+  phone: 'الهاتف',
+  adapter: 'جهاز فحص السيارة (OBD)',
+  voltage: 'الجهد الكهربائي',
+  active: 'نشط',
+  ready: 'جاهز',
+  now: 'الآن',
   obd: 'OBD',
   ecu: 'ECU',
   elm327: 'ELM327',
@@ -10,8 +18,8 @@ export const AR_DZ_GLOSSARY = Object.freeze({
   bluetooth: 'Bluetooth',
   wifi: 'Wi-Fi',
   mqtt: 'MQTT',
-  sensor: 'capteur',
-  controller: 'calculateur',
+  sensor: 'حساس',
+  controller: 'وحدة التحكم الإلكترونية',
   pressure: 'الضغط',
   temperature: 'الحرارة',
   injector: 'injecteur',
@@ -24,7 +32,7 @@ export const AR_DZ_GLOSSARY = Object.freeze({
   oxygenSensor: 'sonde lambda',
   battery: 'batterie',
   alternator: 'alternateur',
-  faultCode: 'كود عطل',
+  faultCode: 'رمز عطل',
   scan: 'فحص',
-  diagnostic: 'فحص',
+  diagnostic: 'تشخيص',
 });

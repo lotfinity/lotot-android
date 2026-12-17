@@ -17,3 +17,10 @@ test('checking, unreachable and failed inference stay distinct', () => {
   assert.equal(aiConnectionState({ ...available, available: false, availability: 'unavailable' }, now), 'unavailable');
   assert.equal(aiConnectionState({ ...available, connected: false, available: false, availability: 'offline' }, now), 'offline');
 });
+
+import {aiFailureKey} from './aiConnection.js';
+test('failure labels distinguish transport, gateway conflict, and provider availability',()=>{
+ assert.equal(aiFailureKey({connected:false}),'ai.failure.network_unreachable');
+ assert.equal(aiFailureKey({connected:true,failure_reason:'request_conflict'}),'ai.failure.request_conflict');
+ assert.equal(aiFailureKey({connected:true,failure_reason:'raw secret'}),'ai.failure.service_unavailable');
+});

@@ -25,7 +25,8 @@ export function getLanguageDirection(value) {
 export function applyDocumentLanguage(value) {
   const language = normalizeLanguage(value);
   const direction = getLanguageDirection(language);
-  const root = document.documentElement;
+  const root = globalThis.document?.documentElement;
+  if (!root) return language;
   root.lang = language;
   root.dir = direction;
   root.dataset.language = language;

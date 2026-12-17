@@ -138,6 +138,6 @@ class EcuDataItemsTest
 	public void pvChanged(PvChangeEvent event)
 	{
 		/* Store changed value as result */
-		resultValue = (Number)event.getValue();
+		if (event.getValue() instanceof Number) resultValue = (Number)event.getValue();
 	}
 }

@@ -38,3 +38,27 @@ test('invalid or blocked local storage never crashes the app', () => {
   assert.equal(shouldSaveChat(unavailable),false);
   assert.equal(persistChat(unavailable,[msg('user','x')],true,NOW),false);
 });
+
+test('previous chats stay bounded, text only and opt-in', async()=>{
+ const {saveThreads,readThreads,cleanThreads,CHAT_OPT_IN_KEY}=await import('./aiConversation.js');
+ const m=new Map(),store={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ const chat=[{role:'user',text:'VIN WBA12345678901234',createdAt:Date.now(),toolEvents:[{secret:true}]}];
+ assert.equal(cleanThreads(Array(15).fill(chat)).length,12);
+ saveThreads(store,[chat],false);assert.equal(m.size,0);
+ store.setItem(CHAT_OPT_IN_KEY,'1');saveThreads(store,[chat],true);
+ const restored=readThreads(store)[0][0];
+ assert.equal(restored.text,'VIN [redacted]');assert.equal(restored.toolEvents,undefined);
+ saveThreads(store,[],false);assert.deepEqual(readThreads(store),[]);
+});
+
+test('a connection refresh cannot replay a previous chat reply or stream chunk',async()=>{
+ const prior=globalThis.window,doc=globalThis.document, events=[];globalThis.document={documentElement:{dataset:{}}};
+ globalThis.window={LotoTNative:{getAppLanguage:()=>'en'},dispatchEvent:e=>events.push(e.detail)};
+ try{
+ await import('./native/nativeBridge.js');
+ window.lototSetAiState({status:'streaming',delta:'once'});
+ window.lototSetAiState({status:'ready',text:'done'});
+ window.lototSetAiState({available:true});
+ assert.deepEqual(events,[{status:'streaming',delta:'once'},{status:'ready',text:'done'},{available:true}]);
+ }finally{globalThis.window=prior;globalThis.document=doc;}
+});

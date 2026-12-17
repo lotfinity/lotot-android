@@ -1,0 +1,30 @@
+# LoToTi profile v1; OBDb Audi-Q3 9627b40 CC BY-SA 4.0; candidate
+7E0	114E	dpf_soot_measured	DPF soot measured		2	true	.01	0	false
+7E0	114F	dpf_soot_calculated	DPF soot calculated		2	false	.01	0	false
+7E0	1153	dpf_ash_volume	DPF oil ash volume	L	2	true	.01	0	false
+7E0	1156	dpf_regen_distance	Distance since regeneration	km	4	false	.001	0	false
+7E0	11B2	dpf_inlet_temp	DPF inlet temperature	°C	2	false	.1	-273.1	false
+7E0	10F9	dpf_outlet_temp	DPF outlet temperature	°C	2	false	.1	-273.1	false
+7E0	1057	boost_absolute	Boost pressure absolute	bar	2	false	.001	0	false
+7E0	10FF	injector_1_deviation	Injection deviation cylinder 1		2	true	.01	0	false
+7E0	1105	injector_2_deviation	Injection deviation cylinder 2		2	true	.01	0	false
+7E0	1100	injector_3_deviation	Injection deviation cylinder 3		2	true	.01	0	false
+7E0	1104	injector_4_deviation	Injection deviation cylinder 4		2	true	.01	0	false
+7E0	115C	regen_status	Service regeneration status (raw)		1	false	1	0	false
+7E0	100D	engine_current_gear	Current gear (engine ECU)		1	true	1	0	false
+7E0	121E	rail_pressure_requested	Requested rail pressure		2	true	100	0	false
+7E0	178C	dpf_ash_residue	DPF oil ash residue		2	false	.1	0	false
+7E0	115A	dpf_fuel_since_regen	Fuel since DPF regeneration	L	2	true	.01	0	false
+7E0	1149	boost_requested	Boost pressure requested		2	true	1	0	false
+7E0	11BE	oil_temperature	Engine oil temperature	°C	2	false	.1	-273.1	false
+7E0	10C2	egr_duty	EGR valve duty	%	2	true	.01	0	false
+7E0	14CF	main_injection_duration	Main injection duration	ms	2	true	.0004	0	false
+7E0	10FB	egt_1	Exhaust gas temperature sensor 1	°C	2	true	.1	-273.1	false
+7E0	14F7	egt_2	Exhaust gas temperature sensor 2	°C	2	true	.1	-273.1	false
+7E0	15AA	selected_gear	Selected gear (engine ECU)		1	false	1	0	false
+7E0	1626	radiator_outlet_temp	Radiator outlet coolant temperature	°C	2	false	.1	-273.1	false
+7E1	102B	clutch_1_temp	Clutch 1 temperature	°C	1	false	1	0	false
+7E1	102C	clutch_2_temp	Clutch 2 temperature	°C	1	false	1	0	false
+7E1	38EB	clutch_1_pressure	Clutch 1 actual pressure	bar	2	true	.01	0	true
+7E1	38EA	clutch_2_pressure	Clutch 2 actual pressure	bar	2	true	.01	0	true
+7E1	101A	tcm_odometer_candidate	Transmission odometer candidate	km	3	false	1	0	true

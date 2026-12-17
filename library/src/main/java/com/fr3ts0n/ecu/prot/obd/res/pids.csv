@@ -205,8 +205,8 @@ svc	pid	ofs	len	bit_offset	bit_length	bit_mask	formula	format	min	max	update_cyc
 0x01,0x02	0x70	3	2	0	16	0xFFFF	PRESS_BOOST	%.2f				boost_pressure_a	Boost pressure A				
 0x01,0x02	0x70	5	2	0	16	0xFFFF	PRESS_BOOST	%.2f				boost_pressure_cmd_b	Commanded Boost pressure B				
 0x01,0x02	0x70	7	2	0	16	0xFFFF	PRESS_BOOST	%.2f				boost_pressure_b	Boost pressure B				
-0x01,0x02	0x70	8	1	0	2	0x3	STATE_LOOP	%.0f				boost_status_a	Boost Control status A				
-0x01,0x02	0x70	8	1	2	2	0x3	STATE_LOOP	%.0f				boost_status_b	Boost Control status B				
+0x01,0x02	0x70	9	1	0	2	0x3	STATE_LOOP	%.0f				boost_status_a	Boost Control status A
+0x01,0x02	0x70	9	1	2	2	0x3	STATE_LOOP	%.0f				boost_status_b	Boost Control status B
 0x01,0x02	0x71	1	1	0	8	0xFF	PERCENT	%.1f				vtg_position_cmd_a	Variable Geometry Turbo Commanded Position A				
 0x01,0x02	0x71	2	1	0	8	0xFF	PERCENT	%.1f				vtg_position_a	Variable Geometry Turbo Position A				
 0x01,0x02	0x71	3	1	0	8	0xFF	PERCENT	%.1f				vtg_position_cmd_b	Variable Geometry Turbo Commanded Position B				

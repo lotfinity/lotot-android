@@ -24,9 +24,48 @@ export function formatValue(value, decimals = null) {
   return number.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
 }
 
+const manufacturerSignalLabels = Object.freeze({
+  "candidate_dpf_soot_measured": "signal.dpf_soot_measured",
+  "candidate_dpf_soot_calculated": "signal.dpf_soot_calculated",
+  "candidate_dpf_ash_volume": "signal.dpf_ash_volume",
+  "candidate_dpf_regen_distance": "signal.dpf_regen_distance",
+  "candidate_dpf_inlet_temp": "signal.dpf_inlet_temp",
+  "candidate_dpf_outlet_temp": "signal.dpf_outlet_temp",
+  "candidate_dpf_ash_residue": "signal.dpf_ash_residue",
+  "candidate_dpf_fuel_since_regen": "signal.dpf_fuel_since_regen",
+  "candidate_regen_status": "signal.regen_status",
+  "candidate_egt_1": "signal.egt_1",
+  "candidate_egt_2": "signal.egt_2",
+  "candidate_egr_duty": "signal.egr_duty",
+  "candidate_boost_absolute": "signal.boost_absolute",
+  "candidate_boost_requested": "signal.boost_requested",
+  "candidate_rail_pressure_requested": "signal.rail_pressure_requested",
+  "candidate_injector_1_deviation": "signal.injector_1_deviation",
+  "candidate_injector_2_deviation": "signal.injector_2_deviation",
+  "candidate_injector_3_deviation": "signal.injector_3_deviation",
+  "candidate_injector_4_deviation": "signal.injector_4_deviation",
+  "candidate_main_injection_duration": "signal.main_injection_duration",
+  "candidate_engine_current_gear": "signal.engine_current_gear",
+  "candidate_selected_gear": "signal.selected_gear",
+  "candidate_clutch_1_temp": "signal.clutch_1_temp",
+  "candidate_clutch_2_temp": "signal.clutch_2_temp",
+  "candidate_clutch_1_pressure": "signal.clutch_1_pressure",
+  "candidate_clutch_2_pressure": "signal.clutch_2_pressure",
+  "psa_c7_temperature_alternator": "signal.TEMPERATURE_ALTERNATOR",
+  "psa_cc_temperature_alternator": "signal.TEMPERATURE_ALTERNATOR",
+  "psa_c7_battery_temperature": "signal.BATTERY_TEMPERATURE",
+  "psa_c7_controlled_alternator_regulation_voltage": "signal.CONTROLLED_ALTERNATOR_REGULATION_VOLTAGE",
+  "psa_c7_battery_charge_voltage_setting": "signal.BATTERY_CHARGE_VOLTAGE_SETTING",
+  "psa_c7_ancillaries_battery_charge_status": "signal.ANCILLARIES_BATTERY_CHARGE_STATUS",
+  "psa_c7_alternator_speed": "signal.ALTERNATOR_SPEED"
+});
+
 export function signalLabel(signal) {
+  if (signal?.readiness_label) return signal.readiness_label;
+  if (signal?.status_text && signal?.label) return signal.label;
   const mnemonic = cleanText(signal?.mnemonic);
-  return t(`signal.${mnemonic}`, {}, '') || cleanText(signal?.label) || mnemonic || t('generic.obd_sensor');
+  const translatedKey = manufacturerSignalLabels[mnemonic] || `signal.${mnemonic}`;
+  return t(translatedKey, {}, '') || cleanText(signal?.label) || mnemonic || t('generic.obd_sensor');
 }
 
 export function categoryFor(signal) {
@@ -69,7 +108,7 @@ export function temperatureProfile(signal) {
 }
 
 export function assessSignal(signal) {
-  if (!signal || !isNumericReading(signal.value)) return null;
+  if (!signal || signal.validation === "response_valid_formula_unverified" || !isNumericReading(signal.value)) return null;
   const mnemonic = signal.mnemonic || '';
   const value = Number(signal.value);
   const absolute = Math.abs(value);

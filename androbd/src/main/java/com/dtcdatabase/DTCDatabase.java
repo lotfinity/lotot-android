@@ -66,6 +66,8 @@ public class DTCDatabase extends SQLiteOpenHelper {
     private String databasePath;
     private volatile String currentLocale = "en";
     private DtcLocaleResolver localeResolver;
+    private JSONObject bundledLinguistics;
+    private String linguisticOverlayFingerprint = "";
 
     // Cache for frequently accessed codes (limit to 100 entries)
     private Map<String, String> descriptionCache = new HashMap<>();
@@ -102,7 +104,35 @@ public class DTCDatabase extends SQLiteOpenHelper {
             while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
             catalog = new JSONObject(output.toString("UTF-8"));
         } catch (Exception ignored) { /* Original English definitions remain usable. */ }
+        bundledLinguistics = catalog;
         localeResolver = new DtcLocaleResolver(catalog);
+    }
+
+    /** Apply only generic translations bound to the exact bundled English source.
+     * Caller is the native signed-content pipeline, never a WebView bridge method. */
+    public synchronized void setVerifiedLinguisticOverlay(JSONObject dictionaries) throws Exception {
+        JSONObject next=new JSONObject(bundledLinguistics.toString());
+        JSONObject sources=next.optJSONObject("source_en"), translations=next.optJSONObject("translations");
+        if(sources!=null && translations!=null && dictionaries!=null) {
+            JSONObject en=dictionaries.optJSONObject("en");
+            if(en!=null) for(String locale:new String[]{"fr","ar-DZ"}) {
+                JSONObject supplied=dictionaries.optJSONObject(locale), target=translations.optJSONObject(locale);
+                if(supplied==null || target==null) continue;
+                java.util.Iterator<String> codes=sources.keys();
+                while(codes.hasNext()){
+                    String code=codes.next(), key="dtc."+code;
+                    String candidate=supplied.optString(key,"");
+                    if(sources.getString(code).equals(en.optString(key,"")) && !candidate.trim().isEmpty()
+                        && candidate.length()<=12000) target.put(code,candidate);
+                }
+            }
+        }
+        String fingerprint=next.toString();
+        if(!fingerprint.equals(linguisticOverlayFingerprint)){
+            localeResolver=new DtcLocaleResolver(next);
+            linguisticOverlayFingerprint=fingerprint;
+            clearCache();
+        }
     }
 
     /**

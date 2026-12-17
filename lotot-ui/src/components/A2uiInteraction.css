@@ -1,0 +1,4 @@
+.lototi-a2ui { margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:12px;min-width:0;overflow-wrap:anywhere;--a2ui-color-primary:var(--accent);--a2ui-color-on-background:var(--text);--a2ui-color-background:var(--panel);--a2ui-color-secondary:var(--border);--a2ui-text-color-text:var(--text);--a2ui-spacing-m:10px;--a2ui-font-size-m:14px;}
+.lototi-a2ui button { min-height:42px;max-width:100%; }
+.lototi-a2ui input[type=range] { max-width:100%; }
+.lototi-a2ui[aria-disabled=true] button { pointer-events:none;opacity:.65; }

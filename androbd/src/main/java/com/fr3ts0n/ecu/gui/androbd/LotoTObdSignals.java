@@ -19,8 +19,7 @@ final class LotoTObdSignals
             ArrayList<EcuDataItem> updatedItems = new ArrayList<>();
             for (EcuDataItem item : EcuDataItems.byMnemonic.values())
             {
-                if (item == null || item.pv == null || item.updatedAt <= 0L
-                        || System.currentTimeMillis() - item.updatedAt > 60_000L) continue;
+                if (item == null || item.pv == null || ("not_measured".equals(item.availability) && item.updatedAt <= 0L)) continue;
                 updatedItems.add(item);
             }
             java.util.Collections.sort(updatedItems, (a, b) -> {
@@ -34,7 +33,10 @@ final class LotoTObdSignals
             for (EcuDataItem item : updatedItems)
             {
                 Object value = item.pv.get(EcuDataPv.FID_VALUE);
-                if (value instanceof Number)
+                boolean measured = "measured".equals(item.availability) && item.updatedAt > 0L;
+                boolean stale = measured && System.currentTimeMillis() - item.updatedAt > 60_000L;
+                if (!measured || stale) value = JSONObject.NULL;
+                else if (value instanceof Number)
                 {
                     double numeric = ((Number) value).doubleValue();
                     if (!Double.isFinite(numeric)) continue;
@@ -63,6 +65,7 @@ final class LotoTObdSignals
                 signal.put("mnemonic", mnemonic);
                 signal.put("label", description);
                 signal.put("value", value);
+                signal.put("availability", stale ? "stale" : item.availability);
                 signal.put("unit", item.pv.getUnits());
                 signal.put("pid", item.pid);
                 signal.put("offset", item.ofs);
@@ -86,6 +89,34 @@ final class LotoTObdSignals
             }
         }
         catch (Exception ignored) { /* Registry may be rebuilding after a service change. */ }
+        if ("obd".equals(source) && !com.fr3ts0n.ecu.prot.obd.ElmProt.runDemo) {
+            try {
+                for (com.fr3ts0n.ecu.prot.obd.Peugeot208Profile.Reading r : CommService.elm.peugeotProfile().readings(System.currentTimeMillis())) {
+                    JSONObject item = new JSONObject();
+                    String key = String.format(java.util.Locale.ROOT, "PSA_%02X_%s", r.lid, r.key);
+                    item.put("key", key); item.put("mnemonic", key.toLowerCase(java.util.Locale.ROOT));
+                    item.put("label", r.label); item.put("unit", r.unit); item.put("value", r.value);
+                    item.put("updated_at", r.time); item.put("source", "obd"); item.put("availability", "measured");
+                    item.put("profile", "EDC17C10_BR2_candidate"); item.put("validation", "response_valid_formula_unverified"); item.put("ecu_address","688"); item.put("lid", r.lid); item.put("pid", r.lid);
+                    signals.put(item);
+                }
+            } catch (Exception ignored) {}
+        }
+        if ("obd".equals(source) && !com.fr3ts0n.ecu.prot.obd.ElmProt.runDemo && CommService.elm != null) {
+            try {
+                for (var r : CommService.elm.audiProfile().readings(System.currentTimeMillis())) {
+                    var d=r.definition(); JSONObject item=new JSONObject();
+                    String key=String.format(java.util.Locale.ROOT,"VAG_%03X_%04X",d.address(),d.did());
+                    item.put("key",key);item.put("mnemonic","candidate_"+d.key());item.put("label",d.label());item.put("unit",d.unit());
+                    item.put("value",r.value());item.put("updated_at",r.time());item.put("source","obd");item.put("availability","measured");
+                    item.put("profile","EA288_CUWA_candidate");item.put("validation","response_valid_formula_unverified");
+                    item.put("pid",d.did());item.put("ecu_address",String.format(java.util.Locale.ROOT,"%03X",d.address()));
+                    String equivalent=com.fr3ts0n.ecu.prot.obd.AudiDashboardEquivalent.evidence(d);
+                    if(!equivalent.isEmpty())item.put("dashboard_evidence",equivalent);
+                    signals.put(item);
+                }
+            }catch(Exception ignored){}
+        }
         return signals;
     }
 }

@@ -10,3 +10,6 @@ if (new URLSearchParams(window.location.search).get('icons') === '1') {
 } else {
   root.render(<App />);
 }
+
+// Excluded by Vite from every production and store build.
+if (import.meta.env.DEV) import("./dev/visualInspector.js");

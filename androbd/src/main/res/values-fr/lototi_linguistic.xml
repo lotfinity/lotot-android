@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ling_poll_title">"Autoriser l’IA à relever des mesures ?"</string>
+    <string name="ling_poll_body">"Lecture seule, pendant 30 secondes maximum. Les mesures seront envoyées à LoToTi IA. Aucune écriture dans le calculateur ni commande d’actionneur."</string>
+    <string name="ling_decline">"Refuser"</string>
+    <string name="ling_allow">"Autoriser"</string>
+    <string name="ling_approve">"Autoriser"</string>
+    <string name="ling_snapshot_title">"Partager les données de diagnostic avec LoToTi IA ?"</string>
+    <string name="ling_snapshot_body">"Envoyer les mesures standard actuelles et les codes défaut récents pour cette question uniquement. Le VIN, la position précise et l’adresse de l’adaptateur ne sont pas inclus. Des fournisseurs d’IA externes traitent la demande et peuvent conserver des données. Dans cette version, l’IA ne peut pas envoyer de commandes à votre véhicule."</string>
+    <string name="ling_share_once">"Partager une seule fois"</string>
+    <string name="ling_text_only">"Texte uniquement"</string>
+    <string name="ling_location_title">"Partager votre position avec LoToTi IA ?"</string>
+    <string name="ling_location_body">"Envoyer la position GPS actuelle du téléphone au service IA pour cette demande uniquement. Les recherches à proximité peuvent transmettre cette position à Google Maps. Les journaux du serveur peuvent conserver des données de la demande."</string>
+    <string name="ling_no_location">"Sans localisation"</string>
+    <string name="ling_lab_title">"Partager les mesures de diagnostic avec l’IA de test isolée ?"</string>
+    <string name="ling_lab_body">"Pour cette session au premier plan uniquement, envoyer les mesures standard de simulation ou de données enregistrées à LoToTi IA via HTTPS. Le fournisseur du modèle traite les demandes. Aucun VIN, aucune position ni donnée de véhicule réel n’est envoyé automatiquement. Chaque test actif nécessite une autorisation distincte."</string>
+    <string name="ling_lab_share">"Partager les mesures de test"</string>
+    <string name="ling_auth_expired">"L’autorisation ou la connexion IA a expiré. Réactivez l’accès à l’IA ou reconnectez-vous. Aucune action de diagnostic ne se poursuivra."</string>
+    <string name="ling_test_title">"Autoriser le test de diagnostic en lecture seule ?"</string>
+    <string name="ling_scan_desc">"Codes défaut génériques confirmés, en attente et permanents (45 s maximum)."</string>
+    <string name="ling_measure_desc">"Relever %1$s pendant %2$d secondes."</string>
+    <string name="ling_lab_warning">"Simulation ou données enregistrées uniquement. Aucun effacement, codage ni écriture. Vous devez être à l’arrêt en sécurité."</string>
+    <string name="ling_test_running">"Test de diagnostic en lecture seule"</string>
+    <string name="ling_collecting">"Collecte des mesures de test autorisées. Vous pouvez arrêter à tout moment."</string>
+    <string name="ling_stop">"Arrêter"</string>
+    <string name="ling_gateway_description">"Maintient la collecte des données OBD et la synchronisation hors ligne"</string>
+    <string name="ling_gateway_progress">"Synchronisation · %1$d/%2$d"</string>
+    <string name="ling_gateway_configuration">"En attente de la configuration MQTT"</string>
+    <string name="ling_permission_expired">"L’autorisation a expiré."</string>
+    <string name="ling_permission_invalid">"Autorisation de mesure invalide ou expirée."</string>
+    <string name="ling_enroll_first">"Activez d’abord l’IA de test isolée dans Mises à jour."</string>
+    <string name="ling_measure_rpm">"Régime moteur"</string>
+    <string name="ling_measure_speed">"Vitesse du véhicule"</string>
+    <string name="ling_measure_coolant">"Température du liquide de refroidissement"</string>
+    <string name="ling_measure_map">"Pression dans le collecteur d’admission"</string>
+    <string name="ling_measure_maf">"Débit massique d’air (MAF)"</string>
+    <string name="ling_measure_voltage">"Tension du calculateur"</string>
+    <string name="ling_measure_fuel_rate">"Débit de carburant"</string>
+    <string name="ling_measure_load">"Charge moteur calculée"</string>
+    <string name="ling_measure_iat">"Température de l’air d’admission"</string>
+    <string name="ling_measure_throttle">"Position absolue du papillon"</string>
+</resources>

@@ -1,0 +1,1 @@
+PSA-RE derived read-only ECU field definitions; https://github.com/prototux/PSA-RE; commit 67f7581e7622410efdbb29c7eda3b86982b9b450; original Apache-2.0 license included. Adapted by LottoT.

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ling_poll_title">"Allow AI measurement polling?"</string>
+    <string name="ling_poll_body">"Read-only, for up to 30 seconds. Measurements will be sent to LoToTi AI. No ECU writes or actuator commands."</string>
+    <string name="ling_decline">"Decline"</string>
+    <string name="ling_allow">"Allow"</string>
+    <string name="ling_approve">"Approve"</string>
+    <string name="ling_snapshot_title">"Share diagnostic snapshot with LoToTi AI?"</string>
+    <string name="ling_snapshot_body">"Send current standard measurements and recent fault codes for this question only. No VIN, precise location, or adapter address is included. External AI providers process the request and may retain data. AI cannot send commands to your vehicle in this preview."</string>
+    <string name="ling_share_once">"Share once"</string>
+    <string name="ling_text_only">"Text only"</string>
+    <string name="ling_location_title">"Share location with LoToTi AI?"</string>
+    <string name="ling_location_body">"Send your current phone GPS position to the AI service for this request only. Nearby searches may send the position to Google Maps. Server logs may retain request data."</string>
+    <string name="ling_no_location">"Without location"</string>
+    <string name="ling_lab_title">"Share diagnostic readings with isolated AI?"</string>
+    <string name="ling_lab_body">"For this foreground session only, send standard simulator/replay sensor readings to LoToTi AI over HTTPS. The model provider processes requests. No VIN, location or physical vehicle data is sent automatically. Each active test requires separate approval."</string>
+    <string name="ling_lab_share">"Share lab readings"</string>
+    <string name="ling_auth_expired">"AI authorization or connection expired. Reopen AI enrollment or reconnect. No diagnostic action will continue."</string>
+    <string name="ling_test_title">"Approve read-only diagnostic test?"</string>
+    <string name="ling_scan_desc">"Generic confirmed, pending and permanent fault codes (45s maximum)."</string>
+    <string name="ling_measure_desc">"Measure %1$s for %2$d seconds."</string>
+    <string name="ling_lab_warning">"Simulator/replay only. No clearing, coding or writes. You must be safely stopped."</string>
+    <string name="ling_test_running">"Read-only diagnostic test"</string>
+    <string name="ling_collecting">"Collecting approved lab data. Stop at any time."</string>
+    <string name="ling_stop">"Stop"</string>
+    <string name="ling_gateway_description">"Maintains OBD data collection and offline synchronization"</string>
+    <string name="ling_gateway_progress">"Syncing · %1$d/%2$d"</string>
+    <string name="ling_gateway_configuration">"Waiting for MQTT configuration"</string>
+    <string name="ling_permission_expired">"Permission expired."</string>
+    <string name="ling_permission_invalid">"Invalid or expired measurement permission."</string>
+    <string name="ling_enroll_first">"Enroll isolated AI in Updates first."</string>
+    <string name="ling_measure_rpm">"Engine speed"</string>
+    <string name="ling_measure_speed">"Vehicle speed"</string>
+    <string name="ling_measure_coolant">"Engine coolant temperature"</string>
+    <string name="ling_measure_map">"Intake-manifold pressure"</string>
+    <string name="ling_measure_maf">"MAF airflow"</string>
+    <string name="ling_measure_voltage">"ECU voltage"</string>
+    <string name="ling_measure_fuel_rate">"Fuel rate"</string>
+    <string name="ling_measure_load">"Calculated engine load"</string>
+    <string name="ling_measure_iat">"Intake-air temperature"</string>
+    <string name="ling_measure_throttle">"Absolute throttle position"</string>
+</resources>

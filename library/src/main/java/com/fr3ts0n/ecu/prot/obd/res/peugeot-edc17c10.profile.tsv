@@ -1,0 +1,176 @@
+# LoToTi profile v1; PSA-RE 67f7581e Apache-2.0; candidate
+C7	56	ENGINE_SPEED	Engine speed	rpm	0	16	0.125	0.0	false	true	
+C7	56	VEHICLE_SPEED	Vehicle speed	km/h	16	8	1.0	0.0	false	false	
+C7	56	STATUS_LIMITING_VEHICLE_SPEED	Status of the limiting of the vehicle speed		57	1	1.0	0.0	false	false	0=The function is not active|1=Function activated
+C7	56	ELECTRIC_PARKING_BRAKE_STATUS	Electric Parking Brake status		56	1	1.0	0.0	false	false	0=Electric secondary brake OK|1=Electric secondary brake potentially crossed over
+C7	56	UNCORRECTED_COOLANT_TEMPERATURE	Uncorrected coolant temperature	°C	64	8	1.0	-50.0	false	false	
+C7	56	UNCORRECTED_AIR_TEMPERATURE	Uncorrected air temperature	°C	72	8	1.0	-50.0	false	false	
+C7	56	TEMPERATURE_ALTERNATOR	Temperature of the alternator	°C	80	8	1.0	-50.0	false	false	
+C7	56	BATTERY_TEMPERATURE	Battery temperature	°C	88	8	1.0	-50.0	false	false	
+C7	56	CONTROLLED_ALTERNATOR_REGULATION_VOLTAGE	Controlled alternator regulation voltage	V	104	16	0.01	0.0	false	false	
+C7	56	BATTERY_CHARGE_VOLTAGE_SETTING	Battery charge voltage setting	V	120	16	0.01	10.6	false	false	
+C7	56	ANCILLARIES_BATTERY_CHARGE_STATUS	Ancillaries battery charge status	%	136	8	1.0	0.0	false	false	
+C7	56	ALTERNATOR_SPEED	Alternator speed	rpm	168	8	75.0	0.0	false	false	
+C7	56	PREDICTED_REVERSIBLE_ALTERNATOR_TORQUE_REFERENCE	Predicted reversible alternator torque reference value	N·m	176	8	1.0	0.0	false	false	
+C7	56	TORQUE_NECESSARY_RESTARTING	Torque necessary for restarting	N·m	184	8	1.0	0.0	false	false	
+C7	56	ACTUAL_TORQUE_REVERSIBLE_ALTERNATOR	Actual torque of the reversible alternator	N·m	192	8	1.0	0.0	false	false	
+C7	56	CONDITION_NEUTRAL_SENSOR	Condition of the neutral sensor		207	1	1.0	0.0	false	false	0=Incorrect|1=True
+C7	56	ECO_MODE_DEACTIVATION_STATUS	Eco mode deactivation status		206	1	1.0	0.0	false	false	0=Inactive|1=Active
+C7	56	PRESENCE_OF_DRIVER	Presence of driver		205	1	1.0	0.0	false	false	0=ABSENT|1=PRESENT
+C7	56	REVERSE_GEAR_ENGAGED	Reverse gear engaged		204	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	STOP_AND_START_SWITCH	Stop and Start switch		203	1	1.0	0.0	false	false	0=Released|1=Pressed
+C7	56	POWER_ACCUMULATOR_REPLACEMENT_RESET_STATUS	Power accumulator replacement reset status		202	1	1.0	0.0	false	false	0=Inactive|1=Active
+C7	56	STATUS_REQUEST_RESETTING_POWER_STORAGE_BATTERY	Status of the request for resetting of the power storage battery		201	1	1.0	0.0	false	false	0=Inactive|1=Active
+C7	56	DEACTIVATION_ALTERNATOR	Deactivation of the alternator		200	1	1.0	0.0	false	false	0=Inactive|1=Active
+C7	56	VALUE_CLUTCH_PEDAL_POSITION	Value of the clutch pedal position	%	208	8	1.0	0.0	false	false	
+C7	56	STATUS_STOP_AND_START_FUNCTION	Status of the "Stop and Start" function		224	8	1.0	0.0	false	false	1=Cut off stalled|2=Waiting for switch-off|3=Starter motor circuit|4=Stop (Stop in progress)|5=Recovery when stopped|6=The engine stopped|7=Restarting|8=Alternator load reduction|9=Alternator|14=Power accumulator discharge|15=Precharging of the power accumulator
+C7	56	STOP_AUTHORISED_ECU_SUB_ASSEMBLY	STOP_AUTHORISED_ECU_SUB_ASSEMBLY		239	1	1.0	0.0	false	false	
+C7	56	STOP_AUTHORISED_ENGINE_SUBSYSTEM	Stop authorised by the engine subsystem		238	1	1.0	0.0	false	false	0=Yes|1=NO
+C7	56	STOP_AUTHORISED_BUILT_SYSTEMS_INTERFACE_ECU	Stop authorised by the built-in systems interface ECU		237	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	STOP_AUTHORISED_GEARBOX_ECU	Stop authorised by the gearbox ECU		236	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	STOP_AUTHORISED_POWER_STEERING_ECU	Stop authorised by the power steering ECU		235	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	STOP_AUTHORISED_ECUS_SUSPENSION_AND_WHEELS	Stop authorised by the ECUs for the suspension and wheels		234	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	STOP_AUTHORISED_VOLTAGE_RETAINING_DEVICE_ECU	Stop authorised by the voltage retaining device ECU		233	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REQUEST_RESTARTING_SENT_ELECTRIC_MOTOR_SUB	Request for restarting sent by the electric motor sub-assembly ECU		247	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REQUEST_RESTART_ENGINE_MANAGEMENT_ECU	Request to restart the engine management ECU		246	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REQUEST_RESTARTING_SENT_BSI_ECU	Request for restarting sent by the BSI ECU		245	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REQUEST_RESTARTING_SENT_GEARBOX_ECU	Request for restarting sent by the gearbox ECU		244	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REQUEST_RESTARTING_SENT_POWER_STEERING_ECU	Request for restarting sent by the power steering ECU		243	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REQUEST_RESTARTING_SENT_ECUS_SUSPENSION_AND	Request for restarting sent by the ECUs for the suspension and wheels		242	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REQUEST_RESTARTING_SENT_VOLTAGE_RETAINING_DEVICE	Request for restarting sent by the voltage retaining device ECU		241	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	VACUUM_AVAILABLE_BRAKING_CIRCUIT	Vacuum available in the braking circuit		248	8	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	STATUS_DRIVE_TRAIN	Status of the drive train		256	8	1.0	0.0	false	false	0=Closed|1=Open
+C7	56	POSITION_GEAR_LEVER_AUTOMATIC_GEARBOX	Position of the gear lever(automatic gearbox information)		264	4	1.0	0.0	false	false	
+C7	56	POWER_ACCUMULATOR_TEMPERATURE	Power accumulator temperature	°C	272	8	1.0	-50.0	false	false	
+C7	56	TEMPERATURE_POWER_ELECTRONICS_VOLTAGE_RETAINING	Temperature of the power electronics of the voltage retaining device	°C	280	8	1.0	-50.0	false	false	
+C7	56	VACUUM_VACUUM_CIRCUIT	Vacuum in the vacuum circuit	mbar	288	16	1.0	0.0	false	false	
+C7	56	AUTHORISATION_RESTARTING_RECEIVED_ENGINE_ECU_VIA	Authorisation of restarting received by the engine ECU via the LIN		327	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	AUTHORISATION_RESTARTING_SENT_ENGINE_ECU	Authorisation of restarting sent by the engine ECU to the reversible alternator		326	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REVERSIBLE_ALTERNATOR_STATUS	Reversible Alternator status		323	3	1.0	0.0	false	false	0=Reversible alternator in Neutral mode|4=Reversible alternator in alternator mode
+C7	56	REVERSIBLE_ALTERNATOR_REFERENCE_VALUE	Reversible alternator reference value		320	3	1.0	0.0	false	false	0=Reversible alternator reference vlaue in neutral
+C7	56	STATUS_VOLTAGE_RETAINING_DEVICE	Status of the voltage retaining device		334	2	1.0	0.0	false	false	0=Voltage retaining device passive|1=Voltage retaining device on charge|2=Voltage retaining device on discharge|3=Voltage retaining device faulty
+C7	56	NOMINAL_STATE_HEALTH_POWER_ACCUMULATOR	Nominal state of health of the power accumulator		333	1	1.0	0.0	false	false	0=Yes|1=NO
+C7	56	VOLTAGE_TERMINALS_POWER_ACCUMULATOR	Voltage at the terminals of the power accumulator	V	336	8	0.05	0.0	false	false	
+C7	56	STATUS_VOLTAGE_RETAINING_DEVICE_2	Status of the voltage retaining device		368	8	1.0	0.0	false	false	0=Voltage retaining device operational|1=Overheating of the voltage retaining device|2=Voltage retaining device not operational
+C7	56	STATE_HEALTH_POWER_ACCUMULATOR	State of health of the power accumulator	%	376	8	1.0	0.0	false	false	
+C7	56	ANCILLARY_DRIVE_BELT_REPLACEMENT_REQUIRED	Ancillary drive belt replacement required		384	8	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	CAUSE_ENGINE_NOT_STOPPING	Cause of engine not stopping		392	16	1.0	0.0	false	false	
+C7	56	ELECTRICAL_CAUSE_ENGINE_NOT_STOPPING	Electrical cause of engine not stopping		408	16	1.0	0.0	false	false	
+C7	56	ENGINE_RESTARTABILITY_GUARANTEED_REVERSIBLE	Engine restartability guaranteed by the reversible alternator		430	2	1.0	0.0	false	false	0=Restartability not guaranteed|1=Restartability guaranteed
+C7	56	CONVERGENCE_STATE_HEALTH_POWER_ACCUMULATOR	Convergence of the state of health of the power accumulator		438	2	1.0	0.0	false	false	0=Non-converged state of health|1=Converged state of health
+C7	56	VOLTAGE_RETAINING_DEVICE_ECU_RESTART	Voltage retaining device ECU restart authorisation		445	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	SUSPENSION_AND_WHEELS_ECUS_RESTART_AUTHORISATION	Suspension and wheels ECUs restart authorisation		444	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REVERSIBLE_ALTERNATOR_RESTART_AUTHORISATION	Reversible alternator restart authorisation		443	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REVERSIBLE_ALTERNATOR_STOP_AUTHORISATION	Reversible alternator stop authorisation		442	1	1.0	0.0	false	false	0=NO|1=Yes
+C7	56	REVERSIBLE_ALTERNATOR_RESTART_ORDER	Reversible alternator restart order		441	1	1.0	0.0	false	false	0=NO|1=Yes
+C8	28	CAMSHAFT_CRANKSHAFT_SYNCHRONISATION	Camshaft/crankshaft synchronisation		40	8	1.0	0.0	false	false	0=NO|1=Yes
+C8	28	LAST_PROGRAMMING_EGR_VALVE	Last programming of the EGR valve		50	1	1.0	0.0	false	false	
+C8	28	LAST_PROGRAMMING_TURBO	Last programming of the turbo		53	1	1.0	0.0	false	false	
+C8	28	LAST_INITIALISATION_VALUE_AIR_MIXER	Last initialisation value for the air mixer		51	1	1.0	0.0	false	false	
+C8	28	FIRST_PROGRAMMING_TURBO	First programming of the turbo		60	1	1.0	0.0	false	false	
+C8	28	FIRST_INITIALISATION_AIR_MIXER	First initialisation of the air mixer		58	1	1.0	0.0	false	false	
+C8	28	INITIAL_PROGRAMMED_POSITION_EGR_VALVE_LOWER	Initial programmed position of the EGR valve lower limit	%	72	8	1.0	0.0	false	false	
+C8	28	LAST_PROGRAMMED_POSITION_EGR_VALVE_LOWER_LIMIT	Last programmed position of the EGR valve lower limit	%	88	8	1.0	0.0	false	false	
+C8	28	INITIAL_PROGRAMMED_POSITION_AIR_MIXER_UPPER	Initial programmed position of the air mixer upper limit	%	128	8	1.0	0.0	false	false	
+C8	28	INITIAL_PROGRAMMED_POSITION_AIR_MIXER_LOWER	Initial programmed position of the air mixer lower limit	%	136	8	1.0	0.0	false	false	
+C8	28	LAST_PROGRAMMED_POSITION_AIR_MIXER_UPPER_LIMIT	Last programmed position of the air mixer upper limit	%	144	8	1.0	0.0	false	false	
+C8	28	LAST_PROGRAMMED_POSITION_AIR_MIXER_LOWER_LIMIT	Last programmed position of the air mixer lower limit	%	152	8	1.0	0.0	false	false	
+C8	28	INITIAL_TURBO_UPPER_STOP_POSITION_PROGRAMMED	Initial turbo upper stop position programmed	%	192	8	1.0	0.0	false	false	
+C8	28	INITIAL_TURBO_LOWER_STOP_POSITION_PROGRAMMED	Initial turbo lower stop position programmed	%	200	8	1.0	0.0	false	false	
+C8	28	LAST_TURBO_UPPER_STOP_POSITION_PROGRAMMED	Last turbo upper stop position programmed	%	208	8	1.0	0.0	false	false	
+C8	28	LAST_TURBO_LOWER_STOP_POSITION_PROGRAMMED	Last turbo lower stop position programmed	%	216	8	1.0	0.0	false	false	
+C9	46	ENGINE_SPEED	Engine speed	rpm	0	16	0.125	0.0	false	false	
+C9	46	OPEN_CYCLE_RATIO_CONTROLLING_REGULATION_FUEL	Open cycle ratio controlling the regulation of the fuel flow	%	72	8	1.0	0.0	false	false	
+C9	46	FUEL_PRESSURE_REFERENCE_VALUE	Fuel pressure reference value	bar	80	16	1.0	0.0	false	true	
+C9	46	MEASURED_FUEL_PRESSURE	Measured fuel pressure	bar	96	16	1.0	0.0	false	true	
+C9	46	CALCULATED_FLOW_INJECTED	Calculated flow injected	mg/stroke	112	16	0.1	0.0	false	true	
+C9	46	CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_1	Correction of injector flow rate cylinder 1	mg/stroke	128	16	0.1	-50.0	false	true	
+C9	46	CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_2	Correction of injector flow rate cylinder 2	mg/stroke	144	16	0.1	-50.0	false	true	
+C9	46	CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_3	Correction of injector flow rate cylinder 3	mg/stroke	160	16	0.1	-50.0	false	true	
+C9	46	CORRECTION_INJECTOR_FLOW_RATE_CYLINDER_4	Correction of injector flow rate cylinder 4	mg/stroke	176	16	0.1	-50.0	false	true	
+C9	46	FUEL_TEMPERATURE	Fuel temperature	°C	224	8	1.0	-50.0	false	false	
+C9	46	CONTROL_VOLTAGE_INJECTORS_BANK_1	Control voltage of the injectors of Bank 1	V	232	8	1.0	0.0	false	false	
+C9	46	INJECTOR_OPENING_CORRECTION_STRATEGIES	Injector opening correction strategies activation status		248	8	1.0	0.0	false	false	0=Inactive|1=Active
+C9	46	CYLINDER_1_INJECTION_TIME	Cylinder 1 injection time	ms	256	16	0.01	0.0	false	true	
+C9	46	CYLINDER_2_INJECTION_TIME	Cylinder 2 injection time	ms	272	16	0.01	0.0	false	true	
+C9	46	CYLINDER_3_INJECTION_TIME	Cylinder 3 injection time	ms	288	16	0.01	0.0	false	true	
+C9	46	CYLINDER_4_INJECTION_TIME	Cylinder 4 injection time	ms	304	16	0.01	0.0	false	true	
+C9	46	CURRENT_CONSUMED_DIESEL_FUEL_HIGH_PRESSURE_PUMP	Current consumed by the diesel fuel high pressure pump	mA	352	8	9.803921	0.0	false	false	
+C9	46	STATUS_LIMITATION_RAIL_PRESSURE_REFERENCE_VALUE	Status of the limitation of the rail pressure reference value		360	8	1.0	0.0	false	false	0=No limitation|1=Speed limiter activated
+CA	41	ENGINE_SPEED	Engine speed	rpm	0	16	0.125	0.0	false	false	
+CA	41	CATALYTIC_CONVERTER_DOWNSTREAM_TEMPERATURE	Catalytic converter downstream temperature	°C	16	8	3.5294	0.0	false	false	
+CA	41	AIR_FLOW_SENSOR_AIR_TEMPERATURE	Air flow sensor air temperature	°C	32	8	1.0	-50.0	false	false	
+CA	41	AIR_MANIFOLD_TEMPERATURE	Air manifold temperature	°C	40	8	1.0	-50.0	false	false	
+CA	41	TURBO_PRESSURE_REFERENCE_VALUE	Turbo pressure reference value	mbar	48	16	1.0	0.0	false	false	
+CA	41	TURBO_PRESSURE_MEASURED	Turbo pressure measured	mbar	64	16	1.0	0.0	false	false	
+CA	41	ATMOSPHERIC_PRESSURE	Atmospheric pressure	mbar	80	16	1.0	0.0	false	false	
+CA	41	TURBO_POSITION_REFERENCE_VALUE	Turbo position reference value	%	96	8	1.0	0.0	false	false	
+CA	41	TURBO_POSITION_REPEAT	Turbo position repeat	%	104	8	1.0	0.0	false	false	
+CA	41	AIR_METERING_VALVE_POSITION_SETTING	Air metering valve position setting	%	128	8	1.0	0.0	false	false	
+CA	41	AIR_METERING_VALVE_POSITION_COPY	Air metering valve position copy	%	136	8	1.0	0.0	false	false	
+CA	41	PERCENTAGE_MAIN_ROAD_DRIVING_SINCE_LAST	Percentage main road driving since the last regeneration	%	144	8	3.92	0.0	false	false	
+CA	41	PERCENTAGE_MOTORWAY_DRIVING_SINCE_LAST	Percentage motorway driving since the last regeneration	%	152	8	3.92	0.0	false	false	
+CA	41	LOW_ADDITIVE_LEVEL_REACHED	Low additive level reached		167	1	1.0	0.0	false	false	
+CA	41	EGR_VALVE_POSITION_COPY	EGR valve position copy	%	168	8	1.0	0.0	false	false	
+CA	41	VOLUMERESADDGO	Volumeresaddgo		176	8	0.01961	0.0	false	false	
+CA	41	EGR_EXCHANGER_BYPASS_POSITION_REFERENCE_VALUE	EGR exchanger Bypass position reference value	%	192	8	1.0	0.0	false	false	
+CA	41	EXTERIOR_AIR_TEMPERATURE	Exterior air temperature	°C	256	8	1.0	-50.0	false	false	
+CA	41	OPEN_CYCLE_RATIO_AIR_MIXER_ELECTROVALVE	Open Cycle Ratio for the air mixer electrovalve	%	264	16	0.1	-100.0	false	false	
+CA	41	OPENING_CYCLIC_RATIO_TURBO_PRESSURE_SOLENOID	Opening cyclic ratio of the turbo pressure solenoid valve	%	280	8	1.0	0.0	false	false	
+CA	41	AIR_FLOW_SETTING	Air flow setting	mg/stroke	296	16	1.0	0.0	false	false	
+CA	41	MEASURED_AIR_FLOW	Measured air flow	mg/stroke	312	16	1.0	0.0	false	false	
+CB	37	ENGINE_SPEED	Engine speed	rpm	0	16	0.125	0.0	false	false	
+CB	37	MIXTURE_CALCULATED_OXYGEN_SENSOR	Mixture calculated from the oxygen sensor		32	16	0.001	0.0	false	false	
+CB	37	ACTIVATION_OXYGEN_SENSOR_HEATING	Activation of the oxygen sensor heating	%	48	8	1.0	0.0	false	false	
+CB	37	TOTAL_WEIGHT_SOOT_PARTICLE_FILTER	Total weight of soot in the particle filter	G/l	72	16	0.001	0.0	false	true	
+CB	37	ASH_LEVEL_PARTICLE_FILTER	Ash level in the particle filter	%	88	8	1.0	0.0	false	true	
+CB	37	DISTANCE_REMAINING_BEFORE_REPLACEMENT_PARTICLE	Distance remaining before replacement of the particle filter	km	96	24	1.0	0.0	false	true	
+CB	37	DIFFERENCE_PRESSURE_BETWEEN_PARTICULATE_EMISSION	Difference in pressure between particulate emission filter input/output	mbar	120	16	1.0	0.0	false	true	
+CB	37	VOLUME_ADDITIVE_TANK	Volume of the additive tank	mL	136	16	1.0	0.0	false	false	
+CB	37	VOLUME_ADDITIVE_REMAINING_ADDITIVE_RESERVOIR_OR	Volume of additive remaining in the additive reservoir or pouch	mL	152	16	1.0	0.0	false	false	
+CB	37	PARTICLE_FILTER_UPSTREAM_TEMPERATURE	Particle filter upstream temperature	°C	200	16	1.0	0.0	false	false	
+CB	37	STATUS_REGENERATION	Status of the regeneration		221	1	1.0	0.0	false	true	
+CB	37	POWER_CONSUMING_EQUIPMENT_ACTIVATION_REQUEST	Power consuming equipment activation request		220	1	1.0	0.0	false	false	
+CB	37	AUTHORISATION_OF_REGENERATION	Authorisation of regeneration		219	1	1.0	0.0	false	false	
+CB	37	MINIMUM_ADDITIVE_LEVEL	Minimum additive level		223	1	1.0	0.0	false	false	
+CB	37	EXHAUST_HEAT_RECOVERY	Exhaust heat recovery		218	1	1.0	0.0	false	false	
+CB	37	DISTANCE_TRAVELLED_SINCE_LAST_REGENERATION	Distance travelled since the last regeneration	km	224	16	1.0	0.0	false	true	
+CB	37	AVERAGE_DISTANCE_BETWEEN_LAST_10_REGENERATIONS	Average distance between the last 10 regenerations	km	240	16	1.0	0.0	false	true	
+CB	37	ABILITY_CARRY_OUT_REGENERATION_SHORT_TERM	Ability to carry out a regeneration (in the short term)	%	256	8	1.0	0.0	false	false	
+CB	37	ABILITY_CARRY_OUT_REGENERATION_LONG_TERM	Ability to carry out a regeneration (in the long term)	%	264	8	1.0	0.0	false	false	
+CB	37	DISTANCE_TRAVELLED_SINCE_PARTICULATE_FILTER_LAST	Distance travelled since particulate filter last changed	km	272	24	1.0	0.0	false	false	
+CC	29	ENGINE_SPEED	Engine speed	rpm	0	16	0.125	0.0	false	false	
+CC	29	VEHICLE_SPEED	Vehicle speed	km/h	16	8	1.0	0.0	false	false	
+CC	29	PRE_POST_HEATING_RELAY	Pre-post heating relay		31	1	1.0	0.0	false	false	
+CC	29	ACCELERATOR_PEDAL_POINT_RESISTANCE_INFORMATION	Accelerator pedal point of resistance information		28	1	1.0	0.0	false	false	
+CC	29	MAIN_BRAKE_PEDAL	Main brake pedal		30	1	1.0	0.0	false	false	
+CC	29	REDUNDANT_BRAKE_PEDAL	Redundant brake pedal		29	1	1.0	0.0	false	false	
+CC	29	CRUISE_CONTROL_STATUS	Cruise control status		27	1	1.0	0.0	false	false	
+CC	29	SPEED_LIMITER_STATUS	Speed limiter status		26	1	1.0	0.0	false	false	
+CC	29	ACCELERATOR_PEDAL_SIGNAL_VOLTAGE_1	Accelerator pedal signal voltage 1	mV	32	16	1.0	0.0	false	false	
+CC	29	ACCELERATOR_PEDAL_SIGNAL_VOLTAGE_2	Accelerator pedal signal voltage 2	mV	48	16	1.0	0.0	false	false	
+CC	29	ACCELERATOR_PEDAL_POSITION	Accelerator pedal position	%	64	8	1.0	0.0	false	false	
+CC	29	GEAR_RATIO	Gear ratio		74	6	1.0	0.0	false	false	0=Neutral|1=Ratio 1|2=Ratio 2|3=Ratio 3|4=Ratio 4|5=Ratio 5|6=Ratio 6|7=Ratio 7|8=Drive|9=Reverse gear|10=Parking
+CC	29	TYPE_OF_GEARBOX	Type of gearbox		72	2	1.0	0.0	false	false	0=Manual gearbox|1=Automatic gearbox|2=Piloted manual gearbox|3=Other
+CC	29	CRUISE_CONTROL_SPEED_SETTING	Cruise control speed setting	km/h	80	8	1.0	0.0	false	false	254=Inactive|255=Invalid value
+CC	29	SPEED_LIMITER_REFERENCE_SPEED	Speed limiter reference speed	km/h	88	8	1.0	0.0	false	false	254=Inactive|255=Invalid value
+CC	29	ALTERNATOR_CHARGE_REFERENCE	Alternator charge reference	ms	104	8	50.0	0.0	false	false	
+CC	29	BATTERY_VOLTAGE	Battery voltage	V	120	8	0.1	0.0	false	false	
+CC	29	SUPPLY_VOLTAGE_5V_N_DEG_1	Supply voltage 5V n°1	mV	128	16	1.0	0.0	false	false	
+CC	29	SUPPLY_VOLTAGE_5V_N_DEG_2	Supply voltage 5V n°2	mV	144	16	1.0	0.0	false	false	
+CC	29	SUPPLY_VOLTAGE_5V_N_DEG_3	Supply voltage 5V n°3	mV	160	16	1.0	0.0	false	false	
+CC	29	TEMPERATURE_ALTERNATOR	Temperature of the alternator	°C	176	8	1.0	0.0	false	false	
+CC	29	POWER_RELAY_CONTROL	Power relay control		184	8	1.0	0.0	false	false	0=Inactive|1=Active
+CC	29	ADDITIONAL_HEATING_COMMAND	Additional heating command		192	8	1.0	0.0	false	false	255=Additional heating not present
+CC	29	CLUTCH_PEDAL_POSITION	Clutch pedal position	%	200	8	1.0	0.0	false	false	
+CC	29	CONTROL_STARTING_PROHIBITION_WIRED_INFORMATION	Control of the starting prohibition (wired information)		231	1	1.0	0.0	false	false	
+CC	29	CONTROL_STARTING_PROHIBITION_MULTIPLEXED	Control of the starting prohibition (multiplexed information)		230	1	1.0	0.0	false	false	
+CD	15	ENGINE_SPEED	Engine speed	rpm	0	16	0.125	0.0	false	false	
+CD	15	COOLANT_TEMPERATURE	Coolant temperature	°C	24	8	1.0	-50.0	false	false	
+CD	15	COOLING_FAN_ASSEMBLY_SPEED_REFERENCE	Cooling fan assembly speed reference	%	32	8	1.0	0.0	false	false	
+CD	15	FAN_ASSEMBLY_SPEED	Fan assembly speed	%	40	8	1.0	0.0	false	false	
+CD	15	FAN_RELAY_2	Fan relay 2		56	8	1.0	0.0	false	false	0=Not controlled|1=Piloted (slow speed)
+CD	15	AIR_CONDITIONING_CIRCUIT_PRESSURE	Air conditioning circuit pressure	bar	72	16	0.1	0.0	false	false	
+CD	15	OIL_PRESSURE	Oil pressure		88	8	1.0	0.0	false	false	0=OK|1=Insufficient|255=Invalid value
+CD	15	OIL_LEVEL	Oil level	mV	104	16	1.0	0.0	false	false	
+CE	11	STATUS_OF_ENGINE	Status of engine		80	8	1.0	0.0	false	false	0=Cut off stalled|1=In preparation|2=Driven starting|3=Autonomous starting|4=Engine running|5=Driven restarting|6=Autonomous restarting
