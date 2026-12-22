@@ -39,4 +39,14 @@
     <string name="ling_measure_load">"حمل المحرك المحسوب"</string>
     <string name="ling_measure_iat">"حرارة الهواء الداخل للموتور"</string>
     <string name="ling_measure_throttle">"الوضعية المطلقة لـ papillon"</string>
+    <string name="ling_pilot_share_title">"مشاركة قراءات الفحص مع مساعد LoToTi ؟"</string>
+    <string name="ling_pilot_share_body">"أثناء استخدام التطبيق فقط، شارك قراءات OBD القياسية عبر HTTPS. قد يحتفظ مزوّدو الذكاء الاصطناعي الخارجيون بالبيانات. لا يُرسل رقم VIN أو الموقع أو عنوان جهاز الفحص. كل قراءة لرموز الأعطال تحتاج موافقة مستقلة."</string>
+    <string name="ling_pilot_share">"مشاركة القراءات"</string>
+    <string name="ling_pilot_scan_warning">"قراءة رموز أعطال OBD العامة فقط. بلا مسح أو ترميز أو كتابة. خليك واقف في مكان آمن والكونتاكت شغّال. الفحص لا يشمل كل وحدات التحكم."</string>
+    <string name="ling_pilot_session_unavailable">"جلسة الفحص غير متاحة. تقدر تهدر مع المساعد أو تدير فحص من صفحة الصحة. عاود الاتصال وأنت واقف بأمان."</string>
+    <string name="ling_pilot_snapshot_title">"مشاركة قراءات الفحص مع مساعد LoToTi ؟"</string>
+    <string name="ling_pilot_snapshot_body">"إرسال القراءات القياسية ورموز الأعطال الأخيرة لهذا السؤال فقط. لا يُرسل VIN أو الموقع أو عنوان جهاز الفحص. قد يحتفظ مزوّدو الذكاء الاصطناعي الخارجيون بالبيانات."</string>
+    <string name="ling_ai_context_permission_title">مشاركة بيانات السيارة مع LoToTi AI</string>
+    <string name="ling_ai_context_permission_body">كل سؤال للذكاء الاصطناعي يرافقه نوع السيارة والقياسات الأخيرة وأكواد الأعطال المتاحة. ما نشاركوش الموقع ولا رقم الهيكل. تقدر تبدّل الاختيار من الإعدادات. أي فحص يطلب موافقة وحدو.</string>
+    <string name="ling_ai_context_allow">اسمح بالمشاركة</string>
 </resources>

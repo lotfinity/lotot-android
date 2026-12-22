@@ -41,16 +41,35 @@ public final class DiagnosticProfile {
   for(var e:patches.entrySet()){
    String file=e.getKey();int cols=columns(file);
    List<List<String>> rows=e.getValue();
-   if(rows.isEmpty()||(total+=rows.size())>32)throw new IllegalArgumentException("Patch count");
+   if(rows.isEmpty()||(total+=rows.size())>256)throw new IllegalArgumentException("Patch count");
    List<String[]> bundled=readBase(file,cols,false,false);
    List<String[]> effective=hasLocal(file)?readBase(file,cols,true,false):bundled;
-   Set<String> keys=new HashSet<>();
+   Set<String> keys=new HashSet<>(), addresses=new HashSet<>();
    for(List<String> row:rows){
     String[] a=row.toArray(new String[0]);
     if(a.length!=12||!a[3].matches("[\\p{L}\\p{N} .,:()/_+%-]{1,100}")||!keys.add(key(a,cols)))throw new IllegalArgumentException("Patch row");
-    if(!matches(bundled,a,cols)||!matches(effective,a,cols))throw new IllegalArgumentException("Unapproved request or formula");
+    if(cols==10&&AudiReviewPolicy.held(hex(a[0]),hex(a[1])))throw new IllegalArgumentException("Held diagnostic request");
+    if(cols==10&&!addresses.add(a[0]+":"+a[1]))throw new IllegalArgumentException("Duplicate Audi DID");
+    boolean original=matches(bundled,a,cols)&&matches(effective,a,cols);
+    if(!original&&!(cols==10&&approvedNewAudi(a,bundled,effective)))throw new IllegalArgumentException("Unapproved request or formula");
    }
   }
+ }
+ // This method is reached only after signed-content verification at the native
+ // trust boundary. Server registration additionally requires an exact reviewed
+ // contract. New rows cannot change existing addresses, formulae or identity,
+ // invoke write/session services, add routes, or exceed the numeric envelope.
+ private static final Set<String> EXTENSION_UNITS=Set.of("","°C","°","V","mV","A","mA","%","rpm","bar","mbar","hPa","kPa","Pa","MPa","L","L/h","km","km/h","m","mm","g","kg","g/s","kg/h","ms","s","min","h","N·m","m/s²","mg/stroke");
+ private static boolean approvedNewAudi(String[] a,List<String[]> bundled,List<String[]> effective){
+  try{
+   if(!Set.of("7E0","7E1").contains(a[0])||!a[1].matches("[123][0-9A-F]{3}")||!a[2].equals("obdb_"+a[0].toLowerCase(Locale.ROOT)+"_"+a[1].toLowerCase(Locale.ROOT))||!EXTENSION_UNITS.contains(a[4]))return false;
+   int bytes=integer(a[5]),start=integer(a[10]),field=integer(a[11]);
+   bool(a[6]);bool(a[9]);double scale=number(a[7]),offset=number(a[8]);
+   if(bytes<1||bytes>6||start!=0||field!=bytes||scale==0||Math.abs(scale)>1000000||Math.abs(offset)>1000000)return false;
+   for(List<String[]> list:List.of(bundled,effective))for(String[] r:list)
+    if((r[0].equals(a[0])&&r[1].equals(a[1]))||r[2].equals(a[2]))return false;
+   return true;
+  }catch(RuntimeException invalid){return false;}
  }
  private static int columns(String file){
   return switch(file){case "audi-cuwa.profile.tsv"->10;case "peugeot-edc17c10.profile.tsv"->12;default->throw new IllegalArgumentException("Profile file");};
@@ -79,7 +98,9 @@ public final class DiagnosticProfile {
   if(file.equals("peugeot-edc17c10.profile.tsv"))return rows; // Legacy unmatched PSA decoding must remain unchanged.
   for(List<String> patch:signedOverlay.getOrDefault(file,List.of())){
    String[] a=patch.toArray(new String[0]);
-   for(String[] row:rows)if(key(row,columns).equals(key(a,columns))&&sameContract(row,a,columns))row[3]=a[3];
+   boolean found=false;
+   for(String[] row:rows)if(key(row,columns).equals(key(a,columns))&&sameContract(row,a,columns)){row[3]=a[3];found=true;}
+   if(!found&&columns==10&&approvedNewAudi(a,rows,rows))rows.add(a);
   }
   return rows;
  }
@@ -139,7 +160,13 @@ public final class DiagnosticProfile {
  public record Sensor(String profile,String module,String key,String label,String unit,String header,String request,String strategy,boolean enabled,String provenance) {}
  public static List<Sensor> catalog(){
   List<Sensor> out=new ArrayList<>();
-  for(var d:AudiReadSession.DEFS)out.add(new Sensor("audi_q3_cuwa",UdsModuleRegistry.moduleName(d.address()),d.key(),d.label(),d.unit(),String.format(Locale.ROOT,"%03X",d.address()),String.format(Locale.ROOT,"22%04X",d.did()),"uds22",!UdsModuleRegistry.modules().containsKey(d.address())||UdsModuleRegistry.modules().get(d.address()).identityConfigured(),source("audi-cuwa.profile.tsv","OBDb Audi-Q3 / CC BY-SA 4.0")));
+  for(var d:AudiReadSession.DEFS){
+   boolean held=AudiReviewPolicy.held(d);
+   String provenance=source("audi-cuwa.profile.tsv","OBDb Audi-Q3 / CC BY-SA 4.0");
+   if(held)provenance+=" — "+AudiReviewPolicy.holdReason(d.address(),d.did());
+   else if(AudiReviewPolicy.unitStatus(d).equals("unconfirmed"))provenance+=" — Unit unconfirmed";
+   out.add(new Sensor("audi_q3_cuwa",UdsModuleRegistry.moduleName(d.address()),d.key(),d.label(),d.unit(),String.format(Locale.ROOT,"%03X",d.address()),String.format(Locale.ROOT,"22%04X",d.did()),held?"uds22_review_held":"uds22",!held&&(!UdsModuleRegistry.modules().containsKey(d.address())||UdsModuleRegistry.modules().get(d.address()).identityConfigured()),provenance));
+  }
   for(var m:UdsModuleRegistry.modules().values())out.add(new Sensor("audi_q3_cuwa",m.name(),m.probeKey(),"Read module part identity","",String.format(Locale.ROOT,"%03X",m.request()),String.format(Locale.ROOT,"22%04X",m.identityDid()),"uds_identity_probe",true,"Discovery only; ECU identity unverified"));
   for(var r:Peugeot208Profile.RECORDS)for(var f:r.fields)out.add(new Sensor("peugeot_208_edc17c10_br2","Engine",String.format(Locale.ROOT,"%02X:%s",r.lid,f.key),f.candidate?signedPeugeotFieldLabel(r.lid,f.key,f.label):f.label,f.unit,"6A8",String.format(Locale.ROOT,"21%02X",r.lid)+(f.candidate?"8001":""),f.candidate?"psa_field":"psa_layout_reference",f.candidate,source("peugeot-edc17c10.profile.tsv","PSA-RE / Apache-2.0")));
   return List.copyOf(out);

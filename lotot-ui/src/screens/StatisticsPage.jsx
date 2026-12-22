@@ -2,10 +2,11 @@ import {useState} from 'react';
 import {t} from '../i18n.js';
 import {dayKey,dateOffset,weekStart,summarizeDays,fuelCostSummary} from '../driveStatistics.js';
 import {decimal} from '../tripFuel.js';
+import {initialFuelPrefs,readPilot} from '../pilotPreferences.js';
 import Icon from '../icons/Icon.jsx';
 const currencies=['TRY','DZD','EUR','USD','GBP','MAD','TND'];
 const prefsKey='lototi.stats.fuel.v1';
-function readPrefs(){try{const p=JSON.parse(localStorage.getItem(prefsKey)||'{}');return {price:String(p.price||''),average:String(p.average||''),currency:currencies.includes(p.currency)?p.currency:'TRY'};}catch{return {price:'',average:'',currency:'TRY'};}}
+function readPrefs(){try{return initialFuelPrefs(JSON.parse(localStorage.getItem(prefsKey)||'{}'),readPilot());}catch{return initialFuelPrefs({},readPilot());}}
 const fmt=(n,d=1)=>n==null?'—':Number(n).toFixed(d);
 function elapsed(ms){return ms>0?(ms<60000?Math.floor(ms/1000)+' s':Math.floor(ms/3600000)+' h '+Math.floor(ms/60000)%60+' min'):'—';}
 function Stat({label,value,unit}){return <div className="stats-cell"><small>{label}</small><strong dir="ltr">{value}<small>{value==='—'?'':' '+unit}</small></strong></div>}

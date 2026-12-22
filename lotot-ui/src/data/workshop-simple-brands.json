@@ -1,0 +1,242 @@
+{
+  "Acura": {
+    "asset": "si-acura.svg",
+    "provider": "simple-icons",
+    "source": "https://www.acura.com",
+    "artist": "Simple Icons contributors; Acura",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "https://www.honda.com/privacy/terms-and-conditions",
+    "sha256": "5acb0e4d2935d9902cf6f06b7abb6b4390e7bbe204f47e0b1bd0df3a3fc9e642"
+  },
+  "Aston Martin": {
+    "asset": "si-astonmartin.svg",
+    "provider": "simple-icons",
+    "source": "https://www.astonmartin.com",
+    "artist": "Simple Icons contributors; Aston Martin",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "c6423d510896fb31d55f51b48c26ca0f3849d4fe107c576a1c50153314bd86de"
+  },
+  "Bentley": {
+    "asset": "si-bentley.svg",
+    "provider": "simple-icons",
+    "source": "https://en.wikipedia.org/wiki/File:Bentley_logo_2.svg",
+    "artist": "Simple Icons contributors; Bentley",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "1f07419b93ca531876dcdddae4627e3b0588e2a05479b7cf57bb1419603b80f4"
+  },
+  "Bugatti": {
+    "asset": "si-bugatti.svg",
+    "provider": "simple-icons",
+    "source": "https://newsroom.bugatti.com",
+    "artist": "Simple Icons contributors; Bugatti",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "86a5c1e22628c7d4b155d41560cd3fdbda486e7feceb38378f5f94764b7806a3"
+  },
+  "Cadillac": {
+    "asset": "si-cadillac.svg",
+    "provider": "simple-icons",
+    "source": "https://www.cadillac.com",
+    "artist": "Simple Icons contributors; Cadillac",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "https://www.gm.com/copyright-trademark",
+    "sha256": "aec91d6dba7fd61378188bd74672909a9695d02b933f15580a7fe9620216fe70"
+  },
+  "Chrysler": {
+    "asset": "si-chrysler.svg",
+    "provider": "simple-icons",
+    "source": "https://www.stellantis.com/en/brands/chrysler",
+    "artist": "Simple Icons contributors; Chrysler",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "760fe7ef4fccc504bee0a9f4ac91e2ca23bffd9c294aa92a3922538b50c3c403"
+  },
+  "Ferrari": {
+    "asset": "si-ferrari.svg",
+    "provider": "simple-icons",
+    "source": "https://www.ferrari.com",
+    "artist": "Simple Icons contributors; Ferrari",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "583319b753b043bcfd0a06c3d5889cfe36c30d81262635ed5d24e14f31fa9735"
+  },
+  "General Motors": {
+    "asset": "si-generalmotors.svg",
+    "provider": "simple-icons",
+    "source": "https://www.gm.com",
+    "artist": "Simple Icons contributors; General Motors",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "e5957f18f6ce6cb554a3e38d766bcfc7e3a820fc8b79834ae65b47e44f5bd4c3"
+  },
+  "Infiniti": {
+    "asset": "si-infiniti.svg",
+    "provider": "simple-icons",
+    "source": "https://www.infiniti.com",
+    "artist": "Simple Icons contributors; INFINITI",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "f88f745ff6fd051f1186c17864520ebd41cdd4175ee4dd99e20d673928eae097"
+  },
+  "Lada": {
+    "asset": "si-lada.svg",
+    "provider": "simple-icons",
+    "source": "https://www.lada.ru",
+    "artist": "Simple Icons contributors; LADA",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "2b7c49423d526cc3f9b2a02d113a84095d5de2130ebc63c867e434cb2a4b147b"
+  },
+  "Lamborghini": {
+    "asset": "si-lamborghini.svg",
+    "provider": "simple-icons",
+    "source": "https://www.lamborghini.com",
+    "artist": "Simple Icons contributors; Lamborghini",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "c1c5fed94cf25f0855b05853fcaebdfb640899b34c733376a1c486196bd7e5e7"
+  },
+  "MAN": {
+    "asset": "si-man.svg",
+    "provider": "simple-icons",
+    "source": "https://man.eu/corporate/en/homepage.html",
+    "artist": "Simple Icons contributors; MAN",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "251a4feb52d05ddba0e4d3a93333ccb532f20c8a33eb637470e354d6e5782d81"
+  },
+  "Maserati": {
+    "asset": "si-maserati.svg",
+    "provider": "simple-icons",
+    "source": "https://www.stellantis.com/en/brands/maserati",
+    "artist": "Simple Icons contributors; Maserati",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "be4ff671866eb694fa6f5756a5ffdef5b9694c4b3c895ff01427b9d98d144b91"
+  },
+  "Mazda": {
+    "asset": "si-mazda.svg",
+    "provider": "simple-icons",
+    "source": "https://www.mazda.com/en/about/profile/library/",
+    "artist": "Simple Icons contributors; Mazda",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "e25b1b282b433e90afb5a8053f50dd69c83e786d08794516136adeb60a0f1bb9"
+  },
+  "McLaren": {
+    "asset": "si-mclaren.svg",
+    "provider": "simple-icons",
+    "source": "https://cars.mclaren.com",
+    "artist": "Simple Icons contributors; McLaren",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "f53570a9dde333b4f55211831baa3cad69d6c8b01681405a232e97a883506a26"
+  },
+  "MG": {
+    "asset": "si-mg.svg",
+    "provider": "simple-icons",
+    "source": "https://www.mg.co.uk/themes/custom/mg/assets/images/svg/mg-logo-desktop.svg",
+    "artist": "Simple Icons contributors; MG",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "https://www.mg.co.uk/terms-and-conditions",
+    "sha256": "51b79569d32c05fb19e99f03c8ff8edd90a445b3d8f732a9e8bd8899e7a2a350"
+  },
+  "Mini": {
+    "asset": "si-mini.svg",
+    "provider": "simple-icons",
+    "source": "https://mini.com",
+    "artist": "Simple Icons contributors; Mini",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "b6a2b61d674bf15ef45a468962eca1faac42234ff24b13812c4a16bbc71fcb77"
+  },
+  "Polestar": {
+    "asset": "si-polestar.svg",
+    "provider": "simple-icons",
+    "source": "https://commons.wikimedia.org/wiki/File:Polestar_logo_2020.svg",
+    "artist": "Simple Icons contributors; Polestar",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "543ac583c8f6113152e310d7c7f6fbdf1516b28c3aed0d2cf3121030f406aebf"
+  },
+  "Porsche": {
+    "asset": "si-porsche.svg",
+    "provider": "simple-icons",
+    "source": "https://www.porsche.com",
+    "artist": "Simple Icons contributors; Porsche",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "cc78f5661cf80886fa5d94bd13a0f32eca0ba39716dd8154f454bb992c8864a0"
+  },
+  "RAM": {
+    "asset": "si-ram.svg",
+    "provider": "simple-icons",
+    "source": "https://www.fcaci.com/x/RAMv15",
+    "artist": "Simple Icons contributors; Ram",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "https://www.fcaci.com/x/RAMv15",
+    "sha256": "fc5e3086092934d242f34c0e3098b1e745c0c975349702015e4298199250b9b0"
+  },
+  "Smart": {
+    "asset": "si-smart.svg",
+    "provider": "simple-icons",
+    "source": "https://global.smart.com",
+    "artist": "Simple Icons contributors; smart",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "ae7c0c92c9ebd055b732bc4f882cfa14dd0b3b7099628405d8408420bffe18fd"
+  },
+  "Suzuki": {
+    "asset": "si-suzuki.svg",
+    "provider": "simple-icons",
+    "source": "https://www.suzuki.ie",
+    "artist": "Simple Icons contributors; Suzuki",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "3ef67701d67dcb096645dbaf16cf5cad9dc9f04826d394b471a9f43aee4a2596"
+  },
+  "Vauxhall": {
+    "asset": "si-vauxhall.svg",
+    "provider": "simple-icons",
+    "source": "https://www.stellantis.com/en/brands/vauxhall",
+    "artist": "Simple Icons contributors; Vauxhall",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "1da470fc0de1c62e9d8e377ba775d8e8a947e022a16fe5b65d7782c0bec44bbe"
+  },
+  "Volvo": {
+    "asset": "si-volvo.svg",
+    "provider": "simple-icons",
+    "source": "https://www.media.volvocars.com/global/en-gb/logos",
+    "artist": "Simple Icons contributors; Volvo",
+    "license": "Simple Icons v16.36.0 (project CC0; trademark and brand-specific rights apply)",
+    "licenseUrl": "https://github.com/simple-icons/simple-icons/blob/16.36.0/LICENSE.md",
+    "guidelines": "",
+    "sha256": "3323cdf4d0f8aabe89f1ecd6d8169aacbd2e3a54a9791d75918ade418f538f19"
+  }
+}

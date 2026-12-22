@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {cleanPilot,initialFuelPrefs,tripPilotDefaults,preferredCatalogProfile} from './pilotPreferences.js';
+const p={name:'Karim',language:'fr',currency:'DZD',price:'29.5',profile:'peugeot-208-2014-edc17c10-br2',fuel:'diesel',token:'never',email:'never'};
+test('pilot defaults allowlist and do not expose private credentials',()=>{const v=cleanPilot(p);assert.equal(v.name,'Karim');assert.equal(v.price,'29.5');assert.equal(v.token,undefined);assert.equal(v.email,undefined);assert.equal(preferredCatalogProfile(v),'peugeot_208_edc17c10_br2');assert.equal(cleanPilot({...p,name:'x\u202ey'}),null);assert.equal(cleanPilot({...p,profile:'arbitrary'}).profile,'auto');});
+test('saved user fuel settings take precedence including cleared values',()=>{const v=cleanPilot(p);assert.deepEqual(initialFuelPrefs({},v),{price:'29.5',average:'',currency:'DZD'});assert.deepEqual(initialFuelPrefs({price:'',average:'7',currency:'EUR'},v),{price:'',average:'7',currency:'EUR'});assert.deepEqual(tripPilotDefaults(v),{money:'DZD',price:'29.5'});});

@@ -1,11 +1,24 @@
 import { DeviceRow } from './ConnectionSheet.jsx';
+import { currentEcuObservations } from '../connectionVerification.js';
 import Icon from '../icons/Icon.jsx';
 import { t } from '../i18n.js';
 import { useEffect } from 'react';
 import { useState } from 'react';
 
-export function OnboardingFlow({ services, bluetooth, status, signals, initialPermissionState, canClose, onClose, onComplete }) {
+export function OnboardingFlow({ pilot, savePilot, services, bluetooth, status, signals, initialPermissionState, canClose, onClose, onComplete }) {
   const [step, setStep] = useState('welcome');
+  const [fuelPrice,setFuelPrice]=useState(pilot?.price||'');
+  const [priceError,setPriceError]=useState(false);
+  const needsFuel=!!pilot?.currency&&!!pilot?.fuel&&pilot.fuel!=='electric'&&!pilot.price;
+  const saveFuel=()=>{
+    if(!needsFuel||!fuelPrice.trim())return true;
+    const price=fuelPrice.trim().replace(',','.');
+    if(!/^[0-9]{1,5}(\.[0-9]{1,3})?$/.test(price)||Number(price)<=0||!savePilot?.({...pilot,price})){setPriceError(true);return false;}
+    setPriceError(false);return true;
+  };
+
+  const [aiSharing, setAiSharing] = useState(() => {try{return JSON.parse(window.LotoTNative?.getOnboardingState?.()||'{}').ai_context_choice===1;}catch{return false;}});
+  const supportsAiSharing = typeof window.LotoTNative?.setAiDataSharing === 'function' && initialPermissionState?.ai_context_supported === true;
   const [gpsEnabled, setGpsEnabled] = useState(Boolean(services.gps?.enabled));
   const [sensorsEnabled, setSensorsEnabled] = useState(Boolean(services.sensors?.enabled));
   const [mqttEnabled, setMqttEnabled] = useState(Boolean(services.mqtt?.enabled));
@@ -16,13 +29,15 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
   const [networkHost, setNetworkHost] = useState('');
   const [networkPort, setNetworkPort] = useState('23');
   const [attemptedMethod, setAttemptedMethod] = useState(null);
+  const [attemptStarted, setAttemptStarted] = useState(0);
   const devices = [...(bluetooth.devices || [])].sort((a, b) => {
     if (a.paired !== b.paired) return a.paired ? -1 : 1;
     return (b.rssi ?? -999) - (a.rssi ?? -999);
   });
   const connected = status === 'live';
   const demo = status === 'demo';
-  const hasLiveData = signals.length > 0;
+  const currentReadings = currentEcuObservations(status,signals,attemptStarted);
+  const hasLiveData = currentReadings.length > 0;
   const verified = demo || (connected && hasLiveData);
   const stepIndex = step === 'welcome' ? 0 : step === 'features' ? 1 : step === 'connect' ? 2 : 3;
 
@@ -33,6 +48,7 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
   }, [verified, step, onComplete]);
 
   const applyCapabilities = () => {
+    if(supportsAiSharing)window.LotoTNative.setAiDataSharing(aiSharing);
     window.LotoTNative?.configureBuiltins?.(JSON.stringify({
       gps_enabled: gpsEnabled,
       sensors_enabled: sensorsEnabled,
@@ -52,12 +68,14 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
   };
 
   const connectBluetooth = (device) => {
+    setAttemptStarted(Date.now());
     setAttemptedMethod(method);
     setStep('verify');
     window.LotoTNative?.connectBluetooth?.(device.address, device.medium || method);
   };
 
   const startSelectedMethod = () => {
+    setAttemptStarted(Date.now());
     setAttemptedMethod(method);
     setStep('verify');
     if (method === 'demo') window.LotoTNative?.startDemo?.();
@@ -80,6 +98,7 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
 
   const backToConnections = () => {
     setStep('connect');
+    setAttemptStarted(0);
     setAttemptedMethod(null);
     if (method === 'classic' || method === 'ble') window.LotoTNative?.scanBluetooth?.(method);
   };
@@ -98,6 +117,7 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
       {step === 'welcome' && (
         <section className="onboarding-stage onboarding-welcome">
           <div className="onboarding-hero-icon"><img src="./app-icon.png" alt=""/></div>
+          {pilot?.name&&<p className="pilot-first-hello">{t('pilot.hello',{name:pilot.name})}</p>}
           <span className="onboarding-kicker">{t('onboarding.welcome_kicker')}</span>
           <h1>{t('onboarding.welcome_title')}</h1>
           <p>{t('onboarding.welcome_body')}</p>
@@ -106,9 +126,10 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
             <article><span><Icon name="vehicle"/></span><strong>{t('onboarding.promise_vehicle')}</strong><small>{t('onboarding.promise_vehicle_detail')}</small></article>
             <article><span><Icon name="nav_live"/></span><strong>{t('onboarding.promise_demo')}</strong><small>{t('onboarding.promise_demo_detail')}</small></article>
           </div>
+          {needsFuel&&<label className="pilot-fuel-setup"><strong>{t(pilot.fuel==='diesel'?'pilot.diesel_price':'pilot.fuel_price_setup')} ({pilot.currency}/L)</strong><input type="text" inputMode="decimal" value={fuelPrice} onChange={e=>{setFuelPrice(e.target.value);setPriceError(false);}} placeholder="0,00"/><small>{t('pilot.price_optional')}</small>{priceError&&<small role="alert">{t('pilot.price_invalid')}</small>}</label>}
           <div className="onboarding-entry-actions">
-            <button className="onboarding-primary" type="button" onClick={() => setStep('features')}>{t('onboarding.start')}<Icon name="chevron"/></button>
-            <button className="onboarding-demo-shortcut" type="button" onClick={exploreDemo} disabled={typeof window.LotoTNative?.startDemo !== 'function'}>{t('onboarding.try_demo')}<Icon name="play"/></button>
+            <button className="onboarding-primary" type="button" onClick={() => {if(saveFuel())setStep('features');}}>{t('onboarding.start')}<Icon name="chevron"/></button>
+            <button className="onboarding-demo-shortcut" type="button" onClick={()=>{if(saveFuel())exploreDemo();}} disabled={typeof window.LotoTNative?.startDemo !== 'function'}>{t('onboarding.try_demo')}<Icon name="play"/></button>
           </div>
           <small className="onboarding-legal">{t('onboarding.change_later')}</small>
         </section>
@@ -127,6 +148,7 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
               <CapabilityChoice compact icon="location" checked={mqttShareGps} onChange={setMqttShareGps} disabled={!gpsEnabled} title={t('onboarding.share_gps')} detail={t('onboarding.share_gps_detail')}/>
               <CapabilityChoice compact icon="phone" checked={mqttShareSensors} onChange={setMqttShareSensors} disabled={!sensorsEnabled} title={t('onboarding.share_sensors')} detail={t('onboarding.share_sensors_detail')}/>
             </div>}
+            {supportsAiSharing && <CapabilityChoice icon="nav_ai" checked={aiSharing} onChange={setAiSharing} title={t('onboarding.ai_context_title')} detail={t('onboarding.ai_context_detail')}/>}
             <CapabilityChoice icon="activity" checked={notificationsEnabled} onChange={setNotificationsEnabled} title={t('onboarding.notifications_title')} detail={t('onboarding.notifications_detail')}/>
           </div>
           <div className="onboarding-actions"><button type="button" className="onboarding-secondary" onClick={() => setStep('welcome')}>{t('onboarding.back')}</button><button type="button" className="onboarding-primary" onClick={applyCapabilities}>{t('onboarding.continue')}<Icon name="chevron"/></button></div>
@@ -167,10 +189,10 @@ export function OnboardingFlow({ services, bluetooth, status, signals, initialPe
           <h1>{verified ? t('onboarding.ready_title') : t('onboarding.verify_title')}</h1>
           <p>{verified ? t('onboarding.ready_body') : t('onboarding.verify_body')}</p>
           <div className="verification-list">
-            <VerificationRow done={status === 'connecting' || connected || demo} active={status === 'connecting'} title={t('onboarding.verify_transport')} detail={t(`onboarding.method_${attemptedMethod || method || 'demo'}`)}/>
+            <VerificationRow done={connected || demo} active={status === 'connecting'} title={t('onboarding.verify_transport')} detail={t(`onboarding.method_${attemptedMethod || method || 'demo'}`)}/>
             <VerificationRow done={connected || demo} active={status === 'connecting'} title={t('onboarding.verify_adapter')} detail={demo ? t('onboarding.demo_engine') : t('onboarding.elm_handshake')}/>
             <VerificationRow done={demo || hasLiveData} active={connected && !hasLiveData} title={t('onboarding.verify_ecu')} detail={t('onboarding.verify_ecu_detail')}/>
-            <VerificationRow done={verified} active={(connected || demo) && !verified} title={t('onboarding.verify_data')} detail={hasLiveData ? t('onboarding.signals_received', { count: signals.length }) : t('onboarding.waiting_signals')}/>
+            <VerificationRow done={verified} active={(connected || demo) && !verified} title={t('onboarding.verify_data')} detail={hasLiveData ? t('onboarding.signals_received', { count: currentReadings.length }) : t('onboarding.waiting_signals')}/>
           </div>
           {bluetooth.error && <div className="connection-error verification-error">{bluetooth.error}</div>}
           {verified ? <button className="onboarding-primary onboarding-enter" type="button" onClick={onComplete}>{t('onboarding.enter_dashboard')}<Icon name="chevron"/></button> : <div className="verification-actions"><button type="button" className="onboarding-secondary" onClick={backToConnections}>{t('onboarding.change_method')}</button><button type="button" className="onboarding-ghost" onClick={() => { setAttemptedMethod('demo'); window.LotoTNative?.startDemo?.(); }}>{t('onboarding.try_demo')}</button></div>}

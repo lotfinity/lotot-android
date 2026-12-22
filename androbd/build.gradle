@@ -39,8 +39,8 @@ android {
         resourceConfigurations += ['en', 'fr', 'ar-rDZ']
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 181
-        versionName '0.9.71-store-security'
+        versionCode 210
+        versionName '0.9.100-profile-review'
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders = [usesCleartextTraffic: "false"]
@@ -99,6 +99,24 @@ android {
             buildConfigField "String", "LOTOTI_GATEWAY_API_KEY", '""'
             buildConfigField "String", "LOTOTI_GATEWAY_BASE_URL", '"https://lototi.lotfinity.tech/v1/agent"'
             resValue "string", "app_name", "LoToTi AI Lab"
+            matchingFallbacks = ['debug']
+        }
+        investorPreview {
+            initWith betaLab
+            applicationIdSuffix '.investor'
+            versionNameSuffix ''
+            debuggable false
+            buildConfigField "String", "LOTOTI_DISTRIBUTION", '"investor-preview"'
+            resValue "string", "app_name", "LoToTi"
+            matchingFallbacks = ['debug']
+        }
+        workshopPreview {
+            initWith investorPreview
+            applicationIdSuffix '.workshop'
+            versionNameSuffix ''
+            debuggable false
+            buildConfigField "String", "LOTOTI_DISTRIBUTION", '"workshop-preview"'
+            resValue "string", "app_name", "LoToTi Workshop"
             matchingFallbacks = ['debug']
         }
         verification {
@@ -207,3 +225,6 @@ tasks.register("verifyLototiFieldSigner") {
 tasks.matching { it.name == "validateSigningFieldTest" }.configureEach { dependsOn tasks.named("verifyLototiFieldSigner") }
 
 tasks.matching { it.name == "validateSigningBetaLab" }.configureEach { dependsOn tasks.named("verifyLototiFieldSigner") }
+
+tasks.matching { it.name == "validateSigningInvestorPreview" }.configureEach { dependsOn tasks.named("verifyLototiFieldSigner") }
+tasks.matching { it.name == "validateSigningWorkshopPreview" }.configureEach { dependsOn tasks.named("verifyLototiFieldSigner") }

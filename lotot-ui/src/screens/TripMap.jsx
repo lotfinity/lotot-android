@@ -1,3 +1,5 @@
+import {mapHints,cachePlaces,destination,compareDraft} from '../voiceContext.js';
+import VoiceButton from '../components/VoiceButton.jsx';
 import {fleetAnchor,nearbyTow,kmBetween} from '../towDemo.js';
 import TripFuel from '../components/TripFuel.jsx';
 import {useEffect,useRef,useState} from 'react';
@@ -9,7 +11,7 @@ import {tr} from '../tripLabels.js';
 import '../styles/trip.css';
 
 export function MapButton({onClick}){
- return <button className="map-shortcut" aria-label={tr('map')} onClick={onClick}><MapIcon size={22}/></button>
+ return <button data-tour="maps" className="map-shortcut" aria-label={tr('map')} onClick={onClick}><MapIcon size={22}/></button>
 }
 const storageKey='lototi.map.saved';
 function getSaved(){
@@ -18,12 +20,12 @@ function getSaved(){
 const marker=(at,type)=>L.marker(at,{interactive:false,icon:L.divIcon({className:'trip-pin '+type,iconSize:[22,22],iconAnchor:[11,11]})});
 export default function TripMap({ctx,session,onDraft,launch}){
  const host=useRef(),map=useRef(),tiles=useRef(),pick=useRef(),pending=useRef(),drag=useRef(),input=useRef();
- const [a,setA]=useState(launch?null:session.a),[b,setB]=useState(launch?.target?{name:launch.target.name,point:launch.target.point}:launch?null:session.b),[route,setRoute]=useState(launch?null:session.route);
- const [layerMode,setLayerMode]=useState(launch?'business':'normal'),[selected,setSelected]=useState(launch?.target||null);
+ const [a,setA]=useState(launch&&!launch.query?null:session.a),[b,setB]=useState(launch?.target?{name:launch.target.name,point:launch.target.point}:launch&&!launch.query?null:session.b),[route,setRoute]=useState(launch&&!launch.query?null:session.route);
+ const [layerMode,setLayerMode]=useState(launch&&!launch.query?'business':'normal'),[selected,setSelected]=useState(launch?.target||null);
  const [autoRoute,setAutoRoute]=useState(launch?.mode==='route'),[demoContact,setDemoContact]=useState(null);
- const [small,collapse]=useState(false),[field,setField]=useState('to'),[query,setQuery]=useState(''),[editing,edit]=useState(false);
+ const [small,collapse]=useState(false),[field,setField]=useState('to'),[query,setQuery]=useState(launch?.query||''),[editing,edit]=useState(!!launch?.query);
  const [results,setResults]=useState([]),[msg,notify]=useState(''),[bad,setBad]=useState(false),[saved,setSaved]=useState(getSaved);
- const [follow,setFollow]=useState(!launch),[clock,tick]=useState(Date.now);
+ const [follow,setFollow]=useState(!launch||!!launch.query),[clock,tick]=useState(Date.now);
  const gps=ctx.services.gps;
  const fix=currentPosition(gps,Math.max(clock,Date.now()));
  const recent=session.recent||[];
@@ -115,9 +117,9 @@ export default function TripMap({ctx,session,onDraft,launch}){
   const timeout=setTimeout(()=>{if(pending.current===ctrl){ctrl.abort();pending.current=null;notify(mode==='search'?'error':'failed')}},15000);
   notify('loading');setResults([]);
   try{
-   const data=await request(mode==='search'?'https://photon.komoot.io/api/?limit=6&q='+encodeURIComponent(query.trim()):routeUrl(a.point,b.point),ctrl.signal);
+   const data=await request(mode==='search'?'https://photon.komoot.io/api/?limit=6&q='+encodeURIComponent(destination(query)):routeUrl(a.point,b.point),ctrl.signal);
    if(ctrl.signal.aborted)return;
-   if(mode==='search'){const list=places(data);setResults(list);notify(list.length?'':'empty')}
+   if(mode==='search'){cachePlaces(fix,data);const list=places(data);setResults(list);notify(list.length?'':'empty')}
    else {setRoute(parseRoute(data));notify('')}
   }catch{if(!ctrl.signal.aborted)notify(mode==='search'?'error':'failed')}
   finally{clearTimeout(timeout);if(pending.current===ctrl)pending.current=null}
@@ -149,10 +151,11 @@ export default function TripMap({ctx,session,onDraft,launch}){
     {chosen&&<div className="service-detail"><div className="operator-profile">{chosen.source==='demo'&&<span className="operator-avatar"><UserRound size={25}/></span>}<div><strong dir="auto">{displayName(chosen)}</strong><small>{chosen.vehicle||chosen.category}{distance!=null?' · '+distance.toFixed(2)+' km':''}</small>{chosen.rating&&<small className="operator-rating"><Star size={13} fill="currentColor"/> {chosen.rating.toFixed(1)} ({chosen.reviews}) · {tr('available')}</small>}</div></div>{chosen.address&&<small dir="auto">{chosen.address}</small>}<div className="trip-row">{chosen.source==='demo'?<button onClick={()=>setDemoContact(chosen.id)}><MessageCircle/>{tr('contact')}</button>:chosen.phone&&<a className="service-call" href={'tel:'+chosen.phone}><Phone size={18}/>{tr('call')}</a>}<button disabled={!fix} onClick={()=>navigateItem(chosen)}><ArrowRight/>{tr('preview')}</button></div>{demoContact===chosen.id&&<small role="status">{tr('demoContactNotice')}</small>}</div>}
     <div className="service-list">{displayed.map(item=><button key={item.id} className="service-row" aria-pressed={chosen?.id===item.id} onClick={()=>chooseItem(item)}>{item.source==='demo'&&<span className="operator-avatar"><UserRound size={20}/></span>}<span className="operator-main">{displayName(item)}<small>{item.vehicle||item.category}{item.rating?' · ★ '+item.rating.toFixed(1):''}</small></span><bdi>{fix?kmBetween(fix,item.point).toFixed(2)+' km':'—'}</bdi></button>)}</div>
    </section>}
-   {layerMode==='normal'&&(editing?<form onSubmit={e=>{e.preventDefault();input.current.blur();if(query.trim())load('search')}}><input ref={input} dir="auto" value={query} placeholder={tr(field==='from'?'start':'where')} maxLength={120} onChange={e=>{reset();setQuery(e.target.value)}}/><button disabled={!query.trim()} aria-label={tr('search')}><Search/></button><button type="button" aria-label={tr('back')} onClick={()=>{reset();edit(false);setField(b&&!a?'from':'to')}}><X/></button></form>
+   {layerMode==='normal'&&(editing?<form onSubmit={e=>{e.preventDefault();input.current.blur();if(query.trim())load('search')}}><input ref={input} dir="auto" value={query} placeholder={tr(field==='from'?'start':'where')} maxLength={120} onChange={e=>{reset();setQuery(e.target.value)}}/><VoiceButton hints={mapHints(fix,ctx.language,[...results,...businesses])} language={ctx.language} onResult={text=>{reset();setQuery(text.slice(0,120))}}/><button disabled={!query.trim()} aria-label={tr('search')}><Search/></button><button type="button" aria-label={tr('back')} onClick={()=>{reset();edit(false);setField(b&&!a?'from':'to')}}><X/></button></form>
    :!b?<><button className="trip-field" onClick={()=>focus('to')}><Search/>{tr('where')}</button>
    <div className="trip-row">{['home','work'].map(k=><div key={k}><button onClick={()=>saved[k]?select(saved[k],'to'):focus('to')}>{k==='home'?<Home/>:<Briefcase/>}{tr(k)}</button>{saved[k]&&<button aria-label={tr('clear')+' '+tr(k)} onClick={()=>storePlace(k,null)}><X/></button>}</div>)}</div>
    {recent.length>0&&<details><summary>{tr('recent')}</summary>{recent.map(p=><button key={p.name} onClick={()=>select(p,'to')}><Clock/>{p.name}</button>)}</details>}</>:null)}
+   {layerMode==='normal'&&editing&&results.length>1&&ctx.aiState.configured&&!ctx.aiBusy&&!ctx.aiQuestion.trim()&&<button className="trip-field" type="button" onClick={()=>onDraft(compareDraft(ctx.language,query,results))}>{ctx.language==='fr'?'Comparer avec LoToTi AI':ctx.language?.startsWith('ar')?'قارن مع LoToTi AI':'Compare with LoToTi AI'}</button>}
    {layerMode==='normal'&&editing&&results.map(p=><button className="place-result" key={p.name} onClick={()=>select(p)} dir="auto">{p.name}</button>)}
    {editing&&!msg&&!results.length&&<small>{tr('pick')}</small>}
    {!fix&&<small>{tr('waiting')}</small>}

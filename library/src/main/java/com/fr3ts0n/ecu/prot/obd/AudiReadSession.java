@@ -47,14 +47,15 @@ public final class AudiReadSession {
  private String filter(Definition d){return String.format(Locale.ROOT,"ATCRA%03X",responder(d));}
  public synchronized Map<String,String> moduleIdentities(){Map<String,String> out=new LinkedHashMap<>();observedIdentity.forEach((a,v)->out.put(String.format(Locale.ROOT,"%03X",a),v));return out;}
  private Step step=Step.IDLE;
- private int index, batch, burstLimit;
+ private int index, backgroundIndex, defaultBursts, batch, burstLimit;
+ private boolean backgroundBurst;
  private Set<String> selected=Collections.emptySet();
  private final EnhancedDemand aiDemand=new EnhancedDemand();
  private String burstLease="";
  // First release: engine-only rail pair, exact existing definitions and units.
  public synchronized Map<String,String> aiSensorKeys(){
   Map<String,String> out=new LinkedHashMap<>();
-  for(Definition d:definitions)if(d.address()==0x7E0&&d.unit().equals("hPa")&&
+  for(Definition d:definitions)if(!AudiReviewPolicy.held(d)&&d.address()==0x7E0&&d.unit().equals("hPa")&&
     (d.did()==0x1169||d.did()==0x116A)&&support.getOrDefault(d.key(),"").equals("response_valid"))
    out.put(d.did()==0x1169?"rail_actual":"rail_requested",d.key());
   return out;
@@ -69,7 +70,7 @@ public final class AudiReadSession {
  public synchronized void clearEnhanced(){aiDemand.clear();}
 
  public synchronized Set<String> selectedSensors(){return Set.copyOf(selected);}
- public synchronized boolean selectSensors(Collection<String> keys){if(busy()||!aiDemand.keys().isEmpty())return false;Set<String> valid=new HashSet<>();for(Definition d:definitions)if(probe(d)||!modules.containsKey(d.address())||modules.get(d.address()).identityConfigured())valid.add(d.key());if(!valid.containsAll(keys))return false;selected=Set.copyOf(keys);index=0;
+ public synchronized boolean selectSensors(Collection<String> keys){if(busy()||!aiDemand.keys().isEmpty())return false;Set<String> valid=new HashSet<>();for(Definition d:definitions)if(!AudiReviewPolicy.held(d)&&(probe(d)||!modules.containsKey(d.address())||modules.get(d.address()).identityConfigured()))valid.add(d.key());if(!valid.containsAll(keys))return false;selected=Set.copyOf(keys);index=0;backgroundIndex=0;defaultBursts=0;
   attemptedModules.clear();matchedModules.clear();observedIdentity.clear();
   support.keySet().removeIf(k->k.startsWith("module_identity_"));
   misses.clear();
@@ -83,22 +84,23 @@ public final class AudiReadSession {
  private final Map<String,String> support=new LinkedHashMap<>();
  private final Map<String,Integer> misses=new HashMap<>();
  private String state="disabled";
- public synchronized void reset(){aiDemand.clear();burstLease="";step=Step.IDLE;enabled=false;transmission=false;failed=false;paused=false;index=0;batch=0;selected=Collections.emptySet();started=next=0;readings.clear();support.clear();misses.clear();lines.clear();observedIdentity.clear();matchedModules.clear();attemptedModules.clear();flowTouched=false;state="disabled";}
+ public synchronized void reset(){aiDemand.clear();burstLease="";step=Step.IDLE;enabled=false;transmission=false;failed=false;paused=false;index=0;backgroundIndex=0;defaultBursts=0;backgroundBurst=false;batch=0;selected=Collections.emptySet();started=next=0;readings.clear();support.clear();misses.clear();lines.clear();observedIdentity.clear();matchedModules.clear();attemptedModules.clear();flowTouched=false;state="disabled";}
  public synchronized boolean busy(){return step!=Step.IDLE;}
  public synchronized boolean expired(long now){return busy()&&now-started>12000;}
  public synchronized String state(){return state;}
  public synchronized Map<String,String> support(){return new LinkedHashMap<>(support);}
- public synchronized List<Reading> readings(long now){List<Reading> out=new ArrayList<>();if(enabled)for(Reading r:readings.values())if(now-r.time()<=60000)out.add(r);return out;}
+ public synchronized List<Reading> readings(long now){List<Reading> out=new ArrayList<>();if(enabled)for(Reading r:readings.values())if(!AudiReviewPolicy.held(r.definition())&&now-r.time()<=60000)out.add(r);return out;}
  public synchronized void disable(){aiDemand.clear();enabled=false;readings.clear();}
  public synchronized void setPaused(boolean yes){paused=yes;if(yes){disable();state="paused";}else if(!busy()){state="disabled";next=0;misses.clear();support.clear();}}
  public synchronized boolean paused(){return paused;}
- public static int candidateCount(){return DEFS.length;}
+ public static int candidateCount(){return (int)Arrays.stream(DEFS).filter(d->!AudiReviewPolicy.held(d)).count();}
  public synchronized Map<String,String> catalogSupport(boolean tcm){
   Map<String,String> all=new LinkedHashMap<>();
   for(Definition d:definitions){
    var m=modules.get(d.address());
    String status=support.getOrDefault(d.key(),"untested");
-   if(d.address()==0x7E1&&!tcm)status="module_not_matched";
+   if(AudiReviewPolicy.held(d))status="review_held";
+   else if(d.address()==0x7E1&&!tcm)status="module_not_matched";
    else if(m!=null&&!probe(d)&&!matchedModules.contains(d.address()))status="module_not_matched";
    all.put(d.key(),status);
   }
@@ -111,30 +113,51 @@ public final class AudiReadSession {
   if(paused||!match||!ElmCanRestore.supportedBaseline(baseline)||busy()||now<next||state.equals("adapter_unsupported")||state.equals("unsupported_protocol"))return null;
   enabled=true;transmission=tcm;failed=false;flowTouched=false;batch=0;burstLimit=readings.size()>=8?8:4;restoreFilter=new ElmCanRestore(baseline);
   if(!aiDemand.active(burstLease))burstLease="";
+  backgroundBurst=selected.isEmpty()&&aiDemand.keys().isEmpty()&&++defaultBursts%3==0;
   current=select();if(current==null){state="no_enhanced_data";return null;}
   started=now;state="probing";return issue(Step.PROTOCOL,"ATDPN");
  }
  private static final Set<Integer> FAST_ENGINE=Set.of(0x114E,0x114F,0x1153,0x11B2,0x10F9,0x1057,0x10FF,0x1105,0x1100,0x1104,0x1169,0x116A,0x11BE,0x10C2,0x14CF,0x10FB,0x14F7,0x105E,0x1024,0x103C,0x133B,0x162D,0x111A);
  private static final Set<Integer> FAST_TCM=Set.of(0x102B,0x102C,0x38EB,0x38EA,0x380C,0x380D,0x380E,0x380F);
- private static boolean defaultPoll(Definition d){return DEFS.length<=40||(d.address()==0x7E0?FAST_ENGINE:FAST_TCM).contains(d.did());}
+ // All original definitions retain their cadence. Expanded catalog is sampled in
+ // every third bounded burst, with an independent cursor; explicit selections
+ // and AI leases continue to bypass default priority. No burst grows in size.
+ private static boolean defaultPoll(Definition d){return !d.key().startsWith("obdb_")||(d.address()==0x7E0?FAST_ENGINE:FAST_TCM).contains(d.did());}
+ private boolean available(Definition d){
+  if(AudiReviewPolicy.held(d))return false;
+  var m=modules.get(d.address());
+  if(d.address()==0x7E1&&!transmission)return false;
+  if(m!=null){
+   if(probe(d)&&attemptedModules.contains(d.address()))return false;
+   if(!probe(d)&&(!m.identityConfigured()||(attemptedModules.contains(d.address())&&!matchedModules.contains(d.address()))))return false;
+  }
+  return misses.getOrDefault(d.key(),0)<2;
+ }
+ private Definition selectDefault(boolean background){
+  for(int n=0;n<definitions.length;n++){
+   Definition d=definitions[Math.floorMod(background?backgroundIndex++:index++,definitions.length)];
+   if(modules.containsKey(d.address())||defaultPoll(d)==background||!available(d))continue;
+   return d;
+  }
+  return null;
+ }
  private Definition select(){
+  Set<String> priority=aiDemand.keys();
+  if(priority.isEmpty()&&selected.isEmpty()){
+   Definition d=selectDefault(backgroundBurst);
+   return d==null?selectDefault(!backgroundBurst):d;
+  }
+  Set<String> wanted=priority.isEmpty()?selected:priority;
   for(int n=0;n<definitions.length;n++){
    Definition d=definitions[Math.floorMod(index++,definitions.length)];
-   var m=modules.get(d.address());
-   Set<String> priority=aiDemand.keys();
-   if(!priority.isEmpty()? !priority.contains(d.key()) : selected.isEmpty()?(m!=null||!defaultPoll(d)):!selected.contains(d.key()))continue;
-   if(d.address()==0x7E1&&!transmission)continue;
-   if(m!=null){
-    if(probe(d)&&attemptedModules.contains(d.address()))continue;
-    if(!probe(d)&&(!m.identityConfigured()||(attemptedModules.contains(d.address())&&!matchedModules.contains(d.address()))))continue;
-   }
-   if(misses.getOrDefault(d.key(),0)>=2)continue;return d;
-  }return null;
+   if(wanted.contains(d.key())&&available(d))return d;
+  }
+  return null;
  }
  public synchronized void line(String line){if(lines.size()<40)lines.add(line.trim());else failed=true;}
  private String restore(){return flowTouched?issue(Step.RESTORE_FC,"ATFCSM0"):issue(Step.RESTORE_HEADER,"ATSH7DF");}
  private String restoreFail(){reset();state="adapter_unsupported";return "ATWS";}
- private String request(){if(!burstLease.isEmpty()&&!aiDemand.active(burstLease))return restore();return issue(Step.READ,String.format(Locale.ROOT,"22%04X",current.did()));}
+ private String request(){if(AudiReviewPolicy.held(current))return restore();if(!burstLease.isEmpty()&&!aiDemand.active(burstLease))return restore();return issue(Step.READ,String.format(Locale.ROOT,"22%04X",current.did()));}
  private String moduleReady(){
   var m=modules.get(current.address());
   if(m!=null&&(probe(current)||!matchedModules.contains(m.request())))return issue(Step.IDENTITY,String.format(Locale.ROOT,"22%04X",m.identityDid()));

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, Cpu, ArrowLeft, ListFilter } from 'lucide-react';
+import { t } from '../i18n.js';
 import { formatValue } from '../utils/signalUtils.js';
+import {preferredCatalogProfile} from '../pilotPreferences.js';
 import { profileStatus, profileReading, profileMatches } from '../profileCatalog.js';
 
 const names={audi_q3_cuwa:'Audi Q3 · EA288 / DQ500',peugeot_208_edc17c10_br2:'Peugeot 208 · EDC17C10_BR2'};
@@ -13,7 +15,7 @@ export function ProfileCatalog({ctx,onBack}){
  const [selection,setSelection]=useState([]),[selectionMessage,setSelectionMessage]=useState('');
  useEffect(()=>{try{if(!window.LotoTNative?.getDiagnosticProfileCatalog){setErr('Native profile catalog is unavailable in this environment.');return} const d=JSON.parse(window.LotoTNative.getDiagnosticProfileCatalog());if(!Array.isArray(d)||!d.length)throw Error('Empty catalog');setRows(d)}catch{setErr('Unable to load the diagnostic profile catalog.')}},[]);
  const matched=vehicle?.profile_match_status==='calibration_matched'?'audi_q3_cuwa':vehicle?.profile_match_status==='field_calibration_candidate'?'peugeot_208_edc17c10_br2':'';
- const active=profile==='auto'?(matched||'audi_q3_cuwa'):profile;
+ const active=profile==='auto'?(matched||preferredCatalogProfile(ctx.pilot)||'audi_q3_cuwa'):profile;
  useEffect(()=>{try{const selected=JSON.parse(window.LotoTNative?.getProfileSensorSelection?.(active)||'[]');setSelection(status==='live'&&matched===active&&Array.isArray(selected)?selected:[])}catch{setSelection([])}setSelectionMessage('')},[active,status,matched]);
  const canSelect=status==='live'&&matched===active;
  const apply=keys=>{try{const ok=window.LotoTNative?.selectProfileSensors?.(active,JSON.stringify(keys));setSelectionMessage(ok?(keys.length?'Selected requests applied for this connection.':'Default discovery restored.'):'Selection unavailable or a diagnostic batch is active; retry after it finishes.');if(ok)setSelection(keys)}catch{setSelectionMessage('Selection failed.')}};
@@ -37,7 +39,7 @@ export function ProfileCatalog({ctx,onBack}){
  {selectionMessage&&<p className="profile-note">{selectionMessage}</p>}
  <small className="profile-count">{visible.length} matching definitions</small>
  {err&&<p className="profile-note">{err}</p>}
- {visible.map(r=><article className="profile-sensor" key={r.profile+':'+r.key}><div>{canSelect&&r.enabled&&<input type="checkbox" aria-label={'Select '+r.label} checked={selection.includes(r.key)} onChange={()=>setSelection(old=>old.includes(r.key)?old.filter(k=>k!==r.key):[...old,r.key])}/>}<strong>{r.label}</strong><small>{r.module} · {r.header} → {r.request}</small><small>{r.provenance}</small>{r.strategy==='uds_identity_probe'&&vehicle?.additional_module_identities?.[r.header]&&<small>Identity payload: {vehicle.additional_module_identities[r.header]}</small>}</div><div className="profile-sensor-state">{r.reading&&<b dir="ltr">{formatValue(r.reading.value)} {r.unit}</b>}<span data-state={r.state}>{labels[r.state]||r.state}</span></div></article>)}
+ {visible.map(r=><article className="profile-sensor" key={r.profile+':'+r.key}><div>{canSelect&&r.enabled&&<input type="checkbox" aria-label={'Select '+r.label} checked={selection.includes(r.key)} onChange={()=>setSelection(old=>old.includes(r.key)?old.filter(k=>k!==r.key):[...old,r.key])}/>}<strong>{r.label}</strong><small>{r.module} · {r.header} → {r.request}</small><small>{r.provenance}</small>{r.strategy==='uds_identity_probe'&&vehicle?.additional_module_identities?.[r.header]&&<small>Identity payload: {vehicle.additional_module_identities[r.header]}</small>}</div><div className="profile-sensor-state">{r.reading&&<b dir="ltr">{formatValue(r.reading.value)} {r.unit}</b>}<span data-state={r.state}>{r.state==='review_held'?t('profile.review_held'):(labels[r.state]||r.state)}</span></div></article>)}
  {!visible.length&&!err&&<p className="profile-note">No matching definitions.</p>}
  <p className="profile-note">Additional modules require explicit selection and an exact module identity match before measurements are polled. Discovery probes only read part identification; no extended session is entered. Layout-only entries are not enabled for calibration-gated field polling. Local developer profiles are private field-test candidates, not certified measurements. Large Audi packs default to a bounded high-priority polling group; select other measurements here. A positive response does not validate a formula. Peugeot selection polls whole shared records; default polling resumes on reconnect.</p>
  </section>

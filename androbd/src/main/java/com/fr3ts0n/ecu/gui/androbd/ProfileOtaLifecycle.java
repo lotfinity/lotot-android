@@ -26,7 +26,7 @@ final class ProfileOtaLifecycle {
             JSONObject p=data.getJSONObject(name);
             if(p.length()!=2||!calibration.equals(p.getString("calibration")))throw new SecurityException("Calibration");
             JSONArray rows=p.getJSONArray("rows");
-            if(rows.length()<1||(count+=rows.length())>32)throw new SecurityException("Row count");
+            if(rows.length()<1||(count+=rows.length())>256)throw new SecurityException("Row count");
             List<List<String>> list=new ArrayList<>();
             for(int i=0;i<rows.length();i++){
                 JSONArray row=rows.getJSONArray(i);

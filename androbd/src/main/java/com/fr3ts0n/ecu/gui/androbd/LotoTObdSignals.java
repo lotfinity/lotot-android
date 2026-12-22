@@ -110,6 +110,7 @@ final class LotoTObdSignals
                     item.put("key",key);item.put("mnemonic","candidate_"+d.key());item.put("label",d.label());item.put("unit",d.unit());
                     item.put("value",r.value());item.put("updated_at",r.time());item.put("source","obd");item.put("availability","measured");
                     item.put("profile","EA288_CUWA_candidate");item.put("validation","response_valid_formula_unverified");
+                    item.put("unit_status",com.fr3ts0n.ecu.prot.obd.AudiReviewPolicy.unitStatus(d));
                     item.put("pid",d.did());item.put("ecu_address",String.format(java.util.Locale.ROOT,"%03X",d.address()));
                     String equivalent=com.fr3ts0n.ecu.prot.obd.AudiDashboardEquivalent.evidence(d);
                     if(!equivalent.isEmpty())item.put("dashboard_evidence",equivalent);

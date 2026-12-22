@@ -316,7 +316,7 @@ final class LoToTiAiClient
         JSONObject input = new JSONObject();
         input.put("threadId", threadId); input.put("runId", runId);
         JSONObject observations = new JSONObject();
-        observations.put("vehicleContext", gateway.isBeta() ? "" : safe(context));
+        observations.put("vehicleContext", gateway.isBeta() && !BetaAiCredential.investor() ? "" : safe(context));
         observations.put("language", agentBody(question, context, language).getString("language"));
         input.put("state", observations);
         input.put("messages", new JSONArray().put(new JSONObject().put("id", java.util.UUID.randomUUID().toString()).put("role", "user").put("content", question)));

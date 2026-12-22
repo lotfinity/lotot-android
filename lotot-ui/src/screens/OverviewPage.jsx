@@ -1,3 +1,4 @@
+import {PilotWelcome} from '../components/PilotWelcome.jsx';
 import {PinnedOverview} from '../components/PinnedOverview.jsx';
 import {ParkedContext} from '../components/ParkedContext.jsx';
 import {resolveDashboardAssets} from '../dashboardAssets.js';
@@ -25,7 +26,7 @@ function VehicleIdentity({vehicle,status,compact=false,engineTitle}){
   </div>;
 }
 
-export function OverviewPage({ ctx, vehicleAssets, driving, showMap, onStats, stats, pinned }) {
+export function OverviewPage({ ctx, vehicleAssets, driving, showMap, onStats, stats, pinned, savePilot }) {
   const { vehicle, presentation, openConnection, connected, connectionAction, demoScenario, journey, runJourneyAction, diagnosticReportedCount, healthIcon, historyOf, lastCapturedAt, lastDevice, liveAlerts, nativeAvailable, navigationGuide, now, overviewOpening, readings, setActiveTab, signals, state, status, valueOf } = ctx;
   const parked=driving?.state.kind==='stationary_off';
   const visual=resolveDashboardAssets(status,vehicle,presentation.assessable);
@@ -38,6 +39,7 @@ export function OverviewPage({ ctx, vehicleAssets, driving, showMap, onStats, st
   const readingsLink=<button type="button" className="overview-readings-link" onClick={()=>setActiveTab('live')}><Icon name="sensor_pressure"/><span>{t('connection.live_signals',{count:presentation.ecu.length})}</span><small>{t('nav.action.view_readings')}</small><Icon name="chevron"/></button>;
   return (
 <section className="app-page app-page-overview">
+            {ctx.pilot&&<PilotWelcome pilot={ctx.pilot} onSave={savePilot}/>}
             {['live','connecting','demo'].includes(status) && !visual && <section className="identity-card overview-identity" aria-label={t('identity.title')}>
               <VehicleIdentity vehicle={vehicle} status={status}/>
             </section>}

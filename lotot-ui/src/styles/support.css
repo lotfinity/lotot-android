@@ -1,0 +1,5 @@
+.lototi-support-fab{position:fixed;z-index:950;inset-inline-end:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line,#536050);border-radius:50%;background:var(--surface,#202820);color:var(--accent,#caff00);box-shadow:0 4px 16px #0005;touch-action:manipulation}
+.lototi-support-fab:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(orientation:landscape){.lototi-support-fab{bottom:66px;inset-inline-end:10px}}
+.pilot-fuel-setup{display:grid;gap:8px;margin:12px 0;padding:14px;border:1px solid var(--line,#536050);border-radius:12px;text-align:start}
+.pilot-fuel-setup input{width:100%;min-height:44px;padding:10px;border-radius:8px;color:inherit;background:transparent;border:1px solid var(--line,#536050);font:inherit;box-sizing:border-box}

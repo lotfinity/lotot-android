@@ -83,7 +83,7 @@ final class UiOtaStore {
         try {
             File d=dir(rev);
             JSONObject r;
-            try(InputStream in=new FileInputStream(new File(d,"release.json"))){JSONObject m=OtaActivity.verifyEnvelope(new JSONObject(new String(OtaActivity.read(in,32768),"UTF-8")));if(!"ui".equals(m.getString("kind"))||!"development".equals(m.getString("channel")))return false;r=m.getJSONObject("release");}
+            try(InputStream in=new FileInputStream(new File(d,"release.json"))){JSONObject m=OtaActivity.verifyEnvelope(new JSONObject(new String(OtaActivity.read(in,32768),"UTF-8")));if(!"ui".equals(m.getString("kind"))||!BetaAiCredential.otaChannel().equals(m.getString("channel")))return false;r=m.getJSONObject("release");}
             compatible(r);
             if(r.getInt("revision")!=rev||!hash(new File(d,"verified.zip")).equals(r.getString("digest")))return false;
             // Validate the actual extracted files against the verified archive, not only the archive.

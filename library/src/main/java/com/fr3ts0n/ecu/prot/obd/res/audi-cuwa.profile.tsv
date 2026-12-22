@@ -23,8 +23,64 @@
 7E0	14F7	egt_2	Exhaust gas temperature sensor 2	°C	2	true	.1	-273.1	false
 7E0	15AA	selected_gear	Selected gear (engine ECU)		1	false	1	0	false
 7E0	1626	radiator_outlet_temp	Radiator outlet coolant temperature	°C	2	false	.1	-273.1	false
-7E1	102B	clutch_1_temp	Clutch 1 temperature	°C	1	false	1	0	false
-7E1	102C	clutch_2_temp	Clutch 2 temperature	°C	1	false	1	0	false
+7E1	102B	clutch_1_temp	Clutch 1 temperature	°C	2	false	1	0	false	0	1
+7E1	102C	clutch_2_temp	Clutch 2 temperature	°C	2	false	1	0	false	0	1
 7E1	38EB	clutch_1_pressure	Clutch 1 actual pressure	bar	2	true	.01	0	true
 7E1	38EA	clutch_2_pressure	Clutch 2 actual pressure	bar	2	true	.01	0	true
 7E1	101A	tcm_odometer_candidate	Transmission odometer candidate	km	3	false	1	0	true
+# Field-correlated voltage: 76 paired samples with SAE 0142; CUWA calibration gate.
+7E0	105E	did_7e0_105e	Battery voltage	V	2	false	0.02	0.0	false
+# Revision 210: clutch envelope verified against OBDb Audi-Q3 public 2019/2026 fixture cases and exact 2015 captured responses; 2-byte payload, first byte field; physical calibration unverified.
+# Expansion 209: OBDb Audi-Q3, CC BY-SA 4.0; snapshot archive SHA256 ffdd4e72e1d5127dc0c81c1a5eb40693e2ee19c2100fccdec0cca217027fd699; numeric candidate definitions checked on exact captured Q3 8U reads and public 2013/2017 fixtures; labels/units adapted; physical calibration not asserted.
+7E0	104B	obdb_7e0_104b	Air conditioning compressor torque	N·m	2	true	0.1	0	false
+7E0	1221	obdb_7e0_1221	Accelerator pedal sensor 1	mV	2	true	0.2	0	false
+7E0	102E	obdb_7e0_102e	Accelerator pedal sensor 2	mV	2	true	0.2	0	false
+7E0	162D	obdb_7e0_162d	Fuel temperature	°C	2	false	0.1	-273.1	false
+7E0	105C	obdb_7e0_105c	Generator load	%	2	false	0.01	0	false
+7E0	1047	obdb_7e0_1047	Engine torque	N·m	2	true	0.1	0	false
+7E0	11BC	obdb_7e0_11bc	Engine oil level	mm	2	true	0.004	0	false
+7E0	1628	obdb_7e0_1628	Intercooler air output temperature	°C	2	false	0.1	-273.1	false
+7E1	2104	obdb_7e1_2104	Automatic transmission fluid temperature variant 2 DSG S-Tronic	°C	2	true	1.0	0	true
+7E0	1187	obdb_7e0_1187	Acceleration	m/s²	2	true	0.001	0	false
+7E0	11CC	obdb_7e0_11cc	Boost regulator feedback	%	2	true	0.01	0	false
+7E0	1116	obdb_7e0_1116	Coolant fan 1 duty cycle	%	2	true	0.01	0	false
+7E0	11E6	obdb_7e0_11e6	Diesel particulate filter exhaust gas flow volume		2	true	0.1	0	false
+7E0	1148	obdb_7e0_1148	Fuel metering valve position	%	2	true	0.01	0	false
+7E0	11BF	obdb_7e0_11bf	Fuel pressure regulator position	%	2	true	0.01	0	false
+7E0	1798	obdb_7e0_1798	Charge air temp at the turbocharger outlet, calculated	°C	2	true	0.1	-273.1	false
+7E0	1526	obdb_7e0_1526	Calculated nitrogen oxide concentration behind turbocharger		2	true	1.0	0	false
+7E0	11A6	obdb_7e0_11a6	Accelerator pedal limit	N·m	2	true	0.1	0	false
+7E0	1301	obdb_7e0_1301	Smoke limit	N·m	2	true	0.1	0	false
+7E0	106B	obdb_7e0_106b	Torque limit	N·m	2	true	0.1	0	false
+7E0	11F2	obdb_7e0_11f2	Main injection start position	°	2	true	0.02	0	false
+7E0	11C1	obdb_7e0_11c1	Diesel particulate filter field regeneration lock status		1	false	1.0	0	false
+7E0	14CC	obdb_7e0_14cc	Post-injection 1 duration	ms	2	true	0.0004	0	false
+7E0	11F4	obdb_7e0_11f4	Post-injection 1 start position	°	2	true	0.02	0	false
+7E0	14CD	obdb_7e0_14cd	Post-injection 2 duration	ms	2	true	0.0004	0	false
+7E0	11F3	obdb_7e0_11f3	Post-injection 2 start position	°	2	true	0.02	0	false
+7E0	14CE	obdb_7e0_14ce	Post-injection 3 activation duration	ms	2	true	0.0004	0	false
+7E0	1131	obdb_7e0_1131	Post-injection 3 start position	°	2	true	0.02	0	false
+7E0	111F	obdb_7e0_111f	Glow plug preheat time	ms	2	true	100.0	0	false
+7E0	14D0	obdb_7e0_14d0	Pre-injection 1 duration	ms	2	true	0.0004	0	false
+7E0	1129	obdb_7e0_1129	Compression test cylinder 1	rpm	2	true	0.5	0	false
+7E0	112A	obdb_7e0_112a	Compression test cylinder 2	rpm	2	true	0.5	0	false
+7E0	112B	obdb_7e0_112b	Compression test cylinder 3	rpm	2	true	0.5	0	false
+7E0	112C	obdb_7e0_112c	Compression test cylinder 4	rpm	2	true	0.5	0	false
+7E0	10D0	obdb_7e0_10d0	Injector 1 rail pressure calibration point 1	ms	2	true	5e-05	0	false
+7E0	10D6	obdb_7e0_10d6	Injector 1 rail pressure calibration point 2	ms	2	true	5e-05	0	false
+7E0	10DC	obdb_7e0_10dc	Injector 1 rail pressure calibration point 3	ms	2	true	5e-05	0	false
+7E0	10D3	obdb_7e0_10d3	Injector 2 rail pressure calibration point 1	ms	2	true	5e-05	0	false
+7E0	10D9	obdb_7e0_10d9	Injector 2 rail pressure calibration point 2	ms	2	true	5e-05	0	false
+7E0	10DF	obdb_7e0_10df	Injector 2 rail pressure calibration point 3	ms	2	true	5e-05	0	false
+7E0	10D1	obdb_7e0_10d1	Injector 3 rail pressure calibration point 1	ms	2	true	5e-05	0	false
+7E0	10DD	obdb_7e0_10dd	Injector 3 rail pressure calibration point 3	ms	2	true	5e-05	0	false
+7E0	10D8	obdb_7e0_10d8	Injector 4 rail pressure calibration point 2	ms	2	true	5e-05	0	false
+7E0	10DE	obdb_7e0_10de	Injector 4 rail pressure calibration point 3	ms	2	true	5e-05	0	false
+7E0	12FE	obdb_7e0_12fe	Intake camshaft adaptation unit 1 phase length	°	2	true	0.02	0	false
+7E0	14C7	obdb_7e0_14c7	Pre-injection 1 start position	°	2	true	0.02	0	false
+7E0	14D1	obdb_7e0_14d1	Pre-injection 2 duration	ms	2	true	0.0004	0	false
+7E0	14C8	obdb_7e0_14c8	Pre-injection 2 start	°	2	true	0.02	0	false
+7E0	1111	obdb_7e0_1111	Radiator outlet coolant temperature commanded	°C	2	false	0.1	-273.1	false
+7E0	1164	obdb_7e0_1164	Service regeneration current duration	min	4	false	0.0001666667	0	false
+7E0	10E3	obdb_7e0_10e3	Torque reduction due to exhaust temperature		2	true	0.0001	0	false
+7E0	117E	obdb_7e0_117e	Turbine actuator 1 bank 1 activation	%	2	true	0.01	0	false

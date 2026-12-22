@@ -1,3 +1,5 @@
+import {aiHints} from '../voiceContext.js';
+import VoiceButton from '../components/VoiceButton.jsx';
 import {aiFailureKey} from '../aiConnection.js';
 import {nearbyIntent} from '../nearbyIntent.js';
 import {MapPin} from 'lucide-react';
@@ -20,7 +22,7 @@ export function AiPage({ ctx, showMap, openBusinessMap }) {
   const [shareLocation,setShareLocation]=useState(false);
   const composerRef=useRef(null);
   useLayoutEffect(()=>{const el=composerRef.current;if(!el)return;el.style.height='0px';el.style.height=Math.min(112,Math.max(44,el.scrollHeight))+'px';},[aiQuestion]);
-  const send=()=>{if(aiBusy||!nativeAvailable||!aiState.configured||!aiQuestion.trim())return;askLoToTiAi(null,null,null,shareLocation||nearbyIntent(aiQuestion));setShareLocation(false);};
+  const send=()=>{if(aiBusy||!nativeAvailable||!aiState.configured||!aiQuestion.trim())return;askLoToTiAi(null,null,null,!ctx.workshopMode&&(shareLocation||nearbyIntent(aiQuestion)));setShareLocation(false);};
   const [confirmClear, setConfirmClear] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [deleting,setDeleting]=useState(-1);
@@ -69,14 +71,14 @@ export function AiPage({ ctx, showMap, openBusinessMap }) {
                   <span role="status" aria-live="polite"><bdi>AI</bdi> · {aiConnectionLabel}</span>
                   <Icon name="refresh"/>
                 </button>
-                <MapButton onClick={showMap}/>
+                {!ctx.workshopMode&&<MapButton onClick={showMap}/>}
                 <button type="button" className="ai-tools-toggle" aria-expanded={toolsOpen}
                   aria-label={t('ux.ai_tools')} title={t('ux.ai_tools')}
                   onClick={() => {setDeleting(-1);setConfirmClear(false);setToolsOpen(!toolsOpen);}}><span aria-hidden="true">⋯</span></button>
               </header>
               <button type="button" className={'compact-ecu '+aiSession} disabled={!nativeAvailable||aiSession==='demo'} onClick={openConnection} aria-label={state.label+' · '+(aiSession==='offline'?t('ai.connect_obd'):aiVehicleTitle)}>
                 <Icon name={aiSession==='offline'?'obd_disconnected':aiSession==='demo'?'play':'obd_connected'}/>
-                <b>{aiSession==='live'?'ECU online':state.label}</b>
+                <b>{aiSession==='live'?t('ai.ecu_online'):state.label}</b>
                 <small>{aiSession==='offline'?t('ai.connect_obd'):aiVehicleTitle}{diagnosticScannedCount!=null?' · '+diagnosticScannedCount+' DTC':''}</small>
                 {aiSession!=='demo'&&<Icon name="chevron"/>}
               </button>
@@ -192,10 +194,10 @@ export function AiPage({ ctx, showMap, openBusinessMap }) {
                 {aiBusy && (
                   <article className="ai-message is-assistant is-thinking">
                     <span className="ai-message-avatar"><Icon name="nav_ai"/></span>
-                    <div className="ai-message-bubble"><small>LoToTi AI</small>
+                    <div className="ai-message-bubble"><small>LoToTi AI{!['awaiting_consent','sampling'].includes(aiState.status)&&<span className="reply-pulse" role="status" aria-label={t('voice.generating')}><i/><i/><i/></span>}</small>
                       <ResultCards openMap={openBusinessMap} events={aiState.activeTools} ask={askLoToTiAi} latest={false}/>
                       <ToolEvidence events={aiState.activeTools} active/>
-                      {aiState.status==='sampling' ? <div role="status"><strong>Collecting approved measurements (30 s)</strong><p>Read-only ECU polling. Permission expires automatically.</p><button type="button" onClick={()=>window.LotoTNative?.cancelAiPoll?.()}>Cancel polling</button></div> : aiState.status==='awaiting_consent' ? <small>Confirm the measurement permission on this device.</small> : aiStreamingText ? <MarkdownMessage text={aiStreamingText}/> : <div className="ai-thinking-dots"><i/><i/><i/></div>}
+                      {aiState.status==='sampling' ? <div role="status"><strong>Collecting approved measurements (30 s)</strong><p>Read-only ECU polling. Permission expires automatically.</p><button type="button" onClick={()=>window.LotoTNative?.cancelAiPoll?.()}>Cancel polling</button></div> : aiState.status==='awaiting_consent' ? <small>Confirm the measurement permission on this device.</small> : aiStreamingText ? <MarkdownMessage text={aiStreamingText}/> : <div>{t('voice.generating')}</div>}
                     </div>
                   </article>
                 )}
@@ -220,7 +222,8 @@ export function AiPage({ ctx, showMap, openBusinessMap }) {
                   placeholder={t('ai.placeholder')} rows="1" aria-label={t('ai.ask')}
                   onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !event.nativeEvent?.isComposing && event.keyCode!==229) { event.preventDefault(); send(); } }}/>
                 <div className="ai-composer-actions">
-                <button type="button" className="ai-location-toggle" aria-label="Share GPS for next message" aria-pressed={shareLocation} title="Share GPS for next message" disabled={aiBusy} onClick={()=>setShareLocation(v=>!v)}><MapPin size={18}/></button>
+                <VoiceButton hints={aiHints(vehicle,aiMessages)} language={ctx.language} disabled={aiBusy} onResult={text=>setAiQuestion((aiQuestion.trim()?aiQuestion.trim()+" ":"")+text)}/>
+                {!ctx.workshopMode&&<button type="button" className="ai-location-toggle" aria-label="Share GPS for next message" aria-pressed={shareLocation} title="Share GPS for next message" disabled={aiBusy} onClick={()=>setShareLocation(v=>!v)}><MapPin size={18}/></button>}
                 {aiBusy&&!['sampling','awaiting_consent'].includes(aiState.status)?<button type="button" aria-label="Stop reply" onClick={ctx.stopReply}>■</button>:<button type="submit" aria-label={t('ai.ask')} disabled={!nativeAvailable || !aiState.configured || !aiQuestion.trim() || aiBusy}><Icon name="send_up"/></button>}
                 </div>
               </form>

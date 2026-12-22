@@ -39,4 +39,14 @@
     <string name="ling_measure_load">"Charge moteur calculée"</string>
     <string name="ling_measure_iat">"Température de l’air d’admission"</string>
     <string name="ling_measure_throttle">"Position absolue du papillon"</string>
+    <string name="ling_pilot_share_title">"Partager les données de diagnostic avec LoToTi IA ?"</string>
+    <string name="ling_pilot_share_body">"Tant que cette application est au premier plan, partager les mesures OBD standard via HTTPS. Les fournisseurs IA externes traitent les demandes et peuvent conserver des données. Aucun VIN, aucune position ni adresse de l’adaptateur ne sont envoyés. Chaque lecture des codes défaut nécessite une autorisation distincte."</string>
+    <string name="ling_pilot_share">"Partager les mesures"</string>
+    <string name="ling_pilot_scan_warning">"Lecture des codes défaut OBD génériques uniquement. Aucun effacement, codage ni écriture. Restez à l’arrêt en sécurité, contact mis. Ce test ne couvre pas tous les calculateurs."</string>
+    <string name="ling_pilot_session_unavailable">"Session de diagnostic indisponible. Vous pouvez discuter avec l’IA ou lancer une lecture dans Santé. Reconnectez-vous et réessayez à l’arrêt."</string>
+    <string name="ling_pilot_snapshot_title">"Partager les mesures avec LoToTi IA ?"</string>
+    <string name="ling_pilot_snapshot_body">"Envoyer les mesures standard et les codes défaut récents pour cette question uniquement. Aucun VIN, aucune position ni adresse de l’adaptateur ne sont envoyés. Les fournisseurs IA externes traitent les demandes et peuvent conserver des données."</string>
+    <string name="ling_ai_context_permission_title">Partager les données du véhicule avec LoToTi AI</string>
+    <string name="ling_ai_context_permission_body">Chaque demande à LoToTi AI inclut les données disponibles du véhicule, les mesures récentes et les codes de défaut. Ni GPS ni VIN ne sont partagés. Modifiable dans les paramètres. Les actions de diagnostic nécessitent une autorisation distincte.</string>
+    <string name="ling_ai_context_allow">Autoriser le partage</string>
 </resources>

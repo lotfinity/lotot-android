@@ -27,7 +27,7 @@ class EnhancedDemandTest {
  @Test void audiLeasePreservesUserSelectionAndRestoresAdapter(){
   var actual=new AudiReadSession.Definition(0x7E0,0x1169,"actual","Actual","hPa",2,false,100,0,false);
   var target=new AudiReadSession.Definition(0x7E0,0x116A,"target","Target","hPa",2,false,100,0,false);
-  var user=new AudiReadSession.Definition(0x7E0,0x1057,"user","User","hPa",2,false,1,0,false);
+  var user=new AudiReadSession.Definition(0x7E0,0x105E,"user","User","hPa",2,false,1,0,false);
   var s=new AudiReadSession(new AudiReadSession.Definition[]{actual,target,user},Map.of());
   assertTrue(s.selectSensors(List.of("actual","target")));
   assertEquals("ATDPN",s.begin(100,true,false));
@@ -43,7 +43,7 @@ class EnhancedDemandTest {
   assertEquals("221169",step(s,"OK",3004));s.releaseEnhanced(token);
   assertEquals("ATSH7DF",step(s,"7E8056211690D82",3005));assertEquals("ATCRA",step(s,"OK",3006));assertEquals("ATH0",step(s,"OK",3007));assertNull(step(s,"OK",3008));
   assertEquals(Set.of("user"),s.selectedSensors());
-  assertEquals("ATDPN",s.begin(6000,true,false));assertEquals("ATH1",step(s,"A6",6001));assertEquals("ATCRA7E8",step(s,"OK",6002));assertEquals("ATSH7E0",step(s,"OK",6003));assertEquals("221057",step(s,"OK",6004));
+  assertEquals("ATDPN",s.begin(6000,true,false));assertEquals("ATH1",step(s,"A6",6001));assertEquals("ATCRA7E8",step(s,"OK",6002));assertEquals("ATSH7E0",step(s,"OK",6003));assertEquals("22105E",step(s,"OK",6004));
  }
  private static String step(AudiReadSession s,String line,long now){s.line(line);return s.prompt(now);}
  @Test void peugeotLeaseUsesC9ThenResumesUserRecord(){

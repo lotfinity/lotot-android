@@ -210,6 +210,31 @@ public class MainActivity extends LotoTPluginActivity
     private static final String PREF_LOTOT_ICON_FAMILY = "lotot_icon_family";
     private static final String PREF_LOTOT_ONBOARDING_VERSION = "lotot_onboarding_version";
     private static final int LOTOT_ONBOARDING_VERSION = 1;
+    private static final String PREF_AI_DATA_SHARING = "lototi_ai_data_sharing_v1";
+    private AlertDialog aiSharingDialog;
+    private int aiDataSharingChoice() {
+        return PreferenceManager.getDefaultSharedPreferences(this).getInt(PREF_AI_DATA_SHARING,-1);
+    }
+    private boolean aiDataSharingAllowed() { return aiDataSharingChoice()==1; }
+    @Override public void setLotoTAiDataSharing(boolean allow) {
+        if(!BetaAiCredential.investor())return;
+        PreferenceManager.getDefaultSharedPreferences(this).edit().putInt(PREF_AI_DATA_SHARING,allow?1:0).apply();
+        if(!allow && betaAi!=null){
+            endAiTurn(false);
+            betaAi.setSavedSharing(false);
+        }
+    }
+    @Override public void openLotoTAiPrivacy(){ if(BetaAiCredential.investor())showAiDataSharingDialog(null); }
+    private void showAiDataSharingDialog(Runnable next){
+        if(aiSharingDialog!=null&&aiSharingDialog.isShowing())return;
+        aiSharingDialog=new AlertDialog.Builder(this)
+            .setTitle(LinguisticLabels.text(this,R.string.ling_ai_context_permission_title))
+            .setMessage(LinguisticLabels.text(this,R.string.ling_ai_context_permission_body))
+            .setPositiveButton(LinguisticLabels.text(this,R.string.ling_ai_context_allow),(d,w)->{setLotoTAiDataSharing(true);if(next!=null)next.run();})
+            .setNegativeButton(LinguisticLabels.text(this,R.string.ling_text_only),(d,w)->{setLotoTAiDataSharing(false);if(next!=null)next.run();})
+            .setOnCancelListener(d->{if(next!=null){setLotoTAiDataSharing(false);next.run();}}).create();
+        aiSharingDialog.show();
+    }
     private static final String PREF_LOTOT_DEV_UI_URL = "lotot_dev_ui_url";
     private static final String EXTRA_LOTOT_UI_URL = "lotot_ui_url";
     private static final String LOG_MASTER = "log_master";
@@ -330,6 +355,11 @@ public class MainActivity extends LotoTPluginActivity
             &&java.util.Set.of("100.73.225.127:35003","100.73.225.127:35004","100.73.225.127:35017").contains(mLototConnectedAddress==null?"":mLototConnectedAddress)
             &&"dataset_replay".equals(getLotoTVehicleIdentity().optString("source_type"));
     }
+    private String betaSource(){
+        if(BetaAiCredential.investor()&&BetaActionPolicy.physicalSource(true,mLototConnectedMedium,getLotoTVehicleIdentity().optString("source_type")))return "obd_session";
+        if(!BetaAiCredential.investor()&&betaKnownReplay())return "dataset_replay";
+        return "unknown";
+    }
     private static String betaUnit(String id,String unit){
         String u=unit.trim().toLowerCase(Locale.ROOT);
         String expected=BetaActionPolicy.UNITS.get(id);
@@ -341,8 +371,8 @@ public class MainActivity extends LotoTPluginActivity
         return "";
     }
     private JSONObject betaSnapshot()throws Exception{
-        boolean online=betaKnownReplay()&&canPoll()&&CommService.elm.getStatus()==ElmProt.STAT.CONNECTED;
-        JSONObject out=new JSONObject().put("connected",online).put("source",online?"dataset_replay":"unknown").put("scan_session",online?prototypeScanSession():"");
+        String src=betaSource();boolean online=BetaActionPolicy.sourceAllowed(src)&&canPoll()&&CommService.elm.getStatus()==ElmProt.STAT.CONNECTED;
+        JSONObject out=new JSONObject().put("connected",online).put("source",online?src:"unknown").put("scan_session",online?prototypeScanSession():"");
         java.util.Map<String,JSONObject> newest=new java.util.LinkedHashMap<>();
         if(online){
             JSONArray a=LotoTObdSignals.collect("obd");long now=System.currentTimeMillis();
@@ -365,7 +395,7 @@ public class MainActivity extends LotoTPluginActivity
     }
     private boolean betaSafe(){
         try{
-            if(!betaKnownReplay()||!canPoll()||CommService.elm.getStatus()!=ElmProt.STAT.CONNECTED||pollSampling||pollDialogPending||prototypeActive||prototypeScanActive)return false;
+            if(!BetaActionPolicy.sourceAllowed(betaSource())||!canPoll()||CommService.elm.getStatus()!=ElmProt.STAT.CONNECTED||pollSampling||pollDialogPending||prototypeActive||prototypeScanActive)return false;
             synchronized(mLototDiagnosticLock){if("scanning".equals(mLototFaultScanStatus))return false;}
             JSONObject snap=betaSnapshot();JSONArray a=snap.getJSONArray("readings");long st=0,rt=0;double speed=-1,rpm=-1;
             for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);
@@ -381,9 +411,10 @@ public class MainActivity extends LotoTPluginActivity
     }
     private boolean startBetaExecution(JSONObject g,java.util.function.Consumer<JSONObject> done){
         try{
-            if(betaExecuting||!betaSafe()||!betaKnownReplay()||!"dataset_replay".equals(g.optString("source")))return false;
+            final String executionSource=betaSource();
+            if(betaExecuting||!betaSafe()||!executionSource.equals(g.optString("source")))return false;
             String kind=g.getString("kind");int seconds=g.getInt("seconds");var ids=BetaAiLink.ids(g);
-            if(!BetaActionPolicy.action(kind,ids,seconds)||("poll".equals(kind)&&!pollAvailable().containsAll(ids)))return false;
+            if(!BetaActionPolicy.actionForSource(executionSource,kind,ids,seconds)||("poll".equals(kind)&&!pollAvailable().containsAll(ids)))return false;
             final ElmProt elm=CommService.elm;final long gen=elm.pollGeneration(),executionGen=++betaExecutionGeneration;
             final long started=System.currentTimeMillis(),clock=pollClock(),expires=g.getLong("expires_at");
             betaElm=elm;betaExecuting=true;
@@ -394,18 +425,18 @@ public class MainActivity extends LotoTPluginActivity
                 pollHandler.post(new Runnable(){public void run(){
                     if(!betaExecuting||executionGen!=betaExecutionGeneration)return;
                     try{
-                        if(!betaSafe()||elm!=CommService.elm||gen!=elm.pollGeneration()||!elm.aiPollActive(lease)||System.currentTimeMillis()>=expires){cancelBetaExecution();done.accept(new JSONObject().put("source","dataset_replay").put("outcome","interrupted"));return;}
+                        if(!betaSafe()||!executionSource.equals(betaSource())||elm!=CommService.elm||gen!=elm.pollGeneration()||!elm.aiPollActive(lease)||System.currentTimeMillis()>=expires){cancelBetaExecution();done.accept(new JSONObject().put("source",executionSource).put("outcome","interrupted"));return;}
                         JSONArray a=betaSnapshot().getJSONArray("readings");
                         for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);String id=x.getString("id");long t=x.getLong("time");if(stats.containsKey(id)&&t>started)stats.get(id).add(t,x.getDouble("value"),x.getString("unit"));}
                         if(pollClock()-clock>=seconds*1000L){
                             JSONArray rows=new JSONArray();boolean any=false;
                             for(String id:ids){PollSamples ps=stats.get(id);any|=ps.count>0;JSONObject r=ps.json(id);r.remove("firstAt");r.remove("lastAt");r.put("unit",BetaActionPolicy.UNITS.get(id));rows.put(r);}
-                            JSONObject result=new JSONObject().put("source","dataset_replay").put("outcome",any?"completed":"no_new_readings");
+                            JSONObject result=new JSONObject().put("source",executionSource).put("outcome",any?"completed":"no_new_readings");
                             if(any)result.put("startedAt",started).put("finishedAt",System.currentTimeMillis()).put("samples",rows);
                             cancelBetaExecution();done.accept(result);return;
                         }
                         pollHandler.postDelayed(this,200);
-                    }catch(Exception e){cancelBetaExecution();try{done.accept(new JSONObject().put("source","dataset_replay").put("outcome","failed"));}catch(Exception ignored){}}
+                    }catch(Exception e){cancelBetaExecution();try{done.accept(new JSONObject().put("source",executionSource).put("outcome","failed"));}catch(Exception ignored){}}
                 }});
             }else{
                 final int[] services={ObdProt.OBD_SVC_READ_CODES,ObdProt.OBD_SVC_PENDINGCODES,ObdProt.OBD_SVC_PERMACODES};
@@ -416,26 +447,26 @@ public class MainActivity extends LotoTPluginActivity
                     public void run(){
                         if(!betaExecuting||executionGen!=betaExecutionGeneration)return;
                         try{
-                            if(!betaSafe()||elm!=CommService.elm||gen!=elm.pollGeneration()||System.currentTimeMillis()>=expires||pollClock()-clock>=45000){cancelBetaExecution();done.accept(new JSONObject().put("source","dataset_replay").put("outcome","interrupted"));return;}
+                            if(!betaSafe()||!executionSource.equals(betaSource())||elm!=CommService.elm||gen!=elm.pollGeneration()||System.currentTimeMillis()>=expires||pollClock()-clock>=45000){cancelBetaExecution();done.accept(new JSONObject().put("source",executionSource).put("outcome","interrupted"));return;}
                             if(index==services.length){
-                                JSONObject result=new JSONObject().put("source","dataset_replay").put("outcome",complete?"completed":"incomplete").put("startedAt",started).put("finishedAt",System.currentTimeMillis()).put("services",coverage).put("dtcs",codes);
+                                JSONObject result=new JSONObject().put("source",executionSource).put("outcome",complete?"completed":"incomplete").put("startedAt",started).put("finishedAt",System.currentTimeMillis()).put("services",coverage).put("dtcs",codes);
                                 cancelBetaExecution();done.accept(result);return;
                             }
                             if(!awaiting){
                                 before=elm.faultReplyCount(services[index]);
-                                if(!elm.requestLabFaultCodesOnce(services[index],gen)){cancelBetaExecution();done.accept(new JSONObject().put("source","dataset_replay").put("outcome","failed"));return;}
+                                if(!elm.requestLabFaultCodesOnce(services[index],gen)){cancelBetaExecution();done.accept(new JSONObject().put("source",executionSource).put("outcome","failed"));return;}
                                 deadline=pollClock()+5000;awaiting=true;
                             }else if(elm.faultReplyCount(services[index])>before||pollClock()>=deadline){
                                 boolean received=elm.faultReplyCount(services[index])>before;elm.cancelLabFaultCodes();
                                 coverage.put(new JSONObject().put("status",labels[index]).put("received",received));complete&=received;
                                 if(received){
                                     JSONArray tmp=new JSONArray();appendLotoTFaultCodes(tmp,labels[index],services[index]);
-                                    for(int i=0;i<tmp.length();i++){String code=tmp.getJSONObject(i).optString("code");if(code.matches("[PBCU][0-9A-F]{4}"))codes.put(new JSONObject().put("code",code).put("status",labels[index]));}
+                                    for(int i=0;i<tmp.length();i++){String code=tmp.getJSONObject(i).optString("code");if(code.matches("[PBCU][0-9A-F]{4}")){if(codes.length()>=100){cancelBetaExecution();done.accept(new JSONObject().put("source",executionSource).put("outcome","failed"));return;}codes.put(new JSONObject().put("code",code).put("status",labels[index]));}}
                                 }
                                 index++;awaiting=false;
                             }
                             pollHandler.postDelayed(this,200);
-                        }catch(Exception e){cancelBetaExecution();try{done.accept(new JSONObject().put("source","dataset_replay").put("outcome","failed"));}catch(Exception ignored){}}
+                        }catch(Exception e){cancelBetaExecution();try{done.accept(new JSONObject().put("source",executionSource).put("outcome","failed"));}catch(Exception ignored){}}
                     }
                 });
             }
@@ -1618,8 +1649,77 @@ public class MainActivity extends LotoTPluginActivity
         }
     }
 
+    private VoiceInput voiceInput;
+    private ServerVoiceInput serverVoiceInput;
+    private boolean voiceAllowed(){
+        return BetaAiCredential.investor() && lototiUiResumed && mLototReady && mLototWebView!=null
+            && mLototUiUrl!=null && mLototUiUrl.equals(mLototWebView.getUrl())
+            && (LOTOT_BUNDLED_UI.equals(mLototUiUrl)||mUiOtaRevision!=0);
+    }
+    @Override public void openSupport(String language){
+        if(!voiceAllowed())return;
+        // Capture only the app WebView, before opening the native review dialog.
+        SupportReport.open(this,mLototWebView,language,mUiOtaRevision,mLototStatus,mLototConnectedMedium,betaCredential!=null);
+    }
+    @Override public void startVoice(String id,String language){
+        if(!voiceAllowed())return;
+        if(serverVoiceInput!=null&&serverVoiceInput.busy()){voiceEvent(id,"busy");return;}
+        if(voiceInput==null)voiceInput=new VoiceInput(this,this::voiceAllowed,result->{
+            if(voiceAllowed())mLototWebView.evaluateJavascript("window.lototiVoiceResult && window.lototiVoiceResult("+result.toString()+")",null);
+        });
+        voiceInput.start(id,language);
+    }
+    private void voiceEvent(String id,String state){try{if(voiceAllowed()&&VoiceInput.validId(id))mLototWebView.evaluateJavascript("window.lototiVoiceResult && window.lototiVoiceResult("+new JSONObject().put("id",id).put("state",state).put("text","").toString()+")",null);}catch(Exception ignored){}}
+    @Override public void startServerVoice(String id,String language){startContextVoice(id,language,"");}
+    @Override public void startContextVoice(String id,String language,String hints){
+        if(!voiceAllowed())return;
+        if(voiceInput!=null&&voiceInput.busy()){voiceEvent(id,"busy");return;}
+        if(serverVoiceInput==null)serverVoiceInput=new ServerVoiceInput(this,this::voiceAllowed,result->{if(voiceAllowed())mLototWebView.evaluateJavascript("window.lototiVoiceResult && window.lototiVoiceResult("+result.toString()+")",null);});
+        serverVoiceInput.start(id,language,hints);
+    }
+    @Override public void finishServerVoice(String id){if(serverVoiceInput!=null)serverVoiceInput.finish(id);}
+    @Override public void cancelVoice(String id){if(voiceInput!=null)voiceInput.cancel(id);if(serverVoiceInput!=null)serverVoiceInput.cancel(id);}
+    @Override public void drivingHaptic(){if(voiceAllowed())mLototWebView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);}
+    private android.hardware.SensorManager driveLightManager;
+    private android.hardware.SensorEventListener driveLightListener;
+    private Float driveBrightnessBefore;
+    @Override public void drivingAutoBrightness(boolean enabled){
+        if(!enabled){stopDrivingBrightness();return;}
+        if(!voiceAllowed()||driveLightListener!=null)return;
+        driveLightManager=(android.hardware.SensorManager)getSystemService(SENSOR_SERVICE);
+        if(driveLightManager==null)return;
+        android.hardware.Sensor light=driveLightManager.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT);
+        if(light==null)return;
+        driveBrightnessBefore=getWindow().getAttributes().screenBrightness;
+        driveLightListener=new android.hardware.SensorEventListener(){
+            private boolean dark=false;
+            public void onAccuracyChanged(android.hardware.Sensor sensor,int accuracy){}
+            public void onSensorChanged(android.hardware.SensorEvent event){
+                if(!lototiUiResumed||event.values.length==0)return;
+                float lux=event.values[0];
+                if((Float.isNaN(lux)||Float.isInfinite(lux))||lux<0)return;
+                boolean next=dark?lux<30:lux<10;
+                if(next==dark)return;
+                dark=next;
+                android.view.WindowManager.LayoutParams a=getWindow().getAttributes();
+                a.screenBrightness=dark?(driveBrightnessBefore>=0?Math.min(driveBrightnessBefore,.20f):.20f):driveBrightnessBefore;
+                getWindow().setAttributes(a);
+            }
+        };
+        driveLightManager.registerListener(driveLightListener,light,android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
+    }
+    private void stopDrivingBrightness(){
+        if(driveLightManager!=null&&driveLightListener!=null)driveLightManager.unregisterListener(driveLightListener);
+        driveLightListener=null;
+        if(driveBrightnessBefore!=null){android.view.WindowManager.LayoutParams a=getWindow().getAttributes();a.screenBrightness=driveBrightnessBefore;getWindow().setAttributes(a);driveBrightnessBefore=null;}
+    }
+
     @Override protected void onPause()
     {
+        if(BetaAiCredential.workshop())WorkshopTelemetry.of(this).foreground(false);
+        if(voiceInput!=null)voiceInput.cancel();
+        if(serverVoiceInput!=null)serverVoiceInput.cancel();
+        stopDrivingBrightness();
         lototiUiResumed=false;
         super.onPause();
         mHandler.removeMessages(MESSAGE_UPDATE_VIEW);
@@ -1637,6 +1737,7 @@ public class MainActivity extends LotoTPluginActivity
 
     @Override protected void onResume()
     {
+        if(BetaAiCredential.workshop())WorkshopTelemetry.of(this).foreground(true);
         lototiUiResumed=true;
         // Apply locale on resume (in case it was changed in settings).
         SettingsActivity.applyLocale(this);
@@ -1827,7 +1928,7 @@ public class MainActivity extends LotoTPluginActivity
         mLototView = getLayoutInflater().inflate(R.layout.lotot_dashboard, contentRoot, false);
         mLototWebView = mLototView.findViewById(R.id.lotot_webview);
         mLototWebView.setBackgroundColor(Color.rgb(7, 9, 11));
-        mLototUiUrl = BuildConfig.LOTOTI_DEVELOPMENT_OTA ? resolveLotoTUiUrl() : StoreWebPolicy.DOCUMENT;
+        mLototUiUrl = BetaAiCredential.investor()?LOTOT_BUNDLED_UI:(BuildConfig.LOTOTI_DEVELOPMENT_OTA ? resolveLotoTUiUrl() : StoreWebPolicy.DOCUMENT);
         mLototDevFallback = false;
         mUiOtaStore = new UiOtaStore(this);
         mUiOtaRevision = BuildConfig.LOTOTI_DEVELOPMENT_OTA && LOTOT_BUNDLED_UI.equals(mLototUiUrl) ? mUiOtaStore.begin() : 0;
@@ -2419,6 +2520,8 @@ public class MainActivity extends LotoTPluginActivity
                     == PackageManager.PERMISSION_GRANTED;
             state.put("notification_granted", notificationsGranted);
             state.put("location_granted", locationGranted);
+            state.put("ai_context_supported",BetaAiCredential.investor());
+            state.put("ai_context_choice",aiDataSharingChoice());
         }
         catch (Exception ex)
         {
@@ -2742,7 +2845,12 @@ public class MainActivity extends LotoTPluginActivity
             if(BetaAiCredential.enabled()){
                 if(betaAi==null||betaAi.busy())return;
                 if(betaCredential==null){publishLoToTiAiResult(false,null,LinguisticLabels.text(this, R.string.ling_enroll_first));return;}
-                request.remove("action");request.remove("locationGrant");request.remove("shareLocation");request.remove("context");request.remove("interpretOnly");
+                request.remove("action");request.remove("locationGrant");request.remove("shareLocation");request.remove("context");request.remove("interpretOnly");request.remove("previewSnapshot");
+                if(BetaAiCredential.investor()){
+                    Runnable submit=()->{betaAi.setSavedSharing(!BetaAiCredential.workshop()&&aiDataSharingAllowed());submitLoToTiAiRequest(request,null,null);};
+                    if(aiDataSharingChoice()<0)showAiDataSharingDialog(submit);else submit.run();
+                    return;
+                }
                 betaAi.askConsent(()->submitLoToTiAiRequest(request,null,null));return;
             }
             request.remove("locationGrant");
@@ -2777,6 +2885,65 @@ public class MainActivity extends LotoTPluginActivity
         return new JSONObject().put("latitude",y).put("longitude",x).put("observedAt",fix.optLong("observedAt")).put("accuracyM",acc);
     }
 
+    private String previewSnapshot() {
+        try {
+            JSONObject out=new JSONObject();
+            if(BetaAiCredential.workshop()){
+                String selected=getSharedPreferences("workshop-profile",0).getString("selected","generic_obd");
+                if(WorkshopPacket.PROFILES.contains(selected))out.put("selected_profile",selected);
+                WorkshopCatalogSelection.add(this,out);
+            }
+            if(!"live".equals(mLototStatus)&&!"demo".equals(mLototStatus))return out.put("source","unknown").put("readings",new JSONArray()).put("dtcs",new JSONArray()).toString();
+            JSONObject v=getLotoTVehicleIdentity();
+            String source=v.optString("source_type","unknown");
+            if(!java.util.Set.of("physical_ecu","obd_session","dataset_replay","emulator","demo","unknown").contains(source))source="unknown";
+            out.put("source",source);
+            if(BetaAiCredential.workshop()){
+                String selected=getSharedPreferences("workshop-profile",0).getString("selected","generic_obd");
+                if(WorkshopPacket.PROFILES.contains(selected))out.put("selected_profile",selected);
+            }
+            for(String k:new String[]{"manufacturer","model","identity_status","candidate_profile_id","profile_match_status"}) {
+                String x=v.optString(k,"");if(x.matches("[A-Za-z0-9 _.-]{1,80}"))out.put(k,x);
+            }
+            JSONArray rows=new JSONArray();JSONArray a=LotoTObdSignals.collect("obd");long now=System.currentTimeMillis();
+            java.util.Set<String> seen=new java.util.HashSet<>();
+            for(int i=0;i<a.length();i++){
+                JSONObject x=a.optJSONObject(i);if(x==null||x.has("profile")||!"obd".equals(x.optString("source"))||!(x.opt("value") instanceof Number))continue;
+                long stamp=x.optLong("updated_at");double val=x.optDouble("value");
+                if(!BetaActionPolicy.fresh(now,stamp)||!Double.isFinite(val))continue;
+                for(var e:PollDemand.MEASUREMENTS.entrySet()){
+                    String id=e.getKey();var m=e.getValue();
+                    if(x.optInt("pid")!=m.pid()||!m.mnemonic().equals(x.optString("mnemonic"))||betaUnit(id,x.optString("unit")).isEmpty()||!BetaActionPolicy.valueValid(id,val)||!seen.add(id))continue;
+                    rows.put(new JSONObject().put("id",id).put("value",val).put("unit",BetaActionPolicy.UNITS.get(id)));
+                }
+            }
+            out.put("readings",rows);
+            if(BetaAiCredential.workshop()){
+                JSONArray enhanced=new JSONArray();java.util.Set<String> ids=new java.util.HashSet<>();
+                for(int i=0;i<a.length()&&enhanced.length()<40;i++){
+                    JSONObject x=a.optJSONObject(i);if(x==null||!x.has("profile")||!"obd".equals(x.optString("source"))||!(x.opt("value") instanceof Number))continue;
+                    String id=x.optString("key"),unit=x.optString("unit");double val=x.optDouble("value");
+                    if(!WorkshopPacket.key(id)||!WorkshopPacket.unit(unit)||!Double.isFinite(val)||!BetaActionPolicy.fresh(now,x.optLong("updated_at"))||!ids.add(id))continue;
+                    enhanced.put(new JSONObject().put("id",id).put("value",val).put("unit",unit).put("formula_status","candidate_not_validated"));
+                }
+                out.put("enhanced_readings",enhanced);
+            }
+            JSONArray codes=new JSONArray();
+            synchronized(mLototDiagnosticLock){
+                long age=now-mLototFaultScanAt;
+                if(age>=0&&age<=120000&&java.util.Set.of("ready","incomplete").contains(mLototFaultScanStatus)){
+                    out.put("scan_status",mLototFaultScanStatus);
+                    for(int i=0;i<mLototScannedDtcs.length()&&codes.length()<20;i++){
+                        JSONObject x=mLototScannedDtcs.optJSONObject(i);if(x==null)continue;
+                        String code=x.optString("code","").toUpperCase(Locale.ROOT);
+                        if(code.matches("[PBCU][0-9A-F]{4}|[0-9A-F]{6}"))codes.put(code);
+                    }
+                }
+            }
+            out.put("dtcs",codes);return out.toString();
+        }catch(Exception e){return "";}
+    }
+
     private void submitLoToTiAiRequest(JSONObject request,JSONObject grant,JSONObject pollResult)
     {
         try
@@ -2795,12 +2962,12 @@ public class MainActivity extends LotoTPluginActivity
                 publishLoToTiAiResult(false, null, "Ask LoToTi AI a question first.");
                 return;
             }
-            String groundedContext = BetaAiCredential.enabled()?"":context
+            String groundedContext = BetaAiCredential.enabled()?(BetaAiCredential.investor()&&aiDataSharingAllowed()?previewSnapshot():""):context
                     + buildLoToTiVehicleGrounding()
                     + buildLoToTiDtcGrounding(question, manufacturer);
             publishLoToTiAiPending();
             final long turn=++chatGeneration;
-            JSONObject turnState=BetaAiCredential.enabled()?new JSONObject().put("scanSession",betaAi==null?"":betaAi.acknowledged()).put("actionProtocolVersion",1):pollState(grant,pollResult);
+            JSONObject turnState=BetaAiCredential.enabled()?new JSONObject().put("scanSession",betaAi==null||(BetaAiCredential.investor()&&!aiDataSharingAllowed())?"":betaAi.acknowledged()).put("actionProtocolVersion",1):pollState(grant,pollResult);
             if(betaAi!=null)betaAi.chatStarted();
             JSONObject location=request.optJSONObject("locationGrant");
             if(request.optBoolean("interpretOnly",false)&&grant==null&&pollResult==null&&request.optJSONObject("action")==null)turnState.put("interpretOnly",true);
@@ -3184,6 +3351,7 @@ public class MainActivity extends LotoTPluginActivity
 
     private void publishLotoTStatus()
     {
+        if(BetaAiCredential.investor())SupportReport.noteConnection(mLototStatus);
         if (!mLototReady || mLototWebView == null) return;
         String status = JSONObject.quote(mLototStatus);
         mLototWebView.evaluateJavascript(
@@ -5201,7 +5369,9 @@ public class MainActivity extends LotoTPluginActivity
     private void connectBleDevice(String address, boolean secure)
     {
         // Get the BluetoothDevice object
-        BluetoothDevice device = mBluetoothAdapter.getRemoteLeDevice(address, ADDRESS_TYPE_PUBLIC);
+        BluetoothDevice device = Build.VERSION.SDK_INT >= 33
+                ? mBluetoothAdapter.getRemoteLeDevice(address, ADDRESS_TYPE_PUBLIC)
+                : mBluetoothAdapter.getRemoteDevice(address);
         // Attempt to connect to the device
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
             mCommService = createLotoTTransport(CommService.MEDIUM.BLE);

@@ -1,0 +1,83 @@
+{
+  "Great Wall": {
+    "asset": "commons-great-wall.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_da_Great_Wall_Motors.png",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "artist": "Great Wall Motors Company Limited",
+    "credit": "https://www.gwm-global.com/dist/images/home-page/cc_logo.png",
+    "restrictions": "",
+    "file": "Logo da Great Wall Motors.png",
+    "qid": "Q1117001",
+    "page": "Great Wall Motor",
+    "entity": "Great Wall Motor",
+    "description": "Chinese vehicle manufacturing company"
+  },
+  "Mercedes-Benz": {
+    "asset": "commons-mercedes-benz.svg",
+    "file": "Mercedes-Benz free logo.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_free_logo.svg",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "artist": "Unknown author",
+    "restrictions": "Trademark identification only",
+    "sha256": "53812b85c60c10e14c4362638ec96b43b50ed91f3661d7d58f8edf344ee69008"
+  },
+  "BYD": {
+    "asset": "commons-byd.svg",
+    "file": "BYD Auto 2022 logo.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:BYD_Auto_2022_logo.svg",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "artist": "BYD",
+    "restrictions": "Trademark identification only",
+    "sha256": "4b8609a2c81991b6a3c4ef1540a50b19aa10d167b23941b916af316dd652ad89"
+  },
+  "Land Rover": {
+    "asset": "commons-land-rover.svg",
+    "file": "Land Rover 2023.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Land_Rover_2023.svg",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "artist": "Jaguar Land Rover Automotive PLC",
+    "restrictions": "Trademark identification only",
+    "sha256": "6b7b49cfadac56a16a7ba139aff897fba045b9f8e2cb7078b7b353e38296e20f"
+  },
+  "Geely": {
+    "asset": "commons-geely.svg",
+    "file": "Geely logo.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Geely_logo.svg",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "artist": "Geely",
+    "restrictions": "Trademark identification only",
+    "sha256": "48e430b6ad7ff73998b1897eac69e2d03919b7da0b9f25f94fdf69a1607fb979"
+  },
+  "Jeep": {
+    "asset": "commons-jeep.svg",
+    "file": "Jeep_logo.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeep_logo.svg",
+    "license": "CC0 1.0",
+    "artist": "AxG",
+    "assetProvider": "Simple Icons v16.36.0 (pinned package; source file reviewed)",
+    "restrictions": "Trademark identification only"
+  },
+  "Subaru": {
+    "asset": "commons-subaru.svg",
+    "file": "Subaru_logo.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Subaru_logo.svg",
+    "license": "Public domain",
+    "artist": "Subaru",
+    "assetProvider": "Simple Icons v16.36.0 (pinned package; source file reviewed)",
+    "restrictions": "Trademark identification only"
+  },
+  "Chery": {
+    "asset": "commons-chery.svg",
+    "file": "Chery symbol.svg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chery_symbol.svg",
+    "license": "Public domain (Commons file record)",
+    "artist": "Chery Automobile",
+    "restrictions": "Trademark identification only",
+    "sha256": "a610cec847de07433e57209c59f4ba80946f4b3dac307336c1b229f4329e63b4"
+  }
+}

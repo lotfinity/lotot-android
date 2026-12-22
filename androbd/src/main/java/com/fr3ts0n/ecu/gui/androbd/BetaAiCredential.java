@@ -10,7 +10,10 @@ import org.json.JSONObject;
 /** Native-only, separately enrolled AI credential. No build key or private gateway fallback. */
 final class BetaAiCredential {
     static final String BASE="https://lototi.lotfinity.tech/v1/agent";
-    static boolean enabled(){return "beta-lab".equals(BuildConfig.LOTOTI_DISTRIBUTION);}
+    static boolean workshop(){return "workshop-preview".equals(BuildConfig.LOTOTI_DISTRIBUTION);}
+    static boolean investor(){return workshop() || "investor-preview".equals(BuildConfig.LOTOTI_DISTRIBUTION);}
+    static boolean enabled(){return investor() || "beta-lab".equals(BuildConfig.LOTOTI_DISTRIBUTION);}
+    static String otaChannel(){return workshop()?"workshop":investor()?"investor":"development";}
     final String token,prefix; final long expires;
     BetaAiCredential(JSONObject r)throws Exception{
         token=r.getString("token");prefix=r.getString("session_prefix");expires=r.getLong("expires");
@@ -34,10 +37,10 @@ final class BetaAiCredential {
         }
     }
     static void enroll(Context c,String invitation)throws Exception{
-        if(!enabled()||!invitation.matches("[A-Za-z0-9_-]{43}"))throw new IOException("invitation");
+        if(!enabled()||(!investor()&&!invitation.matches("[A-Za-z0-9_-]{43}")))throw new IOException("invitation");
         String ota=OtaEnrollmentCredential.load(c);
         if(ota.isEmpty())throw new IOException("Enroll device first");
-        JSONObject r=post(ota,"/enroll",new JSONObject().put("code",invitation));
+        JSONObject r=post(ota,"/enroll",investor()?new JSONObject().put("preview",true):new JSONObject().put("code",invitation));
         new BetaAiCredential(r);
         synchronized(VAULT_LOCK){
             byte[] raw=r.toString().getBytes(StandardCharsets.UTF_8);
@@ -46,7 +49,7 @@ final class BetaAiCredential {
         }
     }
     static JSONObject post(String token,String path,JSONObject payload)throws Exception{
-        if(!enabled()||!java.util.Set.of("/enroll","/heartbeat","/action").contains(path)||!token.matches("[A-Za-z0-9_-]{43}"))throw new IOException("request");
+        if(!enabled()||!(java.util.Set.of("/enroll","/heartbeat","/action").contains(path)||(workshop()&&java.util.Set.of("/workshop/status","/workshop/telemetry").contains(path)))||!token.matches("[A-Za-z0-9_-]{43}"))throw new IOException("request");
         HttpURLConnection h=(HttpURLConnection)new URL(BASE+path).openConnection();
         try{
             h.setInstanceFollowRedirects(false);h.setConnectTimeout(4000);h.setReadTimeout(5000);h.setRequestMethod("POST");h.setDoOutput(true);

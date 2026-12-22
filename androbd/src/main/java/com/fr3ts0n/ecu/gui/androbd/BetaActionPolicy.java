@@ -6,6 +6,13 @@ import java.util.*;
 final class BetaActionPolicy {
     static final Map<String,String> UNITS=Map.of("rpm","rpm","speed","km/h","coolant","°C","map","kPa","maf","g/s","voltage","V","fuel_rate","L/h","load","%","iat","°C","throttle","%");
     static boolean labSource(String s){return "emulator".equals(s)||"dataset_replay".equals(s);}
+    static boolean physicalSource(boolean investor,String medium,String source){
+        return investor&&Set.of("classic","ble").contains(medium==null?"":medium)&&Set.of("obd_session","unknown","").contains(source==null?"":source);
+    }
+    static boolean sourceAllowed(String source){return labSource(source)||"obd_session".equals(source);}
+    static boolean actionForSource(String source,String kind,List<String> ids,int seconds){
+        return sourceAllowed(source)&&(!"obd_session".equals(source)||"scan".equals(kind))&&action(kind,ids,seconds);
+    }
     static boolean action(String kind,List<String> ids,int seconds){
         if("scan".equals(kind))return ids.isEmpty()&&seconds==45;
         return "poll".equals(kind)&&seconds>=2&&seconds<=20&&ids.size()>=1&&ids.size()<=3&&new HashSet<>(ids).size()==ids.size()&&UNITS.keySet().containsAll(ids);
@@ -23,7 +30,6 @@ final class BetaActionPolicy {
     static boolean sameGrant(String id,String session,String kind,List<String> ids,int seconds,String source,
                              String gId,String gSession,String gKind,List<String> gIds,int gSeconds,String gSource,
                              String grant,long issued,long expiry,long now){
-        return id.matches("[a-f0-9]{32}")&&id.equals(gId)&&session.equals(gSession)&&kind.equals(gKind)&&ids.equals(gIds)&&seconds==gSeconds&&source.equals(gSource)&&labSource(source)
-            &&action(kind,ids,seconds)&&grant.matches("[A-Za-z0-9_-]{43}")&&issued<=now+1000&&issued>=now-10000&&expiry>now&&expiry-issued==(seconds+10)*1000L;
+        return id.matches("[a-f0-9]{32}")&&id.equals(gId)&&session.equals(gSession)&&kind.equals(gKind)&&ids.equals(gIds)&&seconds==gSeconds&&source.equals(gSource)&&actionForSource(source,kind,ids,seconds)&&grant.matches("[A-Za-z0-9_-]{43}")&&issued<=now+1000&&issued>=now-10000&&expiry>now&&expiry-issued==(seconds+10)*1000L;
     }
 }

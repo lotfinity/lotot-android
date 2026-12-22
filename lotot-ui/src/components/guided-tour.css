@@ -1,0 +1,19 @@
+.guided-tour-overlay{position:fixed;inset:0;z-index:980;isolation:isolate;pointer-events:auto;touch-action:manipulation}
+.guided-tour-hole{position:absolute;border-radius:15px;box-shadow:0 0 0 200vmax #000b,0 0 0 2px #caff00,0 0 22px #caff0040;pointer-events:none;transition:left .2s ease,top .2s ease,width .2s ease,height .2s ease}
+.guided-tour-shade{position:absolute;inset:0;background:#000b}
+.guided-tour-card{position:absolute;inset-inline:16px;margin-inline:auto;max-width:440px;max-height:calc(100% - 36px);overflow:auto;box-sizing:border-box;background:var(--surface,#202820);color:var(--text,#fff);border:1px solid var(--line,#526150);border-radius:18px;padding:19px;box-shadow:0 12px 50px #0007;outline:none;animation:guided-tour-enter .2s ease}
+.guided-tour-upper{top:max(18px,env(safe-area-inset-top))}
+.guided-tour-lower{bottom:max(18px,env(safe-area-inset-bottom))}
+.guided-tour-card header,.guided-tour-card footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.guided-tour-card small{color:var(--muted,#adb8ac);font-size:12px}
+.guided-tour-card h2{margin:14px 0 8px;font-size:20px;line-height:1.2}
+.guided-tour-card p{margin:0 0 18px;font-size:14px;line-height:1.55}
+.guided-tour-card button{font:inherit;min-height:44px;padding:8px 13px;border:1px solid var(--line,#526150);border-radius:10px;background:transparent;color:inherit;cursor:pointer}
+.guided-tour-card header button{border:0;color:var(--muted,#adb8ac);font-size:13px}
+.guided-tour-card button:disabled{opacity:.35}
+.guided-tour-card footer button:last-child{background:#caff00;color:#172000;border-color:#caff00;font-weight:650;flex:1}
+.guided-tour-progress{display:flex;gap:5px;margin-top:8px}
+.guided-tour-progress i{height:3px;flex:1;border-radius:3px;background:var(--line,#526150)}
+.guided-tour-progress i.filled{background:#caff00}
+@keyframes guided-tour-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.guided-tour-hole,.guided-tour-card{transition:none;animation:none}}

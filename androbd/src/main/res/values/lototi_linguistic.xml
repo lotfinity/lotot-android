@@ -39,4 +39,14 @@
     <string name="ling_measure_load">"Calculated engine load"</string>
     <string name="ling_measure_iat">"Intake-air temperature"</string>
     <string name="ling_measure_throttle">"Absolute throttle position"</string>
+    <string name="ling_pilot_share_title">"Share live diagnostic readings with LoToTi AI?"</string>
+    <string name="ling_pilot_share_body">"While this screen is in the foreground, share standard OBD readings over HTTPS. External AI providers process requests and may retain data. No VIN, location or adapter address is sent. Each read-only fault scan needs your separate approval."</string>
+    <string name="ling_pilot_share">"Share diagnostic readings"</string>
+    <string name="ling_pilot_scan_warning">"Generic OBD fault reading only. No clearing, coding or writes. Stay safely parked with the ignition on. This is not a scan of every vehicle module."</string>
+    <string name="ling_pilot_session_unavailable">"Live diagnostic session unavailable. You can still chat or run a scan in Health. Reconnect and try again when safely parked."</string>
+    <string name="ling_pilot_snapshot_title">"Share diagnostic snapshot with LoToTi AI?"</string>
+    <string name="ling_pilot_snapshot_body">"Send current standard readings and recent fault codes for this question only. No VIN, location or adapter address is sent. External AI providers process requests and may retain data."</string>
+    <string name="ling_ai_context_permission_title">Share vehicle data with LoToTi AI</string>
+    <string name="ling_ai_context_permission_body">Each AI request includes available vehicle identity, recent measurements and fault codes. GPS and VIN are not shared. Change this anytime in Settings. Diagnostic actions need separate approval.</string>
+    <string name="ling_ai_context_allow">Allow vehicle data sharing</string>
 </resources>

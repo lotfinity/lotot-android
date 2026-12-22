@@ -5,6 +5,7 @@ import {Fuel,ChevronDown,ChevronUp} from 'lucide-react';
 import {fuelData,forecast} from '../tripFuel.js';
 import {isKnownSoftwareEmulator} from '../simulatorProvenance.js';
 import './TripFuel.css';
+import {tripPilotDefaults} from '../pilotPreferences.js';
 
 const words={
  title:['Trip fuel','Carburant du trajet','وقود الرحلة'],
@@ -40,12 +41,12 @@ export default function TripFuel({ctx,session,km,clock,route,map,onDraft}){
  // invalidates the trip inputs. Never store the VIN in persistent storage.
  const vehicle=ctx.status==='live'&&ctx.vehicle?.identity_verified?ctx.vehicle.vin:null;
  const [open,setOpen]=useState(false);
- const [entry,setEntry]=useState(()=>session.fuel||{values:{}});
+ const [entry,setEntry]=useState(()=>session.fuel||{values:tripPilotDefaults(ctx.pilot)});
  const changed=vehicle&&entry.vehicle&&vehicle!==entry.vehicle;
- const v=changed?{}:entry.values;
+ const v=changed?tripPilotDefaults(ctx.pilot):entry.values;
  useEffect(()=>{
    if(vehicle&&vehicle!==entry.vehicle){
-     const next={vehicle,values:entry.vehicle?{}:entry.values};
+     const next={vehicle,values:entry.vehicle?tripPilotDefaults(ctx.pilot):entry.values};
      session.fuel=next;
      setEntry(next);
    }

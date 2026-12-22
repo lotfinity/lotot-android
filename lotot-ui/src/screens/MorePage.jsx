@@ -1,4 +1,5 @@
 import GuidedCapture from '../components/GuidedCapture.jsx';
+import WorkshopBeta from '../components/WorkshopBeta.jsx';
 import { MaintenanceTimeline, ReplayTimeline } from '../components/MaintenanceTimeline.jsx';
 import { useState, useEffect } from 'react';
 import { DEMO_SCENARIOS } from '../config/appConfig.js';
@@ -10,10 +11,11 @@ import { ageLabel } from '../utils/signalUtils.js';
 import { demoScenarioName } from '../config/appConfig.js';
 import { languageOption } from '../config/appConfig.js';
 import { t } from '../i18n.js';
+import {DiagnosticDataCredits} from '../components/DiagnosticDataCredits.jsx';
 import {resolveDashboardAssets} from '../dashboardAssets.js';
 import ArtworkLoader from '../components/ArtworkLoader.jsx';
 
-export function MorePage({ ctx, driving, vehicleAssets, section, setSection }) {
+export function MorePage({ ctx, driving, vehicleAssets, section, setSection, onTour }) {
   const { vehicle, openConnection, connected, connectionAction, demoCatalogTab, demoScenario, gatewayDetail, languagePreference, lastDevice, nativeAvailable, now, reopenOnboarding, selectDemoScenario, services, setAppearanceOpen, setDemoCatalogTab, setServicesOpen, startSelectedDemo, state, status } = ctx;
   const [saved,setSaved]=useState(()=>{try{const v=JSON.parse(localStorage.getItem('lotot-vehicle-notes')||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x.name==='string'):[]}catch{return []}});
   const [name,setName]=useState('');
@@ -36,7 +38,7 @@ export function MorePage({ ctx, driving, vehicleAssets, section, setSection }) {
   const currentVehicle=status==='live'&&vehicle&&!vehicle.vin_synthetic;
   const vehicleName=currentVehicle?[vehicle.manufacturer,vehicle.model,vehicle.model_year].filter(Boolean).join(' '):'';
   const adapter=lastDevice?.name||connected?.name||t('ux.none_saved');
-  const titleKeys={vehicle:'ux.vehicle_connection',driving:'driving.title',cloud:'settings.cloud',demo:'settings.demo',advanced:'ux.advanced_diagnostics',garage:'garage.title',notes:'ux.saved_vehicles',about:'settings.about'};
+  const titleKeys={vehicle:'ux.vehicle_connection',driving:'driving.title',cloud:'settings.cloud',demo:'settings.demo',advanced:'ux.advanced_diagnostics',workshop:'workshop.title',garage:'garage.title',notes:'ux.saved_vehicles',about:'settings.about'};
   const updateAvailable=!!window.LotoTNative?.openOtaUpdates&&window.LotoTNative?.developmentUpdatesAvailable?.()!==false;
   const row=(id,icon,label,detail,action,disabled=false)=><button key={id} type="button" data-setting={id} className="settings-entry" onClick={action||(()=>setSection(id))} disabled={disabled}><span className="settings-icon"><Icon name={icon}/></span><span className="settings-copy"><strong>{label}</strong>{detail&&<small>{detail}</small>}</span><Icon name="chevron" className="settings-chevron"/></button>;
   const group=(label,children)=><section className="settings-group"><h2>{label}</h2><div className="settings-list">{children}</div></section>;
@@ -57,12 +59,15 @@ export function MorePage({ ctx, driving, vehicleAssets, section, setSection }) {
       {group(t('settings.preferences'),[
         row('appearance','nav_more',t('settings.appearance'),languageOption(languagePreference).labelKey?t(languageOption(languagePreference).labelKey):languageOption(languagePreference).label,()=>setAppearanceOpen(true)),
         row('privacy','health_stable',t('action.setup_privacy'),null,reopenOnboarding),
+        ...(ctx.initialOnboarding?.ai_context_supported && window.LotoTNative?.openAiPrivacy?[row('ai-privacy','nav_ai',t('onboarding.ai_context_title'),null,()=>window.LotoTNative.openAiPrivacy())]:[]),
         row('cloud','cloud',t('settings.cloud'),ctx.aiConnectionLabel),
       ])}
       {group(t('settings.application'),[
         updateAvailable&&row('updates','refresh',t('ota.updates'),null,()=>window.LotoTNative.openOtaUpdates()),
         row('demo','play',t('settings.demo')),
         row('advanced','tool',t('ux.advanced_diagnostics')),
+        row('workshop','tool',t('workshop.title')),
+        row('tour','play',t('tour.replay'),null,onTour),
         row('about','nav_more',t('settings.about')),
       ])}
     </>}
@@ -120,21 +125,22 @@ export function MorePage({ ctx, driving, vehicleAssets, section, setSection }) {
                 <button type="button" onClick={startSelectedDemo} disabled={!nativeAvailable}><Icon name="play"/><span>{status === 'demo' ? t('demo.apply') : t('demo.start')}</span></button>
               </div>
             </section></div></>}
+    {section==='workshop'&&<WorkshopBeta ctx={ctx}/>}
     {section==='advanced'&&<>{status==='live'&&window.LotoTNative?.openEcuSelection&&row('ecu-selection','tool',t('settings.ecu_selection'),null,()=>window.LotoTNative.openEcuSelection())}{row('native-tools','tool',t('action.advanced_settings'),null,()=>window.LotoTNative?.openNativeTools?.(),!nativeAvailable)}<div className="settings-panel" data-advanced-diagnostics>
-              {status==='live'&&vehicle?.calibration_id&&<div className="ux-vehicle-info"><small>Calibration ID: <bdi>{vehicle.calibration_id}</bdi></small></div>}
+              {status==='live'&&vehicle?.calibration_id&&<div className="ux-vehicle-info"><small>{t("garage.calibration_id")} : <bdi>{vehicle.calibration_id}</bdi></small></div>}
               <details className="ux-disclosure"><summary>{t('ux.manual_profiles',{},'Manual ECU profiles')}</summary>
               {vehicle?.candidate_profile_id==='audi_q3_8u_cuwa_edc17c64'&&<div className="ux-vehicle-info">
                 <strong>Audi Q3 8U · CUWA / EA288</strong>
-                <small>Bosch EDC17C64 · DQ500 if calibration matches</small>
+                <small>{t("garage.audi_candidate")}</small>
                 <small>{t('profile.state.'+audiState,{},audiState)}</small>
-                <small>{Object.values(vehicle.enhanced_support||{}).filter(s=>s==='response_valid').length}/{vehicle.audi_candidate_count||0} responding · candidate formulas</small>
+                <small>{t('garage.candidate_responses',{count:Object.values(vehicle.enhanced_support||{}).filter(s=>s==='response_valid').length,total:vehicle.audi_candidate_count||0})}</small>
                 <button type="button" className="ux-row-button" disabled={!nativeAvailable||status!=='live'} onClick={()=>window.LotoTNative?.pauseAudiProfile?.(audiState!=='paused')}>{t(audiState==='paused'?'profile.start':'profile.stop')}</button>
               </div>}
               <div className="ux-vehicle-info">
                 <strong>Peugeot 208 I · 2014 · 1.6 HDi</strong>
                 <small>Bosch EDC17C10_BR2 · PSA-RE</small>
                 <small>{t('profile.experimental')}</small>
-                <small>{t('profile.state.'+profileState,{},profileState)}</small>{profileIdentity&&<small>ECU HW: <bdi>{profileIdentity}</bdi></small>}
+                <small>{t('profile.state.'+profileState,{},profileState)}</small>{profileIdentity&&<small>{t("garage.ecu_hardware")} : <bdi>{profileIdentity}</bdi></small>}
                 {!profileEnabled&&<label className="ux-profile-confirm"><input type="checkbox" checked={confirmProfile} onChange={e=>setConfirmProfile(e.target.checked)}/>{t('profile.confirm')}</label>}
                 <button type="button" className="ux-row-button" disabled={!nativeAvailable||(!profileEnabled&&(!confirmProfile||status!=='live'))} onClick={profileAction}>{t(profileEnabled?'profile.stop':'profile.start')}</button>
               </div>
@@ -161,6 +167,6 @@ export function MorePage({ ctx, driving, vehicleAssets, section, setSection }) {
               {saved.map(v=><div className="ux-saved-vehicle" key={v.id}><span>{v.name}</span><button type="button" onClick={()=>saveNotes(saved.filter(x=>x.id!==v.id))}>{t('ux.vehicle_delete')}</button></div>)}
               <form className="ux-vehicle-form" onSubmit={e=>{e.preventDefault();addNote();}}><input value={name} maxLength={100} onChange={e=>setName(e.target.value)} placeholder={t('ux.vehicle_name')} aria-label={t('ux.vehicle_name')}/><button type="submit" disabled={!name.trim()}>{t('ux.vehicle_save')}</button></form>
             </div></>}
-    {section==='about'&&<div className="settings-panel"><strong>LoToTi</strong><p>{t('footer.copy')}</p><p>{t('settings.about_licenses')}</p></div>}
+    {section==='about'&&<><div className="settings-panel"><strong>LoToTi</strong><p>{t('footer.copy')}</p><p>{t('settings.about_licenses')}</p></div><DiagnosticDataCredits/></>}
   </section>;
 }

@@ -123,7 +123,7 @@ export function SignalCard({ signal, favorite, onToggleFavorite, history, now, o
         </button>
       </header>
       <div className="signal-value-row">
-        <div className="signal-value" dir="ltr"><strong>{formatValue(signal.value)}</strong><span>{signal.unit || ''}</span></div>
+        <div className="signal-value" dir="ltr"><strong>{formatValue(signal.value)}</strong><span>{signal.unit_status==='unconfirmed'?t('profile.unit_unconfirmed'):signal.unit||''}</span></div>
         <span className={`trend trend-${trend}`}>{trend === 'up' ? '↑' : trend === 'down' ? '↓' : '—'}</span>
       </div>
       {assessment && <div className={`signal-assessment ${assessment.level}`}>{assessment.message}</div>}

@@ -6,18 +6,24 @@ export function useDrivingMode(ctx,allowed){
   const [preference,setPreference]=useState(readMode);
   const [open,setOpen]=useState(false);
   const tracker=useRef(null);
+  const [override,setOverride]=useState(false);
+  const dismissed=useRef(false);
   const state=useMemo(()=>vehicleOperatingState(ctx.status,ctx.signals,ctx.now),[ctx.status,ctx.signals,ctx.now]);
-  const locked=open&&preference==='auto'&&!drivingExitAllowed(state,tracker.current,ctx.now,ctx.status);
+  const motionLocked=open&&preference==='auto'&&!drivingExitAllowed(state,tracker.current,ctx.now,ctx.status);
+  const locked=motionLocked&&!override;
+  const unlock=()=>{if(open)setOverride(true);};
+  const relock=()=>setOverride(false);
   const changePreference=v=>{if(!['technical','manual','auto'].includes(v))return;setPreference(v);try{localStorage.setItem(key,v);}catch{}if(v==='technical'){tracker.current=null;setOpen(false);}};
-  const enter=()=>{tracker.current={...(tracker.current||{}),opened:true};setOpen(true);};
-  const exit=()=>{if(locked)return false;tracker.current=null;setOpen(false);return true;};
+  const enter=()=>{dismissed.current=false;setOverride(false);tracker.current={...(tracker.current||{}),opened:true};setOpen(true);};
+  const exit=()=>{if(locked)return false;dismissed.current=motionLocked;setOverride(false);setOpen(false);return true;};
   useEffect(()=>{
     const was=tracker.current?.opened;
     const next=autoDrivingStep(tracker.current,state,ctx.now,preference==='auto',allowed&&!document.hidden);
     tracker.current=next;
-    if(next.opened&&!was)setOpen(true);
+    if(drivingExitAllowed(state,next,ctx.now,ctx.status)){dismissed.current=false;if(override)setOverride(false);if(!open)tracker.current={...next,opened:false};}
+    if(next.opened&&!was&&!dismissed.current){setOverride(false);setOpen(true);}
     if(open&&state.kind==='stationary_off'&&next.stopped!=null&&ctx.now-next.stopped>=ENGINE_OFF_EXIT_MS)setOpen(false);
-  },[state,ctx.now,preference,allowed,open]);
+  },[state,ctx.now,preference,allowed,open,override]);
   useEffect(()=>{
     if(!open)return;
     document.activeElement?.blur?.();
@@ -48,5 +54,5 @@ export function useDrivingMode(ctx,allowed){
   },[state,ctx.now,ctx.signals,source]);
   const a=acc.current;
   const trip={km:a.speed?.covered?a.speed.total:null,litres:a.fuel?.covered?a.fuel.total:null,seconds:a.started!=null?Math.max(0,((a.ended??a.started)-a.started)/1000):null,last:a.last,simulated};
-  return {preference,changePreference,open,enter,exit,locked,state,trip};
+  return {preference,changePreference,open,enter,exit,locked,motionLocked,unlock,relock,state,trip};
 }

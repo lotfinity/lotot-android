@@ -13,6 +13,19 @@ public class BetaActionPolicyTest {
   assertTrue(BetaActionPolicy.action("scan",List.of(),45));
   assertFalse(BetaActionPolicy.action("scan",List.of("rpm"),45));assertFalse(BetaActionPolicy.action("erase",List.of(),45));
  }
+ @Test public void privatePilotPhysicalScanOnly(){
+  assertTrue(BetaActionPolicy.physicalSource(true,"classic","obd_session"));
+  assertTrue(BetaActionPolicy.physicalSource(true,"ble","obd_session"));
+  assertTrue(BetaActionPolicy.physicalSource(true,"classic","unknown")); // Mode 09 is not required for generic OBD scan.
+  assertFalse(BetaActionPolicy.physicalSource(true,"network","unknown"));
+  assertFalse(BetaActionPolicy.physicalSource(false,"classic","obd_session"));
+  assertFalse(BetaActionPolicy.physicalSource(true,"network","obd_session"));
+  assertFalse(BetaActionPolicy.physicalSource(true,"classic","emulator"));
+  assertTrue(BetaActionPolicy.actionForSource("obd_session","scan",List.of(),45));
+  assertFalse(BetaActionPolicy.actionForSource("obd_session","poll",List.of("rpm"),2));
+  assertFalse(BetaActionPolicy.actionForSource("obd_session","erase",List.of(),45));
+  assertFalse(BetaActionPolicy.actionForSource("unknown","scan",List.of(),45));
+ }
  @Test public void freshnessAndStationary(){
   assertTrue(BetaActionPolicy.stationary(10000,9000,0,9500,812));
   assertFalse(BetaActionPolicy.stationary(10000,9000,1,9500,812));

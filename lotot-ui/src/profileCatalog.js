@@ -5,6 +5,7 @@ export function profileReading(row,signals,status,matched){
  return (signals||[]).find(s=>s.source==='obd'&&s.profile&&s.key===id&&s.value!=null)||null;
 }
 export function profileStatus(row,vehicle,status,matched,reading){
+ if(row.strategy==='uds22_review_held')return 'review_held';
  if(!row.enabled)return 'layout';
  if(status!=='live')return 'offline';
  if(matched!==row.profile)return 'unmatched';

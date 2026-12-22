@@ -22,6 +22,14 @@ final class LotoTWebBridge
     interface Host
     {
         void onLotoTReady();
+        default void startVoice(String id,String language){}
+        default void openSupport(String language){}
+        default void cancelVoice(String id){}
+        default void startContextVoice(String id,String language,String hints){}
+        default void startServerVoice(String id,String language){}
+        default void finishServerVoice(String id){}
+        default void drivingHaptic(){}
+        default void drivingAutoBrightness(boolean enabled){}
         void startLotoTDemo();
         String getLotoTDemoScenario();
         void setLotoTDemoScenario(String scenario);
@@ -38,6 +46,8 @@ final class LotoTWebBridge
         void setLotoTAppearanceSettings(String json);
         String getLotoTOnboardingState();
         void setLotoTOnboardingComplete(boolean complete);
+        void setLotoTAiDataSharing(boolean allowed);
+        void openLotoTAiPrivacy();
         void requestLotoTNotificationPermission();
         void startLotoTUsbConnection();
         void connectLotoTNetwork(String address, int port);
@@ -63,6 +73,21 @@ final class LotoTWebBridge
         this.activity = activity;
         this.host = host;
     }
+
+    @JavascriptInterface public boolean isWorkshopProduct(){return BetaAiCredential.workshop();}
+    @JavascriptInterface public boolean setWorkshopProfile(String id){if(!BetaAiCredential.workshop()||!WorkshopPacket.PROFILES.contains(id))return false;activity.getSharedPreferences("workshop-profile",0).edit().putString("selected",id).apply();return true;}
+    @JavascriptInterface public boolean setWorkshopCatalogSelection(String profile,String fitment){return BetaAiCredential.workshop()&&WorkshopCatalogSelection.set(activity,profile,fitment);}
+    @JavascriptInterface public String getWorkshopTelemetryState(){return BetaAiCredential.workshop()?WorkshopTelemetry.of(activity).state():"{}";}
+    @JavascriptInterface public boolean setWorkshopTelemetryConsent(boolean allowed){return BetaAiCredential.workshop()&&WorkshopTelemetry.of(activity).consent(allowed);}
+    @JavascriptInterface public boolean enqueueWorkshopTelemetry(String packet){return BetaAiCredential.workshop()&&WorkshopTelemetry.of(activity).enqueue(packet);}
+    @JavascriptInterface public void openSupport(String language){activity.runOnUiThread(()->host.openSupport(language));}
+    @JavascriptInterface public void startVoice(String id,String language){activity.runOnUiThread(()->host.startVoice(id,language));}
+    @JavascriptInterface public void startContextVoice(String id,String language,String hints){activity.runOnUiThread(()->host.startContextVoice(id,language,hints));}
+    @JavascriptInterface public void startServerVoice(String id,String language){activity.runOnUiThread(()->host.startServerVoice(id,language));}
+    @JavascriptInterface public void finishServerVoice(String id){activity.runOnUiThread(()->host.finishServerVoice(id));}
+    @JavascriptInterface public void cancelVoice(String id){activity.runOnUiThread(()->host.cancelVoice(id));}
+    @JavascriptInterface public void drivingHaptic(){activity.runOnUiThread(host::drivingHaptic);}
+    @JavascriptInterface public void drivingAutoBrightness(boolean enabled){activity.runOnUiThread(()->host.drivingAutoBrightness(enabled));}
 
     private Integer preDrivingOrientation = null;
     @JavascriptInterface
@@ -262,6 +287,15 @@ final class LotoTWebBridge
     }
 
     @JavascriptInterface
+    public String getPilotPreferences(){return PilotPreferences.load(activity);}
+
+    @JavascriptInterface
+    public boolean setPilotPreferences(String raw){
+        if(!BetaAiCredential.investor()||raw==null||raw.length()>2048||"{}".equals(PilotPreferences.load(activity)))return false;
+        try{PilotPreferences.save(activity,new org.json.JSONObject(raw));return true;}catch(Exception e){return false;}
+    }
+
+    @JavascriptInterface
     public String getAppLanguage()
     {
         return SettingsActivity.getResolvedLanguage(activity);
@@ -396,6 +430,11 @@ final class LotoTWebBridge
     {
         activity.runOnUiThread(() -> host.setLotoTOnboardingComplete(complete));
     }
+
+    @JavascriptInterface
+    public void setAiDataSharing(boolean allowed){ activity.runOnUiThread(()->host.setLotoTAiDataSharing(allowed)); }
+    @JavascriptInterface
+    public void openAiPrivacy(){ activity.runOnUiThread(host::openLotoTAiPrivacy); }
 
     @JavascriptInterface
     public void requestNotificationPermission()

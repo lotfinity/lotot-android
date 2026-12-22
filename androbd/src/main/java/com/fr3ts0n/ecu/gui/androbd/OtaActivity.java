@@ -102,8 +102,8 @@ public final class OtaActivity extends Activity {
         }catch(Exception e){f.delete();throw e;}finally{c.disconnect();}
     }
     private String tr(String en,String fr,String ar){return lang.startsWith("fr")?fr:lang.startsWith("ar")?ar:en;}
-    private String channel(){return "investor-preview".equals(BuildConfig.LOTOTI_DISTRIBUTION)?"investor":"development";}
-    private boolean investor(){return "investor".equals(channel());}
+    private String channel(){return BetaAiCredential.otaChannel();}
+    private boolean investor(){return BetaAiCredential.investor();}
     private int dp(float x){return Math.round(x*getResources().getDisplayMetrics().density);}
     private android.graphics.drawable.GradientDrawable shape(int color,int border,int radius){
         android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(border!=0)d.setStroke(dp(1),border);return d;
@@ -179,6 +179,33 @@ public final class OtaActivity extends Activity {
             show(tr("Update ready. Reopen LoToTi to apply it.","Mise à jour prête. Rouvrez LoToTi.","التحديث جاهز. أعد فتح LoToTi لتطبيقه."));
         }));
     }
+    private void redeemPilot(String code){
+        if(!investor()||BetaAiCredential.workshop()||!PilotInvitation.valid(code))return;
+        if(enrolled){
+            show(tr("This device already has private access. No credentials changed.","Cet appareil dispose déjà d’un accès privé. Aucun identifiant modifié.","هذا الجهاز لديه وصول خاص بالفعل. لم تتغير بيانات الاعتماد."));
+            return;
+        }
+        work(()->{
+            String proposed=PilotEnrollment.proposed(this,code);
+            JSONObject r=request("/v1/pilot/redeem",new JSONObject().put("code",code).put("install_token",proposed),false);
+            if(!investor()||!"investor".equals(r.optString("channel"))||!r.optBoolean("ok"))throw new SecurityException("Invitation channel");
+            JSONObject prefs=PilotPreferences.validate(r.getJSONObject("preferences"));
+            if("{}".equals(PilotPreferences.load(this))){
+                PilotPreferences.save(this,prefs);
+                if("system".equals(SettingsActivity.getLanguagePreference(this)))SettingsActivity.setLanguagePreference(this,prefs.getString("language"));
+            }
+            OtaEnrollmentCredential.save(this,proposed);PilotEnrollment.clear(this);enrolled=true;
+            try{BetaAiCredential.enroll(this,"");}
+            catch(Exception e){show(tr("Private access is ready. Tap Activate AI to retry.","L’accès privé est prêt. Réessayez d’activer l’IA.","الوصول الخاص جاهز. اضغط تفعيل المساعد لإعادة المحاولة."));return;}
+            show(tr("Your private access and AI are ready.","Votre accès privé et l’IA sont prêts.","الوصول الخاص والمساعد جاهزان."));
+            runOnUiThread(()->{
+                if(isFinishing())return;
+                new AlertDialog.Builder(this).setTitle("LoToTi").setMessage(tr("AI access is included. Vehicle readings are shared only with your permission.","L’accès IA est inclus. Le partage des mesures nécessite votre accord.","الوصول للمساعد متاح. مشاركة قراءات السيارة تتطلب موافقتك."))
+                    .setPositiveButton(tr("Open LoToTi","Ouvrir LoToTi","فتح LoToTi"),(d,w)->{startActivity(new Intent(this,SplashActivity.class));finish();})
+                    .setNegativeButton(android.R.string.cancel,null).show();
+            });
+        });
+    }
     @Override public void onCreate(Bundle state){
         super.onCreate(state);if(!BuildConfig.LOTOTI_DEVELOPMENT_OTA){finish();return;}
         lang=SettingsActivity.getResolvedLanguage(this);
@@ -218,8 +245,8 @@ public final class OtaActivity extends Activity {
         uiBundled=button(advanced,tr("Restore built-in interface","Restaurer l’interface intégrée","استرجاع الواجهة المدمجة"),false);
         report=button(advanced,tr("Report a problem","Signaler un problème","الإبلاغ عن مشكلة"),false);
         advancedToggle.setOnClickListener(v->{expanded=!expanded;render();});
-        enroll.setOnClickListener(v->{String code=invite.getText().toString().trim();if(code.isEmpty())return;work(()->{
-            JSONObject r=request("/v1/enroll",new JSONObject().put("code",code),false);if(!channel().equals(r.getString("channel")))throw new SecurityException("Wrong invitation channel");
+        enroll.setOnClickListener(v->{String code=invite.getText().toString().trim();if(code.isEmpty())return;if(investor()&&!BetaAiCredential.workshop()&&PilotInvitation.valid(code)){redeemPilot(code);return;}work(()->{
+            JSONObject r=request("/v1/enroll",new JSONObject().put("code",code).put("channel",channel()),false);if(!channel().equals(r.getString("channel")))throw new SecurityException("Wrong invitation channel");
             OtaEnrollmentCredential.save(this,r.getString("token"));enrolled=true;runOnUiThread(()->invite.setText(""));
             if(investor()){try{BetaAiCredential.enroll(this,"");}catch(Exception e){show(tr("Access activated. Tap Activate AI to retry.","Accès activé. Réessayez d’activer l’IA.","تم تفعيل الوصول. أعد محاولة تفعيل المساعد."));return;}}
             show(tr("Access activated.","Accès activé.","تم تفعيل الوصول."));
@@ -230,5 +257,8 @@ public final class OtaActivity extends Activity {
             .setMessage(tr("Only build number and selected event type are sent. No vehicle, location or chat data.","Seuls le numéro de version et le type d’événement sont envoyés. Aucune donnée du véhicule, de localisation ni de conversation.","يُرسل رقم النسخة ونوع الحدث فقط، دون بيانات السيارة أو الموقع أو المحادثة."))
             .setNegativeButton(android.R.string.cancel,null).setItems(new String[]{tr("Update failed","Échec de mise à jour","فشل التحديث"),tr("App crash","Arrêt inattendu de l’application","تعطل التطبيق"),tr("Connection failed","Échec de connexion","فشل الاتصال")},(x,y)->work(()->{request("/v1/report",new JSONObject().put("version",version()).put("kind",new String[]{"update_failed","crash","connection_failed"}[y]).put("consent",true),true);show(tr("Report sent.","Signalement envoyé.","تم إرسال البلاغ."));})).show());
         render();
+        String pilotCode=getIntent().getStringExtra("lototi_pilot_invite");
+        getIntent().removeExtra("lototi_pilot_invite");
+        if(PilotInvitation.valid(pilotCode)&&investor())redeemPilot(pilotCode);
     }
 }

@@ -106,7 +106,7 @@ public final class LotoTGatewayService extends Service
         android.bluetooth.BluetoothAdapter adapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
         try {
             if (adapter == null || !adapter.isEnabled()) { scheduleRetry(); return; }
-            android.bluetooth.BluetoothDevice device = transportMedium == CommService.MEDIUM.BLE
+            android.bluetooth.BluetoothDevice device = transportMedium == CommService.MEDIUM.BLE && android.os.Build.VERSION.SDK_INT >= 33
                 ? adapter.getRemoteLeDevice(deviceAddress, android.bluetooth.BluetoothDevice.ADDRESS_TYPE_PUBLIC)
                 : adapter.getRemoteDevice(deviceAddress);
             transport.connect(device, preferences().getBoolean("bt_secure_connection", false));

@@ -20,6 +20,7 @@ export function BottomNavigation({ active, onChange }) {
           <button
             type="button"
             key={item.id}
+            data-tour={'nav-'+item.id}
             className={`${active === item.id ? 'is-active' : ''} ${item.center ? 'is-center-ai' : ''}`.trim()}
             aria-current={active === item.id ? 'page' : undefined}
             onClick={() => onChange(item.id)}

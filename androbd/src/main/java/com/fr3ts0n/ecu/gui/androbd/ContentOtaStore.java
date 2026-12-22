@@ -34,7 +34,7 @@ final class ContentOtaStore {
     }
     private JSONObject verified(byte[] bytes,boolean online)throws Exception{
         JSONObject m=OtaActivity.verifyEnvelope(new JSONObject(new String(bytes,StandardCharsets.UTF_8)));
-        if(!kind.equals(m.getString("kind"))||!"development".equals(m.getString("channel")))throw new SecurityException("Content channel");
+        if(!kind.equals(m.getString("kind"))||!BetaAiCredential.otaChannel().equals(m.getString("channel")))throw new SecurityException("Content channel");
         long now=System.currentTimeMillis()/1000;
         if(online&&(m.getLong("expires")<now||m.getLong("expires")>now+1800))throw new SecurityException("Content freshness");
         return m;

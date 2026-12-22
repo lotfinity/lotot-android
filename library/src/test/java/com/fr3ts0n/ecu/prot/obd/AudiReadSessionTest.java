@@ -43,7 +43,7 @@ class AudiReadSessionTest {
   assertEquals("ATH1",s.prompt(2));s.line("OK");assertEquals("ATCRA7E8",s.prompt(3));s.line("OK");
   assertEquals("ATSH7E0",s.prompt(4));s.line("OK");assertEquals("22114E",s.prompt(5));s.line("7E80562114E0064");
   assertEquals("22114F",s.prompt(6));s.line("7E80562114F0064");
-  assertEquals("221153",s.prompt(7));s.line("NO DATA");assertEquals("221156",s.prompt(8));s.line("7E80762115600002710");
+  assertEquals("221153",s.prompt(7));s.line("NO DATA");assertEquals("2211B2",s.prompt(8));s.line("7E8056211B20C80");
   assertEquals("ATSH7DF",s.prompt(9));s.line("OK");assertEquals("ATCRA",s.prompt(10));s.line("OK");
   assertEquals("ATH0",s.prompt(11));s.line("OK");assertNull(s.prompt(12));
   assertEquals(3,s.readings(12).size());assertEquals("retry",s.support().get("dpf_ash_volume"));
@@ -61,8 +61,8 @@ class AudiReadSessionTest {
   assertEquals("ATSH7E0",step(s,"OK",20984));assertEquals("22114E",step(s,"OK",21097));
   assertEquals("22114F",step(s,"7E80562114E0253",21388));
   assertEquals("221153",step(s,"7E80562114F0253",21656));
-  assertEquals("221156",step(s,"7E8056211530000",21933));
-  assertEquals("ATSH7DF",step(s,"7E80762115601FFDC2C",22194));
+  assertEquals("2211B2",step(s,"7E8056211530000",21933));
+  assertEquals("ATSH7DF",step(s,"NO DATA",22194));
   return step(s,"OK",22266);
  }
  @Test void capturedCloneFilterRejectionRecoversWithoutRestart(){
@@ -70,10 +70,10 @@ class AudiReadSessionTest {
   assertEquals("ATCRA",capturedBatch(s,0));
   assertEquals("ATAR",step(s,"?",22304)); // counterfactual recovery, not an observed car response
   assertEquals("ATH0",step(s,"OK",22355));assertNull(step(s,"OK",22400));
-  assertEquals(4,s.readings(22400).size());assertEquals(5.95,s.readings(22400).get(0).value(),1e-9);
+  assertEquals(3,s.readings(22400).size());assertEquals(5.95,s.readings(22400).get(0).value(),1e-9);
   assertEquals("ATDPN",s.begin(26000,true,true,0));
   assertEquals("ATH1",step(s,"A6",26001));assertEquals("ATCRA7E8",step(s,"OK",26002));
-  assertEquals("ATSH7E0",step(s,"OK",26003));assertEquals("2211B2",step(s,"OK",26004));
+  assertEquals("ATSH7E0",step(s,"OK",26003));assertEquals("2210F9",step(s,"OK",26004));
  }
  @Test void selectedEngineFilterRestoredAndPollingContinues(){
   AudiReadSession s=new AudiReadSession();assertEquals("ATCRA7E8",capturedBatch(s,0x7e8));
@@ -87,8 +87,8 @@ class AudiReadSessionTest {
  }
  @Test void selectedScopeUsesOnlyKnownReadRequestsAndClearsOnReset(){
   var s=new AudiReadSession();assertFalse(s.selectSensors(List.of("unknown")));
-  assertTrue(s.selectSensors(List.of("boost_absolute")));assertEquals(Set.of("boost_absolute"),s.selectedSensors());
-  assertEquals("ATDPN",s.begin(1,true,false));assertEquals("ATH1",step(s,"A6",2));assertEquals("ATCRA7E8",step(s,"OK",3));assertEquals("ATSH7E0",step(s,"OK",4));assertEquals("221057",step(s,"OK",5));
+  assertFalse(s.selectSensors(List.of("boost_absolute")));assertTrue(s.selectSensors(List.of("oil_temperature")));assertEquals(Set.of("oil_temperature"),s.selectedSensors());
+  assertEquals("ATDPN",s.begin(1,true,false));assertEquals("ATH1",step(s,"A6",2));assertEquals("ATCRA7E8",step(s,"OK",3));assertEquals("ATSH7E0",step(s,"OK",4));assertEquals("2211BE",step(s,"OK",5));
   s.reset();assertTrue(s.selectedSensors().isEmpty());
  }
 }

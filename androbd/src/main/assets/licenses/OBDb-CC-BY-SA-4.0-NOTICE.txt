@@ -1,0 +1,6 @@
+Vehicle signal definitions adapted from the OBDb, by OBDb contributors.
+https://github.com/OBDb/Audi-Q3
+Licensed under Creative Commons Attribution-ShareAlike 4.0 International: https://creativecommons.org/licenses/by-sa/4.0/
+Original baseline revision 9627b40; expanded from an upstream snapshot on 2026-12-22, archive SHA-256 ffdd4e72e1d5127dc0c81c1a5eb40693e2ee19c2100fccdec0cca217027fd699.
+Names and units adapted, signal selection and numeric validation performed by LoToTi. The adapted Audi profile data is distributed under CC BY-SA 4.0. Not a guarantee of sensor accuracy or manufacturer endorsement.
+Revision 210: two clutch-temperature field envelopes corrected from public Q3 fixture data and exact local observed payload lengths. Six uncertain ECU requests retained as reference-only, blocked at runtime. Unit-unknown readings identified explicitly. No proprietary database incorporated.

@@ -1,0 +1,2 @@
+import {t} from '../i18n.js';
+export function DiagnosticDataCredits(){return <div className="settings-panel"><strong>{t('settings.diagnostic_data_credits')}</strong><p>{t('settings.obdb_credit')} <a href="https://github.com/OBDb" target="_blank" rel="noopener noreferrer">OBDb</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p><small>{t('settings.obdb_adapted')}</small></div>}

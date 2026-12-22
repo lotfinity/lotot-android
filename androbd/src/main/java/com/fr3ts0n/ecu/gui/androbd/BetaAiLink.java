@@ -47,18 +47,26 @@ final class BetaAiLink {
     String acknowledged(){return eligible()&&SystemClock.elapsedRealtime()-lastAck<=3000?ack:"";}
     private boolean eligible(){return foreground&&sharing&&credential!=null&&host.safe();}
     private Network net(){try{return ((ConnectivityManager)activity.getSystemService(Context.CONNECTIVITY_SERVICE)).getActiveNetwork();}catch(Exception e){return null;}}
+    // Persistent pilot choice is read by the native host, not the web chat payload.
+    void setSavedSharing(boolean allowed){
+        if(!allowed){if(sharing){sharing=false;asked=false;h.removeCallbacks(tickRunnable);resetConnection();}return;}
+        if(!foreground||credential==null||sharing)return;
+        sharing=true;asked=true;network=net();h.removeCallbacks(tickRunnable);tick();
+    }
     void askConsent(Runnable next){
         if(!foreground)return;
         if(credential==null){next.run();return;}
-        if(asked){next.run();return;}
+        if(asked&&sharing){next.run();return;}
         asked=true;
-        shareDialog=new AlertDialog.Builder(activity).setTitle(LinguisticLabels.text(activity, R.string.ling_lab_title))
-          .setMessage(LinguisticLabels.text(activity, R.string.ling_lab_body))
-          .setPositiveButton(LinguisticLabels.text(activity, R.string.ling_lab_share),(d,w)->{if(!foreground)return;sharing=true;network=net();h.removeCallbacks(tickRunnable);tick();awaitFirstAck(next,SystemClock.elapsedRealtime()+4500,epoch);})
+        boolean pilot=BetaAiCredential.investor();
+        shareDialog=new AlertDialog.Builder(activity).setTitle(LinguisticLabels.text(activity,pilot?R.string.ling_pilot_share_title:R.string.ling_lab_title))
+          .setMessage(LinguisticLabels.text(activity, pilot?R.string.ling_pilot_share_body:R.string.ling_lab_body))
+          .setPositiveButton(LinguisticLabels.text(activity, pilot?R.string.ling_pilot_share:R.string.ling_lab_share),(d,w)->{if(!foreground)return;sharing=true;network=net();h.removeCallbacks(tickRunnable);tick();awaitFirstAck(next,SystemClock.elapsedRealtime()+4500,epoch);})
           .setNegativeButton(LinguisticLabels.text(activity, R.string.ling_text_only),(d,w)->{if(foreground)next.run();}).setOnCancelListener(d->{if(foreground)next.run();}).create();shareDialog.show();
     }
     private void awaitFirstAck(Runnable next,long deadline,long e){
-        if(!foreground||e!=epoch)return;
+        if(!foreground)return;
+        if(e!=epoch){next.run();return;}
         if(!sharing||!acknowledged().isEmpty()||SystemClock.elapsedRealtime()>=deadline){next.run();return;}
         h.postDelayed(()->awaitFirstAck(next,deadline,e),200);
     }
@@ -78,7 +86,7 @@ final class BetaAiLink {
     private void resetConnection(){disconnectHeartbeat();cancel();epoch++;ack="";session="";connection="";lastAck=0;}
     private void fail(Exception e){
         resetConnection();
-        if(e instanceof BetaAiCredential.HttpFailure&&((BetaAiCredential.HttpFailure)e).code==401){sharing=false;credential=null;new AlertDialog.Builder(activity).setMessage(LinguisticLabels.text(activity, R.string.ling_auth_expired)).setPositiveButton("OK",null).show();}
+        if(e instanceof BetaAiCredential.HttpFailure&&((BetaAiCredential.HttpFailure)e).code==401){sharing=false;asked=false;if(!BetaAiCredential.investor())credential=null;new AlertDialog.Builder(activity).setMessage(LinguisticLabels.text(activity, BetaAiCredential.investor()?R.string.ling_pilot_session_unavailable:R.string.ling_auth_expired)).setPositiveButton("OK",null).show();}
     }
     private long nextGeneration()throws Exception{
         android.content.SharedPreferences p=activity.getSharedPreferences("beta-ai-generation",Context.MODE_PRIVATE);
@@ -90,7 +98,7 @@ final class BetaAiLink {
         if(!foreground||!sharing||credential==null)return;
         try{
             Network n=net();if(n==null||!Objects.equals(network,n)){resetConnection();network=n;}
-            JSONObject snapshot=host.snapshot();boolean connected=snapshot.optBoolean("connected")&&BetaActionPolicy.labSource(snapshot.optString("source"));
+            JSONObject snapshot=host.snapshot();boolean connected=snapshot.optBoolean("connected")&&BetaActionPolicy.sourceAllowed(snapshot.optString("source"));
             String key=connected?snapshot.optString("scan_session")+"|"+snapshot.optString("source"):"";
             if(!connected){if(!session.isEmpty())resetConnection();}
             else if(!key.equals(connection)||(!ack.isEmpty()&&SystemClock.elapsedRealtime()-lastAck>6000)){
@@ -139,10 +147,10 @@ final class BetaAiLink {
     }
     private void offer(JSONObject p)throws Exception{
         String id=p.getString("id"),kind=p.getString("kind");List<String> m=ids(p);int seconds=p.getInt("seconds");
-        if(!id.matches("[a-f0-9]{32}")||!session.equals(p.optString("session"))||!source.equals(p.optString("source"))||!"pending".equals(p.optString("state"))||p.optInt("expires_in")<=0||!BetaActionPolicy.action(kind,m,seconds)||!eligible())return;
+        if(!id.matches("[a-f0-9]{32}")||!session.equals(p.optString("session"))||!source.equals(p.optString("source"))||!"pending".equals(p.optString("state"))||p.optInt("expires_in")<=0||!BetaActionPolicy.actionForSource(source,kind,m,seconds)||!eligible())return;
         actionId=id;proposalExpiry=SystemClock.elapsedRealtime()+p.getInt("expires_in")*1000L;
         consent=new AlertDialog.Builder(activity).setTitle(LinguisticLabels.text(activity, R.string.ling_test_title))
-            .setMessage(("scan".equals(kind)?LinguisticLabels.text(activity, R.string.ling_scan_desc):LinguisticLabels.text(activity, R.string.ling_measure_desc,LinguisticLabels.measurements(activity,m),seconds))+"\n"+LinguisticLabels.text(activity, R.string.ling_lab_warning))
+            .setMessage(("scan".equals(kind)?LinguisticLabels.text(activity, R.string.ling_scan_desc):LinguisticLabels.text(activity, R.string.ling_measure_desc,LinguisticLabels.measurements(activity,m),seconds))+"\n"+LinguisticLabels.text(activity, "obd_session".equals(source)?R.string.ling_pilot_scan_warning:R.string.ling_lab_warning))
             .setPositiveButton(LinguisticLabels.text(activity, R.string.ling_approve),(d,w)->{consent=null;decide(p,true);})
             .setNegativeButton(LinguisticLabels.text(activity, R.string.ling_decline),(d,w)->{consent=null;decide(p,false);})
             .setOnCancelListener(d->{consent=null;decide(p,false);}).create();
