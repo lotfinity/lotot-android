@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { t } from '../i18n.js';
 import { workshopSessionKey, workshopProvenance, workshopSnapshot, workshopReport, compareWorkshopReading } from '../workshopReport.js';
+import { displayNumber } from '../workshopModel.js';
+
+const readingLabel = (r, signals = []) => {
+  const s = signals.find(x => x.key === r.id || x.mnemonic === r.id);
+  const clean = s?.label || s?.description || r.id.replace(/^\d+\.\d+\./, '').replaceAll('_', ' ');
+  return clean;
+};
+const formatReadingValue = (r) => `${displayNumber(r.value)}${r.unit ? ' ' + r.unit : ''}${r.unit_status === 'unconfirmed' ? ' (?)' : ''}`;
 
 export default function WorkshopBeta({ctx}) {
   const [consent,setConsent]=useState(false),[started,setStarted]=useState(0),[startedKey,setStartedKey]=useState('');
@@ -31,9 +39,9 @@ export default function WorkshopBeta({ctx}) {
       <div className="profile-metrics"><div><b>{snapshot.counts.standard}</b><small>{t('workshop.standard')}</small></div><div><b>{snapshot.counts.enhanced}</b><small>{t('workshop.enhanced')}</small></div><div><b>{comparisons.length}</b><small>{t('workshop.comparisons')}</small></div></div>
       <p>{snapshot.readings.length?t('workshop.observed'):t('workshop.wait')}</p>
       <p>{t('workshop.scan.'+snapshot.scan.state,{count:snapshot.scan.codes.length})}</p>
-      <label className="profile-select"><span>{t('workshop.sensor')}</span><select value={selected} onChange={e=>{setSelected(e.target.value);setRef('');}}><option value="">{t('workshop.select')}</option>{snapshot.readings.map(r=><option key={r.source+':'+r.id} value={r.source+':'+r.id}>{r.id} · {r.value} {r.unit}</option>)}</select></label>
-      {selectedRow&&<><p dir="ltr">{selectedRow.value} {selectedRow.unit}</p><label className="workshop-reference"><span>{t('workshop.reference',{unit:selectedRow.unit})}</span><input type="number" inputMode="decimal" step="any" value={ref} onChange={e=>setRef(e.target.value)}/></label><button type="button" className="ux-row-button" disabled={!compareWorkshopReading(selectedRow,ref)} onClick={record}>{t('workshop.add_comparison')}</button></>}
-      {comparisons.slice(-5).map((c,i)=><div className="profile-note" key={i}><bdi>{c.id}: {c.lototi_value} / {c.reference_value} {c.unit} (Δ {Number(c.difference.toPrecision(6))})</bdi></div>)}
+      <label className="profile-select"><span>{t('workshop.sensor')}</span><select value={selected} onChange={e=>{setSelected(e.target.value);setRef('');}}><option value="">{t('workshop.select')}</option>{snapshot.readings.map(r=><option key={r.source+':'+r.id} value={r.source+':'+r.id}>{readingLabel(r,ctx.signals)} · {formatReadingValue(r)}</option>)}</select></label>
+      {selectedRow&&<><p dir="ltr">{formatReadingValue(selectedRow)}</p><label className="workshop-reference"><span>{t('workshop.reference',{unit:selectedRow.unit})}</span><input type="number" inputMode="decimal" step="any" value={ref} onChange={e=>setRef(e.target.value)}/></label><button type="button" className="ux-row-button" disabled={!compareWorkshopReading(selectedRow,ref)} onClick={record}>{t('workshop.add_comparison')}</button></>}
+      {comparisons.slice(-5).map((c,i)=><div className="profile-note" key={i}><bdi>{readingLabel(c,ctx.signals)}: {displayNumber(c.lototi_value)} / {displayNumber(c.reference_value)}{c.unit ? ' ' + c.unit : ''} (Δ {displayNumber(c.difference)})</bdi></div>)}
       <button type="button" className="connection-primary" disabled={!consent||!snapshot.readings.length} onClick={copy}>{t('workshop.copy_report')}</button>
       <button type="button" className="ux-row-button" onClick={stop}>{t('workshop.stop')}</button>
     </>}

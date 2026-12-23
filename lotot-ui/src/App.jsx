@@ -131,7 +131,7 @@ function DriverApp() {
       <AppearanceSheet open={appearanceOpen} onClose={() => setAppearanceOpen(false)} theme={theme} onThemeChange={setTheme} languagePreference={languagePreference} onLanguageChange={changeLanguagePreference} fontFamily={fontFamily} onFontFamilyChange={setFontFamily} fontScale={fontScale} onFontScaleChange={(value) => setFontScale(clampFontScale(value))} iconFamily={iconFamily} onIconFamilyChange={(value) => setIconFamily(normalizeIconFamily(value))}/>
     </main>
     {drivingOverlay}
-    <SupportButton language={ctx.language} locked={driving.locked} tourActive={tourVisible}/>
+    <SupportButton language={ctx.language} locked={driving.locked || activeTab === 'ai'} tourActive={tourVisible}/>
     {tourVisible&&<GuidedTour step={tourStep} onStep={setTourStep} onClose={closeTour.current}/>}
     </IconFamilyProvider>
   );
